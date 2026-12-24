@@ -133,6 +133,11 @@ Older games: One Flight Home (`play.js`), The Floor, Burrow, Wrong Bag, On Time 
 - `m_mgr_ui.js`: the screens as HTML strings, the gate plan with dragging, charts, cards. Buttons carry `data-a="action:value"` and all go through `act`.
 - `m_mgr.js`: map, pins, overlays, shade over closed parts, first lesson, saving (`pb_mgr_camp`, `pb_mgr_free` in localStorage), autopilot.
 - The plan `M.plan` repeats every day: `{id, al, g, t, no, city, turn}`; `g` = -1 means no gate yet. `M.abs` counts minutes; one minute is five seconds of simulation.
+- A working day is the morning only: doors open 06:00 (`OPEN`), the books close when the last planned flight has gone, 13:08 (`LAST`) at the latest. About four real minutes at 8x. Then `M.shut=1`: time stands still, the player reads the statement, plans, and `C.morning()` plus `W.start(C)` begin the next day with a fresh airport (behind a fade).
+- Decisions: `D.CALL` are small two-button calls on the map that never stop time (one about every 20 to 40 seconds at 8x; they wait while a screen is open; unanswered means the second button). `D.EV` are the bigger questions, one or two a day. `W.look()` tells the calls what is really going on.
+- `C.stuck()` says in plain words what stands between the player and the next chapter, often with a one-tap way out (adviser chip and office). `C.why()` compares yesterday with the day before: money, popularity parts (`C.popParts`), causes of late flights and missed flights. The page is `why` in the UI.
+- One runway manages about 8 landings and take-offs an hour, two about 19 (`CAPS`, measured in the real simulation). Flights added at short notice fly from tomorrow (`W.tooSoon`).
+- Balance target: a sensible player finishes the campaign around day 26 to 30, an idle one stands still, a greedy one stalls, is told why and can recover.
 
 ### Ground crew: how it is built
 - `AL.RAMP(k)` (`m_ramp.js`) is the shared kit. `R.rig(vehicle)` drives any real vehicle, with carts and suitcases; `R.wheel(moment, ()=>rig)` adds stick, camera and view button. Every moment calls `R.wipe()` in `end`.

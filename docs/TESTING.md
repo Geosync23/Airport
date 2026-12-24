@@ -18,9 +18,11 @@ Run from `tools/`. `npm install` once.
 | `python3 sheet.py name [columns]` | every `out/nameNN.png` on one sheet, `out/name_s.png` |
 | `node cab.js` | pictures of the cabin from the aisle, seats and cutaway; a digit in front picks the airline |
 | `node menu.js [group] [w] [h] [name]` | picture of the menu |
-| `node mgr.js fast 34 good camp` | manager money check in seconds, with a stand-in world (players: good, idle, greedy; camp or free) |
-| `node mgr.js real 8 good camp` | the same rules over the real simulation, no browser |
-| `node mgrshot.js name camp 1 "js:S.ui.act('begin');plan;staff;5"` | pictures of manager screens (1 = portrait) |
+| `node mgr.js fast 34 good camp` | manager money check in seconds, with a stand-in world (players: good, idle, greedy, stuck = greedy until day 6 and then listens to the advice; camp or free). The number is days |
+| `node mgr.js saves /folder` | plays the campaign quickly and keeps a saved game from the first morning of each chapter (ch1.json to ch6.json) |
+| `node mgrmods.js /folder/ch2.json` | opens every module live in the real simulation, counts who uses it, lists people left over at the end of the day |
+| `node mgr.js real 1 good camp 5 /folder/ch5.json` | the same rules over the real simulation, no browser: days, player, mode, seed, saved game |
+| `node mgrshot.js name camp 1 "js:S.ui.act('begin');plan;staff;5"` | pictures of manager screens (1 = portrait); `SAVE=/folder/ch4.json` in front starts from a saved game |
 | `node pl.js '{}' 680` | plays the One Flight Home story with the autopilot |
 
 - `browser.js` is the shared browser harness. It sets `window.TEST=1`, so the page does not run by itself: call `AL.app.frame(dt)`. No more than 3 browsers run at once; others wait for a slot.
