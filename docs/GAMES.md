@@ -111,7 +111,7 @@ Older games: One Flight Home (`play.js`), The Floor, Burrow, Wrong Bag, On Time 
 - `stop()` gives everything back. Rank is kept in `pb_atc_rank` in localStorage.
 
 ### Maintenance: how it is built
-- A fault is data in `FAULTS` (`m_eng.js`): causes, how to repair each, whether the rule book lets it fly, and tests. A test gives each cause a key; causes with another key than the real one are ruled out. To add a fault: add an entry, a place in `PL` if needed, and a model in `mdl` with its `SPOT`.
+- A fault is data in `FAULTS` (`m_eng.js`): causes, how to repair each, whether the rule book lets it fly, and tests. A test gives each cause a key; causes with another key than the real one are ruled out. `OLD` holds marks that look like a cause and are not; about every second time one is shown where there is otherwise nothing, and the note says only what is seen. To add a fault: add an entry, a place in `PL` if needed, and a model in `mdl` with its `SPOT`.
 - `E.case(ctx,{id,cause})` plays one from report to signature. Repairs are in `E.fixes`, made of `slide`, `turn`, `rub`, `pluck`, `pump`. `AL.engOrder=['tyre','bang','hyd']` fixes the order for tests.
 - `AL.coldFlight(k,H)` (`m_eng2.js`) reserves a gate (`G.tow`), wakes the aircraft outside the hangar and hands back `{fl,G,plane,pl,cold}`. `cold.tug()` starts the tug, the bar and the aircraft, which are stepped inside the simulation. Leaving before the tow puts everything back; leaving during it lets the tug finish alone. Moments eng_covers 0, eng_power 2, eng_check 4, eng_tow 6, eng_call 66.
 - Pictures with set-up code: `node play.js GAME 10,20 "js before start" name [portrait] [seconds to skip] ["js at each picture"]`.
