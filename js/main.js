@@ -224,7 +224,7 @@ const boot=async()=>{
     if(ease<1){ease=Math.min(1,ease+dt*1.6);const e=smooth(0,1,ease);cam.position.lerpVectors(from.p,pos,e);cam.quaternion.slerpQuaternions(from.q,q,e);fov=lerp(from.fov,fov,e);}else{cam.position.copy(pos);cam.quaternion.copy(q);}
     /* touchdown and roll shake inside */
     if(inside()&&sim.speed&&!reduce&&S.ra===0&&S.gs>12){const a=.0016*clamp(S.gs/130);cam.position.y+=R3()*a;cam.position.x+=R3()*a*.6;}
-    const inn=inside(),nn=k==='flat'?C.fd-60:inn?.035:k==='play'?(G.near||.09):k==='world'?clamp(A.cam.d*.03,.12,4):clamp(cam.position.distanceTo(root.position)*.012,.12,3),ff=k==='flat'?C.fd+120:15000;
+    const inn=inside(),nn=k==='flat'?C.fd-60:inn?(k==='play'&&G.near||.035):k==='play'?(G.near||.09):k==='world'?clamp(A.cam.d*.03,.12,4):clamp(cam.position.distanceTo(root.position)*.012,.12,3),ff=k==='flat'?C.fd+120:15000;
     cam.near=nn;cam.far=ff;cam.fov=fov;cam.updateProjectionMatrix();cam.updateMatrixWorld();if(k==='play'&&G.clipY)obliq(G.clipY);
     return inn;
   };
@@ -235,7 +235,7 @@ const boot=async()=>{
     hT+=dt;A.sim(dt);const sd=dt*Math.min(2,sim.speed);{const p=sim.hero.plane;F.x=root.position.x;F.v=p?p.v:0;F.ph=p?(p.mode==='stand'?'gate':p.mode==='push'?'push':p.mode==='taxi'?'taxi':p.out?(p.y>3?'climb':'takeoff'):p.y>.4?'approach':'landing'):'gate';if(p&&p.touch!==undefined&&!p.puffed){p.puffed=1;if(sim.t-p.touch<2)puff('tyre');}}root.updateMatrixWorld(true);if(view.kind==='play')G.update(dt);const inn=camera(dt),isCut=view.kind==='flat',clip=view.g==='cut',d=cam.position.distanceTo(root.position);
     ex.update(sd||.00001,S);const near=inn||clip||d<27;cab.detail.visible=near;cab.group.visible=near||d<320||inn;cab.update(dt,S);
     if(offs!==!inn){offs=!inn;for(const m of inMats){m.polygonOffset=offs&&!clip;m.polygonOffsetFactor=1.5;m.polygonOffsetUnits=30;}}
-    if(ck){ck.group.visible=inn||clip||d<40;ck.update(dt,S);}
+    if(ck){ck.group.visible=inn||clip||d<40;ck.update(dt,S);}if(AL.cabinPA)AL.cabinPA(dt,inn);
     ex.glass.opacity=inn?.10:S.night>.5?(S.cabin?.12:.6):.62;ex.cglass.opacity=inn?.05:clip?.12:.6;
     if(ap){ap.group.visible=!isCut;if(!isCut)ap.update(sd,S);}world.group&&(world.group.visible=!isCut&&!AL.noWorld);people.group.visible=!isCut&&!AL.noWorld;movers.group.visible=!isCut&&!AL.noWorld;if(!isCut){world.update(dt,sim);for(let i=0;i<14;i++)world.jets[i].set(sim.gates[i].jet);}people.update(dt,sim);movers.update(dt,sim);A.after(dt);
     sky.visible=!isCut;clouds.visible=!isCut&&root.position.y>25;if(clouds.visible&&(root.position.x>3000||root.position.x<-5000||clouds.w)){clouds.w=1;for(const m of clouds.children){if(m.x0===undefined)m.x0=m.position.x;m.position.x=m.x0+9200*Math.round((root.position.x-m.x0)/9200);}}

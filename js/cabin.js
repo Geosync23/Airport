@@ -78,9 +78,13 @@ AL.buildCabin=ex=>{
    const bagCols=['#b8432f','#2f5d73','#3a3f45','#c99a3b','#5e7a4d','#7b4a6a','#1f2b38','#a87950'];const bagG=merge([rbox(.5,.24,.34,.05,2),[rbox(.02,.03,.16,.008,1),M(-.255,0,0)],...[-.1,.1].map(z=>[rbox(.505,.245,.012,.005,1),M(0,0,z)])]);const nb=N*3,bags=new T.InstancedMesh(bagG,cm('#fff',.75),nb);const r=AL.rng(12);
    const st=[];for(let k=0;k<2;k++)for(let i=0;i<BN;i++){const sd=k?1:-1,n=k*BN+i,s=B0+i*BL,m=mir(s,sd);ib.setMatrixAt(n,m);is.setMatrixAt(n,m);st.push({sd,s,v:0,t:0});
      for(let b=0;b<3;b++){const q=n*3+b,sc=.75+r()*.3,on=r()>.22;bags.setMatrixAt(q,M(sd*(1.24+r()*.03)*Math.min(1,(AL.sec(s+BL).w-.02)/1.955),CY+1.08+.12*sc,s-S0+.16+b*.3,0,(r()-.5)*.2,0,on?sc:0,on?sc:0,on?sc*.9:0));bags.setColorAt(q,new T.Color(bagCols[Math.floor(r()*bagCols.length)]));}}
-   const set=n=>{const q=st[n],m=mir(q.s,q.sd).multiply(M(hinge[0],CY+hinge[1],0,0,0,-smooth(0,1,q.v)*62*D));id.setMatrixAt(n,m);il.setMatrixAt(n,m);};st.forEach((_,n)=>set(n));
+   /* take one of the three bags in a locker away for a while: binBag(locker, 0..2, 0 or 1) */
+   {const kp={},z=new T.Matrix4().makeScale(0,0,0);api.binBag=(n,b,on)=>{const q=n*3+b;if(!kp[q]){kp[q]=new T.Matrix4();bags.getMatrixAt(q,kp[q]);}bags.setMatrixAt(q,on?kp[q]:z);bags.instanceMatrix.needsUpdate=true;};}
+   const set=n=>{const q=st[n],m=mir(q.s,q.sd).multiply(M(hinge[0],CY+hinge[1],0,0,0,-smooth(0,1,q.v)*84*D));id.setMatrixAt(n,m);il.setMatrixAt(n,m);};st.forEach((_,n)=>set(n));
    for(const q of [ib,is,id,il,bags]){q.frustumCulled=false;det.add(q);q.receiveShadow=true;}
    api.bins=st;const fn=n=>{st[n].t=st[n].t?0:1;AL.play&&AL.play('bin');};AL.tap(id,'Overhead bin',fn);AL.tap(il,'Overhead bin',fn);AL.tap(bags,'Close overhead bin',i=>fn(Math.floor(i/3)));
+   /* the ready-made bags in one locker on or off, for whoever wants to pack it themselves */
+   const bm0=bags.instanceMatrix.array.slice();api.binBags=(n,on)=>{for(let q=n*3;q<n*3+3;q++)for(let k=0;k<12;k++)if(k%4<3)bags.instanceMatrix.array[q*16+k]=on?bm0[q*16+k]:0;bags.instanceMatrix.needsUpdate=true;};
    api.binStep=dt=>{let c=0;st.forEach((q,n)=>{if(q.v!==q.t){q.v=AL.toward(q.v,q.t,dt*1.8);set(n);c=1;}});if(c)id.instanceMatrix.needsUpdate=il.instanceMatrix.needsUpdate=true;};
    /* bin row numbers */
    const pl=[];const nt=canvas(1024,512,(c,W,H)=>{c.fillStyle='#f1eee7';c.fillRect(0,0,W,H);c.fillStyle='#22343b';c.font='700 44px Arial';c.textAlign='center';c.textBaseline='middle';for(let i=0;i<NR;i++)for(let k=0;k<2;k++){const x=(i%7)*146+73,y=(Math.floor(i/7)*2+k)*64+32;c.fillText((i+1)+' '+(k?'DEF':'ABC'),x,y,140);}});
