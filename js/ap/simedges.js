@@ -32,7 +32,7 @@ A.simEdges=(X,W,c)=>{
 
   /* ================================================================ aircraft that never leave: hidden from traffic control by mode 'stand' */
   const plane=(id,livery,reg,x,y,z,yaw,o={})=>{ const p={id,on:1,hero:false,x,y,z,yaw,pitch:0,roll:0,px:x,py:y,pz:z,pyaw:yaw,ppitch:0,proll:0,livery,reg,gear:1,flap:0,spoiler:0,rev:0,n1:0,beacon:0,strobe:0,landing:0,taxi:0,nav:0,doors:{L1:0,CF:0,CA:0,R1:0,R4:0},steer:0,v:0,mode:'stand',cabin:[],crew:[],edge:1,fl:null,...o}; sim.planes.push(p); return p; };
-  const mx=ed.mx, bx=mx.b[0], jk=plane(-1,1,'N418MZ',bx,mx.up,mx.pz,0,{flap:1,spoiler:1,doors:{L1:1,CF:1,CA:1,R1:0,R4:1}}); plane(-2,4,'N207KR',ed.store.x,0,ed.store.z,0);
+  const mx=ed.mx, bx=mx.b[0], jk=plane(-1,1,'N418MZ',bx,mx.up,mx.pz,0,{flap:1,spoiler:1,doors:{L1:1,CF:1,CA:1,R1:0,R4:1}}); plane(-2,4,'N207KR',ed.store.x,0,ed.store.z,PI); /* nose to the south: a tug can pull it straight out */
   /* gear swing test: up, a pause, down again */
   run((function*(){ while(1){ yield rr(26,40); jk.beacon=1; yield 3; while(jk.gear>0){jk.gear=Math.max(0,jk.gear-DT/7);yield 0;} yield 6; while(jk.gear<1){jk.gear=Math.min(1,jk.gear+DT/7);yield 0;} jk.beacon=0; } })(),-1);
 
