@@ -24,7 +24,7 @@ Hired on 24 December: seven helpers, briefs follow `docs/WORKERS.md`, each owns 
 - [ ] C Tower (`m_atc*.js`, `m_tower.js`: delivery, ground, tower, approach) then Maintenance (`m_eng*.js`: diagnosis, hangar, `AL.coldFlight`); moments 20 28 78 96, C 0-9, 66
 - [ ] D Ground crew (`m_ramp*.js`, `m_baghall.js`, `m_tug.js`, `m_hub.js`, `m_vehicles.js`): driving, marshalling, loading puzzle, fuel, bridge, pushback, bag hall machines, Turnaround boss; moments 35-62, 68, 70, 84-90
 - [ ] E Airport team (`m_team*.js`, `m_floor.js`, `m_open.js`, `m_wrongbag.js`): check-in, security, gate, coffee, lost and found, duty manager; moments 55 72 74 76
-- [ ] F Manager and campaign (`m_mgr*.js`, `m_iso.js`): schedule, contracts, staff, money, modules switched on chapter by chapter
+- [x] F Manager and campaign (`m_mgr*.js`, `m_iso.js`): schedule, contracts, staff, money, modules switched on chapter by chapter
 - [ ] G Traveller (`m_trav*.js`, story parts of `play.js`, `traveller.js`): repair One Flight Home on a real flight, six or more journeys in and out; moments 45/55 80 114
 
 ## Finish
