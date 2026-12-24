@@ -12,5 +12,8 @@ module.exports=async(shots,o={})=>{ await slot(); const out=o.out||path.join(__d
  await p.route(/jsdelivr|googleapis/,r=>r.request().url().includes('three')?r.fulfill({path:three,contentType:'text/javascript'}):r.abort());await p.addInitScript('window.TEST=1');
  const t0=Date.now();await p.goto(`http://localhost:${srv.address().port}/${o.page||'index.html'}`);for(let i=0;i<240&&!bad;i++){if(await p.evaluate('!!window.ready').catch(()=>0))break;await new Promise(r=>setTimeout(r,250));}
  up=1;console.log(bad?'FAILED TO START':'ready',((Date.now()-t0)/1000).toFixed(0)+'s');
- if(!bad)for(const [n,f] of shots){const t=Date.now();try{const r=typeof f==='function'?await f(p):await p.evaluate(f);console.log(n,typeof r==='string'?r:JSON.stringify(r),Date.now()-t+'ms');}catch(e){errs++;console.log(n,'FAILED',e.message.slice(0,500));}if(o.pictures)await p.screenshot({path:path.join(out,n+'.png')});}
+ /* a step that takes too long is probably an endless loop: stop the page where it is and say which lines it is on, then give up */
+ let cd=null;try{cd=await p.context().newCDPSession(p);await cd.send('Debugger.enable');cd.on('Debugger.paused',e=>{console.log('STUCK in:');for(const f of e.callFrames.slice(0,9))console.log('  '+(f.functionName||'?')+' '+f.url.split('/').pop()+':'+(f.location.lineNumber+1)+':'+f.location.columnNumber);process.exit(3);});}catch(e){}
+ const stuck=()=>{if(cd)cd.send('Debugger.pause').catch(()=>{});};
+ if(!bad)for(const [n,f] of shots){const t=Date.now();const dog=setTimeout(stuck,(o.stuck||45)*1000);try{const r=typeof f==='function'?await f(p):await p.evaluate(f);console.log(n,typeof r==='string'?r:JSON.stringify(r),Date.now()-t+'ms');}catch(e){errs++;console.log(n,'FAILED',e.message.slice(0,500));}clearTimeout(dog);if(o.pictures)await p.screenshot({path:path.join(out,n+'.png')});}
  console.log('errors',errs);await b.close();srv.close();return errs; };
