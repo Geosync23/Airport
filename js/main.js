@@ -44,7 +44,7 @@ const boot=async()=>{
   await step('Fitting '+AL.ROWN*6+' seats, trays and pockets',42); const cab=AL.buildCabin(ex);root.add(cab.group);
   await step('Wiring the cockpit',60); let ck=null;if(AL.buildCockpit){ck=AL.buildCockpit();root.add(ck.group);}
   await step('Paving the airport',76); let ap=null;if(AL.buildAirport){ap=AL.buildAirport();scene.add(ap.group);}
-  AL.mvCam=cam; await step('Hiring 200 staff',80); const sim=AL.buildSim({pax:coarse?94:100,clock0:7*60+50}); const people=AL.buildPeople(),movers=AL.buildMovers();scene.add(people.group,movers.group);root.add(people.cabinGroup);
+  AL.mvCam=cam; await step('Hiring 200 staff',80); const sim=AL.buildSim({pax:coarse?94:100,clock0:7*60+50}); const people=AL.buildPeople(),movers=AL.buildMovers();people.group.name='people';movers.group.name='movers';people.cabinGroup.name='aboard';ex.group.name='skin';if(ap)ap.group.name='ap';scene.add(people.group,movers.group);root.add(people.cabinGroup);
   for(let k=0;k<25;k++){await step('Opening the airport',80+k*.38);sim.skip(6);}
   await step('Slicing the cutaway',90); const cut=AL.buildCutaway();root.add(cut.group);scene.add(cut.soil);
   const aud=AL.buildAudio?AL.buildAudio():null;let sound=true,started=false;AL.play=n=>{if(started&&aud)aud.play(n);};
@@ -230,10 +230,11 @@ const boot=async()=>{
   };
   /* interior panels seen edge-on from outside must never win the depth test against the skin */
   const inMats=AL.acMats.filter(m=>m.userData.interior);let offs=null;
+  const budget=AL.buildBudget&&ap?AL.buildBudget({ap:ap.group,world,movers:movers.group,ck:ck&&ck.group}):null;AL.budget=budget;
   let shS=0,lt=performance.now(),slow=0,frames=0,uiT=0;const cutBG=new T.Color();
   const frame=dt=>{AL.cutting=view.kind==='flat';AL.camIn=inside();
     hT+=dt;A.sim(dt);const sd=dt*Math.min(2,sim.speed);{const p=sim.hero.plane;F.x=root.position.x;F.v=p?p.v:0;F.ph=p?(p.mode==='stand'?'gate':p.mode==='push'?'push':p.mode==='taxi'?'taxi':p.out?(p.y>3?'climb':'takeoff'):p.y>.4?'approach':'landing'):'gate';if(p&&p.touch!==undefined&&!p.puffed){p.puffed=1;if(sim.t-p.touch<2)puff('tyre');}}root.updateMatrixWorld(true);if(view.kind==='play')G.update(dt);const inn=camera(dt),isCut=view.kind==='flat',clip=view.g==='cut',d=cam.position.distanceTo(root.position);
-    ex.update(sd||.00001,S);const near=inn||clip||d<27;cab.detail.visible=near;cab.group.visible=near||d<320||inn;cab.update(dt,S);
+    ex.update(sd||.00001,S);const near=inn||clip||d<27;cab.detail.visible=near;cab.group.visible=near||d<320||inn;cab.update(dt,S);cab.lodStep(cam,inn,(clip||isCut)&&cutX<.05);
     if(offs!==!inn){offs=!inn;for(const m of inMats){m.polygonOffset=offs&&!clip;m.polygonOffsetFactor=1.5;m.polygonOffsetUnits=30;}}
     if(ck){ck.group.visible=inn||clip||d<40;ck.update(dt,S);}if(AL.cabinPA)AL.cabinPA(dt,inn);
     ex.glass.opacity=inn?.10:S.night>.5?(S.cabin?.12:.6):.62;ex.cglass.opacity=inn?.05:clip?.12:.6;
@@ -253,6 +254,7 @@ const boot=async()=>{
     if(isCut){for(const l of lab){tp.copy(l.p2).lerp(l.p,smooth(30,18,flat.w));root.localToWorld(tp).project(cam);const x=(tp.x*.5+.5)*innerWidth,y=(.5-tp.y*.5)*innerHeight;l.b.style.transform=`translate(${x}px,${y}px) translate(-50%,-50%)`;const on=cutX<.05&&(flat.w<24||!/Pressure|radar|Avionics|galley|Wheel|Centre/.test(l.t)||innerWidth>900);l.b.style.opacity=on?1:0;l.b.style.pointerEvents=on?'auto':'none';}}
     if(!F.hold&&capT>0){}else if(capT>0){capT-=dt;if(capT<=0)$('cap').classList.add('off');}
     uiT+=dt;if(uiT>.12){uiT=0;const st=[['Speed',Math.round(S.ias)+' kt'],['Height',Math.round(S.ra/10)*10+' ft'],['Flaps',['0','1','2','3','Full'][S.flapLever]],['Gear',S.gear>.99?'Down':S.gear<.01?'Up':'Moving'],['Fan 1',Math.round(S.n1[0])+'%'],['Fan 2',Math.round(S.n1[1])+'%']];st.forEach(([n,v],i)=>{const e=$('rd').children[i];if(e.lastChild.textContent!==v)e.lastChild.textContent=v;});if(document.body.classList.contains('open'))ui();}
+    if(budget&&!isCut)budget.step(cam,inn,shS);
     ren.render(scene,cam);
   };
   AL.app={frame,ren,scene,cam,setView,F,setTOD,VIEWS,C,flat,ex,cab,cut,get shot(){return shot.k;}};

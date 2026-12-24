@@ -1,12 +1,24 @@
 /* Cabin: linings, windows and shades, bins, passenger service units, seats, galleys, lavatories. */
 {
-const T=THREE,{P,CY,S0,FLOOR,M,merge,canvas,lerp,clamp,smooth,rbox}=AL,PI=Math.PI,V=(x,y,z)=>new T.Vector3(x,y,z),D=PI/180,L=AL.LIV;
+const T=THREE,{P,CY,S0,FLOOR,M,merge,canvas,lerp,clamp,smooth}=AL,PI=Math.PI,V=(x,y,z)=>new T.Vector3(x,y,z),D=PI/180,L=AL.LIV;
 /* the numbers live in layout.js (L.cab), because the simulation seats people without any graphics */
 const CB=()=>AL.L.cab; AL.rowS=r=>CB().row1+(r-1)*CB().pitch;       // seat reference (back/cushion crease), row 1..rows
 /* cloth, stripe and trim colours of each airline's cabin */
 const INSIDE={Puffin:{f:'#17556a',l:'#8fd0d6',c:'#ff7a1f'},'Mistral Air':{f:'#12757a',l:'#e6fffb',c:'#0e7478'},'Northern Lights':{f:'#35246b',l:'#58d68d',c:'#58d68d',w:'#efeafc'},Sunhop:{f:'#c43a26',l:'#ffc62e',c:'#ffb81e',w:'#fff3d0'},'Kestrel Regional':{f:'#24503d',l:'#f1e8d0',c:'#b5552b',w:'#f4ecd6'},'Bluefin Airways':{f:'#1c4f86',l:'#69a9dc',c:'#69a9dc'}};
 AL.LETTER='ABCDEF'; const SW=.92;   // seats are a little slimmer than drawn, which gives the aisle its width
 Object.defineProperties(AL,{ROWN:{get:()=>CB().rows},PITCH:{get:()=>CB().pitch},SEATX:{get:()=>CB().seatX}});
+/* Repeated cabin parts in two densities. rowInst(geo, material, n, unit) looks like an InstancedMesh of n parts; unit(i) says which block of seats (row*2+side) part i belongs to.
+   lodStep decides once per frame for every block: 0 not in view, 1 close (geo), 2 further off (geo.lo, or nothing when geo.lo===null). Only those are sent to the card. */
+let LO=0; const rbox=(w,h,d,ra,seg)=>LO?new T.BoxGeometry(w,h,d):AL.rbox(w,h,d,ra,seg), two=f=>{const a=f();LO=1;a.lo=f();LO=0;return a;}, cyl=(a,b,h,n,...o)=>new T.CylinderGeometry(a,b,h,LO?Math.max(5,n>>1):n,...o);
+const LODS=[],LEV=new Uint8Array(64); let levKey='';
+const rowInst=(geo,m,n,unit,show)=>{ const A=new Float32Array(n*16),C={a:null},U=new Uint8Array(n),q=new T.InstancedMesh(geo,m,n),lo=geo.lo?new T.InstancedMesh(geo.lo,m,n):null,mq=new Uint16Array(n),ml=new Uint16Array(n); for(let i=0;i<n;i++)U[i]=unit(i);
+  const ball=new T.Sphere(new T.Vector3(),1e4); for(const x of[q,lo])if(x){x.boundingSphere=ball;x.frustumCulled=false;x.instanceMatrix.setUsage(T.DynamicDrawUsage);} if(lo)q.add(lo); let dirty=1; const nu={set needsUpdate(v){dirty=1;}};
+  q.setMatrixAt=(i,x)=>{x.toArray(A,i*16);dirty=1;}; q.getMatrixAt=(i,x)=>{x.fromArray(A,i*16);}; q.setColorAt=(i,c)=>{if(!C.a)C.a=new Float32Array(n*3).fill(1);c.toArray(C.a,i*3);dirty=1;};
+  const L={all:A,n,mark:nu,touch(){dirty=1;},tap(label,fn){for(const [x,mp] of[[q,mq],[lo,ml]])if(x)x.userData.tap={label:typeof label==='function'?i=>label(mp[i]):label,fn:i=>fn(mp[i])};return q;},
+   step(ch){ if(!ch&&!dirty)return;dirty=0; let a=0,b=0;const pa=q.instanceMatrix.array,pb=lo?lo.instanceMatrix.array:null; if(C.a)for(const x of[q,lo])if(x&&!x.instanceColor){x.instanceColor=new T.InstancedBufferAttribute(new Float32Array(n*3),3);x.instanceColor.setUsage(T.DynamicDrawUsage);m.needsUpdate=true;}
+    for(let i=0;i<n;i++){ const v=LEV[U[i]]; if(!v||show&&!show(i))continue; const o=i*16; if(v===1||geo.lo===undefined){const w=a*16;for(let k=0;k<16;k++)pa[w+k]=A[o+k];if(C.a)for(let k=0;k<3;k++)q.instanceColor.array[a*3+k]=C.a[i*3+k];mq[a++]=i;} else if(lo){const w=b*16;for(let k=0;k<16;k++)pb[w+k]=A[o+k];if(C.a)for(let k=0;k<3;k++)lo.instanceColor.array[b*3+k]=C.a[i*3+k];ml[b++]=i;} }
+    q.count=a;q.instanceMatrix.needsUpdate=true;if(q.instanceColor)q.instanceColor.needsUpdate=true; if(lo){lo.count=b;lo.instanceMatrix.needsUpdate=true;if(lo.instanceColor)lo.instanceColor.needsUpdate=true;} } };
+  q.userData.lod=L;LODS.push(L);return q; };
 /* window passengers sit close to their own window, eyes level with the middle of it */
 AL.eyeAt=(row,i)=>{const x=AL.SEATX[i];return Math.abs(x)>1.4?V(Math.sign(x)*1.45,FLOOR+1.15,AL.rowS(row)-S0-.27):V(x,FLOOR+1.14,AL.rowS(row)-S0-.13);};
 
@@ -17,7 +29,7 @@ AL.seatLook=(row,i,lean=0)=>{const p=AL.eyeAt(row,i),s=p.z+S0,sd=i<3?-1:1;p.x+=s
 AL.buildCabin=ex=>{
   const g=new T.Group(),S=AL.S,api={group:g,detail:new T.Group()},det=api.detail;g.add(det);
   /* open the cabin from above: everything that hangs at locker height is hidden (the camera's near plane cuts the ceiling). open(1) / open(0) */
-  {let l=null;const v=new T.Vector3(),m4=new T.Matrix4(),bx=new T.Box3();api.open=on=>{if(!l){l=[];for(const c of det.children){let y=9;if(c.isInstancedMesh){if(!c.geometry.boundingBox)c.geometry.computeBoundingBox();for(let i=0;i<Math.min(8,c.count);i++){c.getMatrixAt(i,m4);const s=m4.elements;if(!s[0]&&!s[1]&&!s[2])continue;bx.copy(c.geometry.boundingBox).applyMatrix4(m4);y=Math.min(y,bx.min.y);}}else if(c.isMesh){if(!c.geometry.boundingBox)c.geometry.computeBoundingBox();c.updateMatrix();y=bx.copy(c.geometry.boundingBox).applyMatrix4(c.matrix).min.y;}else continue;if(y>AL.CY+.82&&y<9)l.push(c);}}for(const c of l)c.visible=!on;};}
+  {let l=null;const v=new T.Vector3(),m4=new T.Matrix4(),bx=new T.Box3();api.open=on=>{if(!l){l=[];for(const c of det.children){let y=9;if(c.isInstancedMesh){if(!c.geometry.boundingBox)c.geometry.computeBoundingBox();const cn=c.userData.lod?c.userData.lod.n:c.count;for(let i=0;i<Math.min(8,cn);i++){c.getMatrixAt(i,m4);const s=m4.elements;if(!s[0]&&!s[1]&&!s[2])continue;bx.copy(c.geometry.boundingBox).applyMatrix4(m4);y=Math.min(y,bx.min.y);}}else if(c.isMesh){if(!c.geometry.boundingBox)c.geometry.computeBoundingBox();c.updateMatrix();y=bx.copy(c.geometry.boundingBox).applyMatrix4(c.matrix).min.y;}else continue;if(y>AL.CY+.82&&y<9)l.push(c);}}for(const c of l)c.visible=!on;};}
   const cm=(c,r=.7,m=0,x={},glow=1)=>AL.interiorize(AL.mat(c,r,m,x),glow);
   const add=(geo,m,par=det,cast=false)=>{const q=new T.Mesh(geo,m);q.castShadow=cast;q.receiveShadow=true;par.add(q);return q;};
   const wall=cm('#efece4',.75),dado=cm('#d9d5ca',.8),plast=cm('#f3f1eb',.55),greyP=cm('#b9bdbd',.6),darkP=cm('#2c3235',.7,0),steel=cm('#c3c8ca',.35,.7),teal=cm(L.deep,.7),hot=cm(L.hot,.6),black=cm('#101314',.8,0);
@@ -74,11 +86,11 @@ AL.buildCabin=ex=>{
    const body=merge([ez([...bodyP].reverse(),.0,BL),ez([[1.62,1.065],[1.0,1.08]],.02,BL-.02)]);
    const side=(()=>{const o=[];for(const z of [.008,BL-.008]){const sh=new T.Shape();const pts=[...bodyP,...doorP.slice(1),[1.03,1.59],[1.40,1.3],[1.62,1.06]];pts.forEach((p,i)=>i?sh.lineTo(p[0],p[1]):sh.moveTo(p[0],p[1]));const q=new T.ShapeGeometry(sh);q.translate(0,CY,z);o.push(q);}return merge(o);})();
    const back=ez([[1.62,1.06],[1.40,1.31],[1.03,1.58],[.82,1.50]],.01,BL-.01);
-   const N=BN*2,ib=new T.InstancedMesh(body,cm('#f1eee7',.6,0,{side:T.DoubleSide}),N),is=new T.InstancedMesh(merge([side,back]),cm('#dcd9d0',.8,0,{side:T.DoubleSide}),N);
+   const N=BN*2,bu=n=>(n%BN)*2+(n>=BN?1:0),ib=rowInst(body,cm('#f1eee7',.6,0,{side:T.DoubleSide}),N,bu),is=rowInst(merge([side,back]),cm('#dcd9d0',.8,0,{side:T.DoubleSide}),N,bu,n=>AL.cutting||AL.cabCut||st[n].v>0||LEV[bu(n)]===1);
    const hinge=[.80,1.49];const dg=ez(doorP.map(p=>[p[0]-hinge[0],p[1]-hinge[1]-CY]),.006,BL-.006);const dg2=ez(doorP.map(p=>[p[0]-hinge[0]+.022,p[1]-hinge[1]-CY]),.006,BL-.006);
-   const id=new T.InstancedMesh(merge([dg,dg2]),cm('#fbf9f3',.45,0,{side:T.DoubleSide}),N);const lg=rbox(.03,.035,.13,.01,1);lg.translate(.095,-.33,BL/2);const il=new T.InstancedMesh(lg,steel,N);
-   const bagCols=['#b8432f','#2f5d73','#3a3f45','#c99a3b','#5e7a4d','#7b4a6a','#1f2b38','#a87950'];const bagG=merge([rbox(.5,.24,.34,.05,2),[rbox(.02,.03,.16,.008,1),M(-.255,0,0)],...[-.1,.1].map(z=>[rbox(.505,.245,.012,.005,1),M(0,0,z)])]);const nb=N*3,bags=new T.InstancedMesh(bagG,cm('#fff',.75),nb);const r=AL.rng(12);
-   const st=[];for(let k=0;k<2;k++)for(let i=0;i<BN;i++){const sd=k?1:-1,n=k*BN+i,s=B0+i*BL,m=mir(s,sd);ib.setMatrixAt(n,m);is.setMatrixAt(n,m);st.push({sd,s,v:0,t:0});
+   const id=rowInst(merge([dg,dg2]),cm('#fbf9f3',.45,0,{side:T.DoubleSide}),N,bu);const lg=rbox(.03,.035,.13,.01,1);lg.translate(.095,-.33,BL/2);const il=rowInst(lg,steel,N,bu);
+   const st=[],bagCols=['#b8432f','#2f5d73','#3a3f45','#c99a3b','#5e7a4d','#7b4a6a','#1f2b38','#a87950'];const bagG=two(()=>merge([rbox(.5,.24,.34,.05,2),[rbox(.02,.03,.16,.008,1),M(-.255,0,0)],...[-.1,.1].map(z=>[rbox(.505,.245,.012,.005,1),M(0,0,z)])]));const nb=N*3,bags=rowInst(bagG,cm('#fff',.75),nb,i=>bu(Math.floor(i/3)),i=>AL.cutting||AL.cabCut||st[Math.floor(i/3)].v>0);const r=AL.rng(12);
+   for(let k=0;k<2;k++)for(let i=0;i<BN;i++){const sd=k?1:-1,n=k*BN+i,s=B0+i*BL,m=mir(s,sd);ib.setMatrixAt(n,m);is.setMatrixAt(n,m);st.push({sd,s,v:0,t:0});
      for(let b=0;b<3;b++){const q=n*3+b,sc=.75+r()*.3,on=r()>.22;bags.setMatrixAt(q,M(sd*(1.24+r()*.03)*Math.min(1,(AL.sec(s+BL).w-.02)/1.955),CY+1.08+.12*sc,s-S0+.16+b*.3,0,(r()-.5)*.2,0,on?sc:0,on?sc:0,on?sc*.9:0));bags.setColorAt(q,new T.Color(bagCols[Math.floor(r()*bagCols.length)]));}}
    /* take one of the three bags in a locker away for a while: binBag(locker, 0..2, 0 or 1) */
    {const kp={},z=new T.Matrix4().makeScale(0,0,0);api.binBag=(n,b,on)=>{const q=n*3+b;if(!kp[q]){kp[q]=new T.Matrix4();bags.getMatrixAt(q,kp[q]);}bags.setMatrixAt(q,on?kp[q]:z);bags.instanceMatrix.needsUpdate=true;};}
@@ -86,8 +98,8 @@ AL.buildCabin=ex=>{
    for(const q of [ib,is,id,il,bags]){q.frustumCulled=false;det.add(q);q.receiveShadow=true;}
    api.bins=st;const fn=n=>{st[n].t=st[n].t?0:1;AL.play&&AL.play('bin');};AL.tap(id,'Overhead bin',fn);AL.tap(il,'Overhead bin',fn);AL.tap(bags,'Close overhead bin',i=>fn(Math.floor(i/3)));
    /* the ready-made bags in one locker on or off, for whoever wants to pack it themselves */
-   const bm0=bags.instanceMatrix.array.slice();api.binBags=(n,on)=>{for(let q=n*3;q<n*3+3;q++)for(let k=0;k<12;k++)if(k%4<3)bags.instanceMatrix.array[q*16+k]=on?bm0[q*16+k]:0;bags.instanceMatrix.needsUpdate=true;};
-   api.binStep=dt=>{let c=0;st.forEach((q,n)=>{if(q.v!==q.t){q.v=AL.toward(q.v,q.t,dt*1.8);set(n);c=1;}});if(c)id.instanceMatrix.needsUpdate=il.instanceMatrix.needsUpdate=true;};
+   const bA=bags.userData.lod.all,bm0=bA.slice();api.binBags=(n,on)=>{for(let q=n*3;q<n*3+3;q++)for(let k=0;k<12;k++)if(k%4<3)bA[q*16+k]=on?bm0[q*16+k]:0;bags.userData.lod.touch();};
+   api.binStep=dt=>{let c=0;st.forEach((q,n)=>{if(q.v!==q.t){q.v=AL.toward(q.v,q.t,dt*1.8);set(n);c=1;}});if(c)for(const x of[is,bags])x.userData.lod.touch();};
    /* bin row numbers */
    const pl=[];const nt=canvas(1024,512,(c,W,H)=>{c.fillStyle='#f1eee7';c.fillRect(0,0,W,H);c.fillStyle='#22343b';c.font='700 44px Arial';c.textAlign='center';c.textBaseline='middle';for(let i=0;i<NR;i++)for(let k=0;k<2;k++){const x=(i%7)*146+73,y=(Math.floor(i/7)*2+k)*64+32;c.fillText((i+1)+' '+(k?'DEF':'ABC'),x,y,140);}});
    for(let i=0;i<NR;i++)for(let k=0;k<2;k++){const q=new T.PlaneGeometry(.12,.045),u=q.attributes.uv,cx=(i%7)*146/1024,cy=1-((Math.floor(i/7)*2+k)+1)*64/512;for(let j=0;j<4;j++)u.setXY(j,cx+u.getX(j)*146/1024,cy+u.getY(j)*64/512);const sd=k?1:-1;pl.push([q,M(sd*.905,CY+1.115,AL.rowS(i+1)-.4-S0,0,0,0).multiply(M(0,0,0,0,-sd*PI/2,0)).multiply(M(0,0,.006,.65))]);}
@@ -95,14 +107,14 @@ AL.buildCabin=ex=>{
   }
   /* ----- passenger service units ----- */
   {const N=NR*2,mm=[];for(let r=1;r<=NR;r++)for(const k of [-1,1])mm.push(M(k*1.29,CY+1.022,AL.rowS(r)-.42-S0));
-   const inst=(geo,m,label,fn)=>{const q=new T.InstancedMesh(geo,m,N);mm.forEach((a,i)=>q.setMatrixAt(i,a));q.frustumCulled=false;det.add(q);if(fn)AL.tap(q,label,fn);return q;};
-   const c=(r,h,x,z)=>[new T.CylinderGeometry(r,r*1.1,h,14),M(x,-h/2,z)];
-   inst(merge([rbox(.56,.016,.3,.007,1)]),cm('#e9e6de',.6));
-   inst(merge([-.16,0,.16].flatMap(x=>[c(.026,.022,x,.07)])),greyP);
-   inst(merge([[new T.BoxGeometry(.16,.004,.07),M(.17,-.01,-.09)],...[-.16,0,.16].map(x=>c(.012,.026,x,.07))]),darkP);
-   const lm=new T.MeshBasicMaterial({color:'#fff'});AL.acMats.push(lm);const read=new T.InstancedMesh(merge([[new T.CircleGeometry(.02,14),M(0,0,0,PI/2)]]),lm,N*3);const on=new Uint8Array(N*3);const cOn=new T.Color('#fff3cf').multiplyScalar(1.6),cOff=new T.Color('#8d9293');
-   mm.forEach((a,i)=>[-.16,0,.16].forEach((x,j)=>{read.setMatrixAt(i*3+j,a.clone().multiply(M(x,-.011,.005)));read.setColorAt(i*3+j,cOff);}));read.frustumCulled=false;det.add(read);AL.tap(read,'Reading light',i=>{on[i]^=1;read.setColorAt(i,on[i]?cOn:cOff);read.instanceColor.needsUpdate=true;AL.play&&AL.play('click');});
-   const call=new T.InstancedMesh(rbox(.035,.012,.035,.005,1),lm.clone(),N);AL.acMats.push(call.material);const co=new Uint8Array(N),b1=new T.Color('#2d9fe0').multiplyScalar(1.5),b0=new T.Color('#3f5a68');mm.forEach((a,i)=>{call.setMatrixAt(i,a.clone().multiply(M(0,-.01,-.09)));call.setColorAt(i,b0);});call.frustumCulled=false;det.add(call);AL.tap(call,'Call the crew',i=>{co[i]^=1;call.setColorAt(i,co[i]?b1:b0);call.instanceColor.needsUpdate=true;AL.play&&AL.play('chime');});
+   const inst=(geo,m,label,fn)=>{const q=rowInst(geo,m,N,i=>i);mm.forEach((a,i)=>q.setMatrixAt(i,a));q.frustumCulled=false;det.add(q);if(fn)AL.tap(q,label,fn);return q;};
+   const c=(r,h,x,z)=>[cyl(r,r*1.1,h,14),M(x,-h/2,z)];
+   inst(two(()=>merge([rbox(.56,.016,.3,.007,1)])),cm('#e9e6de',.6));
+   inst(two(()=>merge([-.16,0,.16].flatMap(x=>[c(.026,.022,x,.07)]))),greyP);
+   inst(two(()=>merge([[new T.BoxGeometry(.16,.004,.07),M(.17,-.01,-.09)],...[-.16,0,.16].map(x=>c(.012,.026,x,.07))])),darkP);
+   const lm=new T.MeshBasicMaterial({color:'#fff'});AL.acMats.push(lm);const read=rowInst(two(()=>merge([[new T.CircleGeometry(.02,LO?6:14),M(0,0,0,PI/2)]])),lm,N*3,i=>Math.floor(i/3));const on=new Uint8Array(N*3);const cOn=new T.Color('#fff3cf').multiplyScalar(1.6),cOff=new T.Color('#8d9293');
+   mm.forEach((a,i)=>[-.16,0,.16].forEach((x,j)=>{read.setMatrixAt(i*3+j,a.clone().multiply(M(x,-.011,.005)));read.setColorAt(i*3+j,cOff);}));read.frustumCulled=false;det.add(read);AL.tap(read,'Reading light',i=>{on[i]^=1;read.setColorAt(i,on[i]?cOn:cOff);AL.play&&AL.play('click');});
+   const call=rowInst(two(()=>rbox(.035,.012,.035,.005,1)),lm.clone(),N,i=>i);AL.acMats.push(call.material);const co=new Uint8Array(N),b1=new T.Color('#2d9fe0').multiplyScalar(1.5),b0=new T.Color('#3f5a68');mm.forEach((a,i)=>{call.setMatrixAt(i,a.clone().multiply(M(0,-.01,-.09)));call.setColorAt(i,b0);});call.frustumCulled=false;det.add(call);AL.tap(call,'Call the crew',i=>{co[i]^=1;call.setColorAt(i,co[i]?b1:b0);AL.play&&AL.play('chime');});
    const sg=canvas(256,128,(c,W,H)=>{c.fillStyle='#15191b';c.fillRect(0,0,W,H);c.strokeStyle='#ff9b3d';c.fillStyle='#ff9b3d';c.lineWidth=8;c.beginPath();c.moveTo(14,84);c.lineTo(48,64);c.moveTo(80,64);c.lineTo(114,84);c.stroke();c.fillRect(46,48,36,32);c.fillStyle='#15191b';c.fillRect(56,58,16,12);c.fillStyle='#f1f1ea';c.fillRect(150,62,72,14);c.strokeStyle='#ff4030';c.lineWidth=9;c.beginPath();c.arc(186,66,44,0,7);c.moveTo(156,36);c.lineTo(216,98);c.stroke();});
    const sm=new T.MeshBasicMaterial({map:sg});AL.acMats.push(sm);api.sign=sm;inst(merge([[new T.PlaneGeometry(.15,.065),M(-.17,-.0105,-.09,PI/2,0,PI)]]),sm);
   }
@@ -114,31 +126,32 @@ AL.buildCabin=ex=>{
   const seats=[];for(let r=1;r<=NR;r++)for(let i=0;i<6;i++)seats.push({r,i,x:AL.SEATX[i],z:AL.rowS(r)-S0,rec:0,recT:0,tray:0,trayT:0}); api.seats=seats;const NS=seats.length;
   const tuv=(q,k=3)=>{const p=q.attributes.position,n=q.attributes.normal,u=q.attributes.uv;for(let i=0;i<p.count;i++){const ax=Math.abs(n.getX(i)),ay=Math.abs(n.getY(i)),az=Math.abs(n.getZ(i));if(ay>ax&&ay>az)u.setXY(i,p.getX(i)*k,p.getZ(i)*k);else if(az>ax)u.setXY(i,p.getX(i)*k,p.getY(i)*k);else u.setXY(i,p.getZ(i)*k,p.getY(i)*k);}return q;};
   /* back cushion: lofted sections with lumbar curve and side bolsters */
-  const backSec=(y,w,t,zc,bol)=>{const o=[];const n=18;for(let i=0;i<n;i++){const a=i/n*2*PI,cx=Math.cos(a),cy=Math.sin(a);const X=Math.sign(cx)*Math.pow(Math.abs(cx),.45)*w/2,Z=Math.sign(cy)*Math.pow(Math.abs(cy),.6)*t/2;o.push(V(X,y,zc+Z-(cy<0?bol*Math.pow(Math.abs(X)/(w/2),3):0)));}return o;};
-  const backG=tuv(AL.loft([[.02,.38,.05,0,0],[.05,.42,.085,-.01,.02],[.14,.435,.10,-.025,.03],[.28,.435,.09,-.02,.03],[.42,.43,.078,-.008,.028],[.53,.425,.07,0,.02],[.56,.41,.05,0,0]].map(a=>backSec(...a)),{deg:60,flip:true}));
-  const headG=AL.loft([[.565,.36,.05,0,0],[.585,.40,.085,-.012,.03],[.66,.42,.10,-.02,.055],[.74,.41,.092,-.018,.055],[.785,.38,.06,-.008,.02],[.80,.33,.03,0,0]].map(a=>backSec(...a)),{deg:60,flip:true});
-  const cushG=tuv(AL.loft([[-.47,.40,.05,.40],[-.465,.43,.10,.395],[-.40,.445,.125,.395],[-.2,.445,.12,.385],[0,.44,.11,.38],[.03,.40,.06,.38]].map(([z,w,h,y])=>backSec(0,w,h,0,0).map(p=>V(p.x,FLOOR*0+y+p.z,z))),{deg:60}));
+  const backSec=(y,w,t,zc,bol)=>{const o=[];const n=LO?8:18;for(let i=0;i<n;i++){const a=i/n*2*PI,cx=Math.cos(a),cy=Math.sin(a);const X=Math.sign(cx)*Math.pow(Math.abs(cx),.45)*w/2,Z=Math.sign(cy)*Math.pow(Math.abs(cy),.6)*t/2;o.push(V(X,y,zc+Z-(cy<0?bol*Math.pow(Math.abs(X)/(w/2),3):0)));}return o;};
+  const backG=two(()=>tuv(AL.loft([[.02,.38,.05,0,0],[.05,.42,.085,-.01,.02],[.14,.435,.10,-.025,.03],[.28,.435,.09,-.02,.03],[.42,.43,.078,-.008,.028],[.53,.425,.07,0,.02],[.56,.41,.05,0,0]].filter((a,i)=>!LO||i%2===0).map(a=>backSec(...a)),{deg:60,flip:true})));
+  const headG=two(()=>AL.loft([[.565,.36,.05,0,0],[.585,.40,.085,-.012,.03],[.66,.42,.10,-.02,.055],[.74,.41,.092,-.018,.055],[.785,.38,.06,-.008,.02],[.80,.33,.03,0,0]].filter((a,i)=>!LO||i!==1&&i!==4).map(a=>backSec(...a)),{deg:60,flip:true}));
+  const cushG=two(()=>tuv(AL.loft([[-.47,.40,.05,.40],[-.465,.43,.10,.395],[-.40,.445,.125,.395],[-.2,.445,.12,.385],[0,.44,.11,.38],[.03,.40,.06,.38]].filter((a,i)=>!LO||i!==0&&i!==3).map(([z,w,h,y])=>backSec(0,w,h,0,0).map(p=>V(p.x,FLOOR*0+y+p.z,z))),{deg:60})));
   const drawCover=(c,W,H)=>{c.fillStyle='#fbf7ec';c.fillRect(0,0,W,H);c.fillStyle=L.hot;c.fillRect(0,H-20,W,8);AL.puffin(c,128,72,1.05,true);},coverT=canvas(256,160,drawCover);
-  const coverG=(()=>{const q=new T.PlaneGeometry(.27,.15,6,4);const p=q.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i);p.setZ(i,.0);p.setXYZ(i,-x,p.getY(i),0);}for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i);p.setZ(i,-.072-.035*Math.pow(Math.abs(x)/.2,3)+(Math.abs(y)>.05?.006:0));}q.computeVertexNormals();q.translate(0,.685,0);return q;})();
+  const coverG=two(()=>{const q=new T.PlaneGeometry(.27,.15,LO?2:6,LO?1:4);const p=q.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i);p.setZ(i,.0);p.setXYZ(i,-x,p.getY(i),0);}for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i);p.setZ(i,-.072-.035*Math.pow(Math.abs(x)/.2,3)+(Math.abs(y)>.05?.006:0));}q.computeVertexNormals();q.translate(0,.685,LO?.012:0);return q;});
   /* back shell, tray recess, pocket and contents, latch, coat hook, phone holder */
-  const shellG=merge([[rbox(.43,.60,.035,.016,2),M(0,.32,.052)],[rbox(.36,.18,.045,.02,2),M(0,.69,.042)],[rbox(.40,.035,.05,.012,1),M(0,.565,.06)]]);
-  const detailG=merge([[rbox(.035,.045,.02,.006,1),M(0,.532,.092)],[rbox(.16,.012,.022,.005,1),M(0,.60,.075)],[rbox(.02,.03,.03,.006,1),M(.17,.62,.07)]]);
-  const pocketG=(()=>{const lo=[];for(const [y,d] of [[.02,.072],[.04,.098],[.12,.108],[.20,.118]])lo.push([-.195,-.18,-.09,0,.09,.18,.195].map((x,i)=>V(x,y,i===0||i===6?.068:d)));return merge([AL.loft(lo,{closed:false,caps:false,deg:60}),[rbox(.39,.014,.016,.006,1),M(0,.202,.116)]]);})();
+  const shellG=two(()=>merge([[rbox(.43,.60,.035,.016,2),M(0,.32,.052)],[rbox(.36,.18,.045,.02,2),M(0,.69,.042)],[rbox(.40,.035,.05,.012,1),M(0,.565,.06)]]));
+  const detailG=merge([[rbox(.035,.045,.02,.006,1),M(0,.532,.092)],[rbox(.16,.012,.022,.005,1),M(0,.60,.075)],[rbox(.02,.03,.03,.006,1),M(.17,.62,.07)]]);detailG.lo=null;
+  const pocketG=two(()=>{const lo=[];for(const [y,d] of [[.02,.072],[.04,.098],[.12,.108],[.20,.118]])lo.push([-.195,-.18,-.09,0,.09,.18,.195].map((x,i)=>V(x,y,i===0||i===6?.068:d)));return merge([AL.loft(lo,{closed:false,caps:false,deg:60}),[rbox(.39,.014,.016,.006,1),M(0,.202,.116)]]);});
   const cardT=canvas(512,256,(c,W,H)=>{c.fillStyle='#f7f3e6';c.fillRect(0,0,W/2,H);c.fillStyle=L.deep;c.fillRect(0,0,W/2,60);c.fillStyle='#fff';c.font='800 34px Arial';c.fillText('Safety',16,42);c.fillStyle='#c8372d';c.fillRect(0,60,W/2,8);c.fillStyle='#fff';c.fillStyle=L.hot;c.fillRect(W/2,0,W/2,H);c.fillStyle='#fbf7ec';c.font='800 40px "Trebuchet MS",Arial';c.fillText('Burrow',W/2+22,48);AL.puffin(c,W*.75,150,1.7);});
   const litG=(()=>{const a=new T.PlaneGeometry(.15,.21),b=new T.PlaneGeometry(.17,.23);const f=(q,o)=>{const u=q.attributes.uv;for(let i=0;i<4;i++)u.setX(i,o+u.getX(i)*.5);return q;};return merge([[f(a,0),M(-.07,.16,.098,-.02,0,.04)],[f(b,.5),M(.06,.165,.088,-.02,0,-.03)]]);})();
   /* tray: hinge at y=0, folded upwards; the face against the seat becomes the table top */
-  const trayG=merge([[rbox(.40,.245,.02,.009,2),M(0,.165,.012)],[rbox(.018,.20,.018,.006,1),M(-.19,.07,.002)],[rbox(.018,.20,.018,.006,1),M(.19,.07,.002)],[new T.TorusGeometry(.038,.003,6,28),M(.13,.235,.0025)],[rbox(.36,.004,.004,.0015,1),M(0,.05,.001)]]);
-  const SP=AL.SEATX[4]-AL.SEATX[3]; const armPad=[],armF=[],legsG=[],belt=[],vest=[];
+  const trayG=two(()=>merge([[rbox(.40,.245,.02,.009,2),M(0,.165,.012)],[rbox(.018,.20,.018,.006,1),M(-.19,.07,.002)],[rbox(.018,.20,.018,.006,1),M(.19,.07,.002)],...(LO?[]:[[new T.TorusGeometry(.038,.003,6,28),M(.13,.235,.0025)],[rbox(.36,.004,.004,.0015,1),M(0,.05,.001)]])]));
+  const SP=AL.SEATX[4]-AL.SEATX[3]; const parts=()=>{const armPad=[],armF=[],legsG=[],belt=[],vest=[];
   for(const x of [-1.5,-.5,.5,1.5].map(k=>k*SP)){armPad.push([rbox(.048,.035,.36,.014,2),M(x,.625,-.16)]);armF.push([rbox(.022,.24,.05,.008,1),M(x,.50,-.03)],[rbox(.03,.03,.32,.01,1),M(x,.595,-.17)],[rbox(.016,.02,.02,.005,1),M(x,.627,-.325)]);}
   for(const x of [-.5,.5]){legsG.push([rbox(.035,.30,.05,.01,1),M(x,.17,-.36,.18)],[rbox(.035,.32,.05,.01,1),M(x,.17,-.04,-.3)],[rbox(.04,.03,.50,.01,1),M(x,.015,-.2)],[rbox(.02,.02,.40,.006,1),M(x,.11,-.2,-.35)]);}
   legsG.push([rbox(1.38,.035,.04,.012,1),M(0,.325,-.40)],[rbox(1.38,.035,.04,.012,1),M(0,.325,-.05)],[rbox(1.3,.02,.02,.008,1),M(0,.055,-.44)]);
   for(const x of [-SP,0,SP]){vest.push([rbox(.3,.05,.2,.02,1),M(x,.29,-.22)]);
     for(const k of [-1,1]){belt.push([rbox(.045,.004,.24,.0015,1),M(x+k*.17,.462,-.10,.12,k*.65)],);}}
-  const buck=[];for(const x of [-SP,0,SP]){buck.push([rbox(.052,.014,.066,.005,1),M(x+.065,.468,-.215,.05,.6)],[rbox(.04,.006,.05,.002,1),M(x-.085,.463,-.2,.05,-.6)]);}
+  const buck=[];if(!LO)for(const x of [-SP,0,SP]){buck.push([rbox(.052,.014,.066,.005,1),M(x+.065,.468,-.215,.05,.6)],[rbox(.04,.006,.05,.002,1),M(x-.085,.463,-.2,.05,-.6)]);}
+  return [armPad,[...armF,...legsG],belt,buck,vest].map(l=>l.length?merge(l):null);};const PT=parts();LO=1;parts().forEach((g,i)=>PT[i].lo=i===2||i===3?null:g);LO=0;
   const triples=[];for(let r=1;r<=NR;r++)for(const k of [-1,1])triples.push(M(k*AL.SEATX[4],FLOOR,AL.rowS(r)-S0));
-  const tri=(geo,m)=>{const q=new T.InstancedMesh(geo,m,NR*2);triples.forEach((a,i)=>q.setMatrixAt(i,a));q.frustumCulled=false;q.castShadow=false;q.receiveShadow=true;det.add(q);return q;};
-  tri(merge(armPad),darkP);tri(merge([...armF,...legsG]),frame);tri(merge(belt),darkP);tri(merge(buck),steel);tri(merge(vest),cm('#c9b23d',.8));
-  const per=(geo,m,label,fn)=>{const q=new T.InstancedMesh(geo,m,NS);q.frustumCulled=false;q.receiveShadow=true;det.add(q);if(fn)AL.tap(q,label,fn);return q;};
+  const tri=(geo,m)=>{const q=rowInst(geo,m,NR*2,i=>i);triples.forEach((a,i)=>q.setMatrixAt(i,a));q.frustumCulled=false;q.castShadow=false;q.receiveShadow=true;det.add(q);return q;};
+  tri(PT[0],darkP);tri(PT[1],frame);tri(PT[2],darkP);tri(PT[3],steel);tri(PT[4],cm('#c9b23d',.8));
+  const per=(geo,m,label,fn)=>{const q=rowInst(geo,m,NS,i=>Math.floor(i/6)*2+(i%6>2?1:0));q.frustumCulled=false;q.receiveShadow=true;det.add(q);if(fn)AL.tap(q,label,fn);return q;};
   const cush=per(cushG,cloth);const nm=(i,o=0)=>(seats[i].r+o)+AL.LETTER[seats[i].i];
   const recl=i=>{const q=seats[i];q.recT=q.recT?0:1;AL.play&&AL.play('latch');},trayF=i=>{const q=seats[i];q.trayT=q.trayT?0:1;AL.play&&AL.play('tray');};
   const rl=i=>(seats[i].recT?'Seat upright ':'Recline seat ')+nm(i),tl=i=>(seats[i].trayT?'Stow':'Lower')+' tray '+nm(i,1);
@@ -216,6 +229,11 @@ AL.buildCabin=ex=>{
     paintJobs=[re(fab,drawFab(x.f,x.l)),re(coverT,pf?drawCover:(c,W,H)=>{c.fillStyle=x.w||'#fbf7ec';c.fillRect(0,0,W,H);c.fillStyle=x.c;c.fillRect(0,H-20,W,8);c.setTransform(-.42,0,0,.42,128+63,70-63);c.beginPath();c.arc(150,150,150,0,7);c.fillStyle=x.f;c.fill();c.lineCap='butt';o.badge(c,150);c.setTransform(1,0,0,1,0,0);}),
       re(art,pf?drawArt:(c,W,H)=>{c.setTransform(W/384,0,0,H/384,-190*W/384,0);c.lineCap='butt';o.fin(c,640,384);c.setTransform(1,0,0,1,0,0);}),
       ()=>{curtM.color.set(pf?'#a9441a':x.c);cartD.color.set(x.f);teal.color.set(x.f);hot.color.set(x.c);}]; };
+  /* which blocks of seats are in view, and how close. cut: the half at x > 0 is cut away */
+  {const fr=new T.Frustum(),pm=new T.Matrix4(),im=new T.Matrix4(),sp=new T.Sphere(new T.Vector3(),1.15),e=new T.Vector3();
+   api.lodStep=(cam,inside,cut)=>{ if(!det.visible)return; AL.cabCut=cut; im.copy(g.matrixWorld);pm.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).multiply(im);fr.setFromProjectionMatrix(pm);e.setFromMatrixPosition(cam.matrixWorld).applyMatrix4(im.invert()); const z=Math.tan(cam.fov*D/2)/.65; let ky=cut?'c':'';
+    for(let u=0;u<NR*2;u++){ sp.center.set(u&1?1.05:-1.05,FLOOR+1,AL.rowS((u>>1)+1)-S0-.1); const v=cut&&u&1||!fr.intersectsSphere(sp)?0:sp.center.distanceTo(e)*z<(inside?2.9:2.2)?1:2; LEV[u]=v;ky+=v; }
+    const ch=ky!==levKey;levKey=ky;for(const l of LODS)l.step(ch); };}
   api.update=(dt,S)=>{if(paintJobs.length)paintJobs.shift()();api.shadeStep(dt);api.seatStep(dt);api.binStep(dt);api.cartStep(dt);api.lavStep(dt);api.jumpStep(dt);
     AL.IU.uAcInv.value.copy(g.matrixWorld).invert();AL.IU.uDay.value.set('#d8e8ff').multiplyScalar(1-S.night*.93);AL.IU.uCove.value.set(S.cabin===2?'#ff9d6b':'#fff1dc').multiplyScalar(S.cabin===2?.62:S.cabin?1:.12);
     led.color.set(S.cabin===2?'#ff9a5c':S.cabin?'#fff6e6':'#4a5054');api.sign.color.setScalar(S.seatbelt?1:.18);};

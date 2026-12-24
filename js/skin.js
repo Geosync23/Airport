@@ -125,7 +125,7 @@ AL.interiorize=(m,glow=1)=>{
       .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
       {vec3 n=normalize(vAN);if(!gl_FrontFacing)n=-n;vec2 p=vec2(vAP.x,vAP.y-${AL.CY.toFixed(2)});
        vec2 c=vec2(0.,1.62)-p;float dc=length(c);float lc=(max(dot(n.xy,c/dc),0.)*.85+.15)*1.25/(.62+dc*.72);
-       float up=.5+.5*n.y, wl=0.; for(int i=0;i<2;i++){vec2 w=vec2(i==0?-1.75:1.75,.55)-p;float dw=length(w);wl+=max(dot(n.xy,w/dw),0.)*.42/(.35+dw*dw*.55);}
+       float up=.5+.5*n.y, wl=0.; for(int i=0;i<2;i++){vec2 w=vec2(i==0?-1.75:1.75,.55)-p;float dw=length(w);wl+=max(dot(n.xy,w),0.)/(dw+.3)*.5/(.35+dw*dw*.55);}
        float low=smoothstep(-.55,.75,p.y), ao=mix(.42,1.,low)*mix(.72,1.,up);
        totalEmissiveRadiance+=diffuseColor.rgb*uGl*ao*(uCove*(lc*.62+.13)+uDay*wl);}`)
       .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=.30;');};

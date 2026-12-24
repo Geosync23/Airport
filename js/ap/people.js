@@ -211,7 +211,7 @@ const update=(dt,sim)=>{
   const t0=performance.now(), P=sim.P; K.begin(); time+=dt; if(time>3600)time-=3600; U.uTime.value=time;
   const al=sim.alpha===undefined?1:sim.alpha, st=(sim.t||0)+al*.1; let sd=lastT<0?0:st-lastT; if(sd<0||sd>2) sd=0; lastT=st; const ez=Math.min(1,Math.max(dt,sd)*9);
   near.B.n=near.C.n=mid.B.n=mid.C.n=near.n=mid.n=far.n=tiny.n=shad.n=blob.n=cN.n=cM.n=cF.n=cT.n=0; let dirty=false, wantN=0,wantM=0,wantF=0; const cap=Math.min(P.cap||P.on.length,CAP), night=AL.S.night||0;
-  const cx=K.cx,cY=K.cy,cz=K.cz, kk=K.k, n2=(dN/kk)**2, m2=(dM/kk)**2, f2=(620/kk)**2, r2=(dF/kk)**2, bz=(75/kk)**2, sh=!K.hasCam||night<2;
+  const cx=K.cx,cY=K.cy,cz=K.cz, kk=K.k, n2=(dN/kk)**2, m2=(dM/kk)**2, f2=(620/kk)**2, r2=(dF/kk)**2, bz=(75/kk)**2, sh=!K.hasCam||night<2, fi=AL.camIn?Math.min(f2,8100):(!AL.layers||AL.layers.mode==='roof')&&cY>26?Math.min(f2,(170/kk)**2):f2;   /* people indoors: not looked for from a cabin seat, nor from high above a closed roof */
   let cabOn=!!cabinGroup.parent; for(let v=cabinGroup;v;v=v.parent) if(!v.visible) cabOn=false; if(cabOn&&K.hasCam) lc.set(cx,cY,cz).applyMatrix4(inv.copy(cabinGroup.matrixWorld).invert());
   for(let i=0;i<cap;i++){ if(!P.on[i]){ if(seenOn[i]) seenOn[i]=0; continue; }
     const lk=P.look[i]>>>0, role=P.role[i]; let fresh=false; if(lk!==seenLook[i]||role!==seenRole[i]){ dress(i,lk,role); seenLook[i]=lk; seenRole[i]=role; seenBag[i]=-1; dirty=true; fresh=true; } if(!seenOn[i]){ seenOn[i]=1; fresh=true; phase[i]=seed[i]*6; }
@@ -219,7 +219,7 @@ const update=(dt,sim)=>{
     const lvl=P.lvl[i]; if(lvl===7||i===AL.hideP||(AL.camHide&&AL.camHide(i))||(lvl!==6&&!K.showLvl(lvl,P.y[i]))) continue;
     if(cut&&(lvl!==6||P.x[i]>.05)) continue;
     const x=P.px[i]+(P.x[i]-P.px[i])*al, y=P.py[i]+(P.y[i]-P.py[i])*al, z=P.pz[i]+(P.z[i]-P.pz[i])*al;
-    let d2; if(lvl===6){ if(!cabOn&&i!==hi) continue; cw.set(x,y+.9,z).applyMatrix4(cabinGroup.matrixWorld); if(!K.vis(cw.x,cw.y,cw.z,1.3)) continue; d2=(cw.x-cx)**2+(cw.y-cY)**2+(cw.z-cz)**2; if(d2>f2||d2<.17&&AL.camIn) continue; } else { d2=(x-cx)**2+(y-cY)**2+(z-cz)**2; if(d2>f2&&i!==hi) continue; if(!K.vis(x,y+.9,z,1.3)) continue; }
+    let d2; if(lvl===6){ if(!cabOn&&i!==hi) continue; cw.set(x,y+.9,z).applyMatrix4(cabinGroup.matrixWorld); if(!K.vis(cw.x,cw.y,cw.z,1.3)) continue; d2=(cw.x-cx)**2+(cw.y-cY)**2+(cw.z-cz)**2; if(d2>f2||d2<.17&&AL.camIn) continue; } else { d2=(x-cx)**2+(y-cY)**2+(z-cz)**2; if(d2>(lvl===3||lvl===4?f2:fi)&&i!==hi) continue; if(!K.vis(x,y+.9,z,1.3)) continue; }
     // pose targets
     const bag=P.bag[i], s=i*7; let a1=.06,a2=.06,e1=.18,e2=.18,ab=.13,sit=0,wk=0,hd=0,lean=0,mb=mB[i];
     if(bag){ if(bag&1)mb|=1; if(bag&2)mb|=2; if(bag&4)mb|=4; if(bag&8)mb|=8; if(bag&16)mb|=16; if(bag&32)mb|=32; if(bag&64)mb|=64; if(bag&128)mb|=128; }
@@ -236,7 +236,7 @@ const update=(dt,sim)=>{
     if(bag&16&&!(act===0||act===2)) mb&=~16;
     const f=fresh?1:ez; const w1=cur[s]+=(a1-cur[s])*f, w2=cur[s+1]+=(a2-cur[s+1])*f, w3=cur[s+2]+=(e1-cur[s+2])*f, w4=cur[s+3]+=(e2-cur[s+3])*f, w5=cur[s+4]+=(ab-cur[s+4])*f, w6=cur[s+5]+=(sit-cur[s+5])*f, w7=cur[s+6]+=(wk-cur[s+6])*f;
     let yw=P.yaw[i], py=P.pyaw[i], dy=yw-py; if(dy>PI)dy-=TAU; else if(dy<-PI)dy+=TAU; yw=py+dy*al;
-    if(lvl===6){ const q=d2*kk*kk, o6=q<36&&cN.n<cN.cap?cN:q<256&&cM.n<cM.cap?cM:q<2500&&cF.n<cF.cap?cF:cT; if(o6.n<o6.cap){ inCab=-1; put(o6,x,y,z,yw,i,1,lean,hd,w1,w2,w3,w4,w5,w6,w7,mb); inCab=1; } continue; }
+    if(lvl===6){ const q=d2*kk*kk, o6=q<15&&cN.n<cN.cap?cN:q<85&&cM.n<cM.cap?cM:q<700&&cF.n<cF.cap?cF:cT; if(o6.n<o6.cap){ inCab=-1; put(o6,x,y,z,yw,i,1,lean,hd,w1,w2,w3,w4,w5,w6,w7,mb); inCab=1; } continue; }
     const lit=(lvl===3||lvl===4)?0:1; let o=tiny; if(d2<r2){ wantF++; if(far.n<FC) o=far; } if(d2<n2||i===hi){ wantN++; if(near.n<NC) o=near; } if(o!==near&&d2<m2){ wantM++; if(mid.n<MC) o=mid; }
     put(o,x,y,z,yw,i,lit,lean,hd,w1,w2,w3,w4,w5,w6,w7,mb);
     if(d2<bz&&!w6){ blob.put(x,y+.02,z,yw,.36,.36,0,0,0,0,lit?.34:.4); if(!lit&&shad.n<150) put(shad,x,y,z,yw,i,lit,lean,hd,w1,w2,w3,w4,w5,w6,w7,mb); }

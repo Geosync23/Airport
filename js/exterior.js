@@ -371,8 +371,12 @@ AL.buildExterior=()=>{
 
   /* ----- the airline's colours: AL.LIVERIES come from m_planes.js. Painted one piece per frame, so changing aircraft does not stall ----- */
   api.livery=0; let jobs=[]; const redo=(t,f)=>{const c=t.image.getContext('2d');c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;f(c,t.image.width,t.image.height);t.needsUpdate=true;};
+  /* a large picture goes to the graphics card in strips, one per frame: painted first (off screen), then sent. The small versions for the distance are made with the last strip */
+  const strips=(t,n,f)=>{ const c=t.image,W=c.width,h=c.height/n; let sm=null; return [()=>{const q=c.getContext('2d');q.setTransform(1,0,0,1,0,0);q.globalAlpha=1;f(q,W,c.height);sm=canvas(W,h,()=>{});sm.flipY=t.flipY;},
+    ...Array.from({length:n},(_,k)=>()=>{sm.image.getContext('2d').drawImage(c,0,-k*h);t.generateMipmaps=k===n-1;AL.app.ren.copyTextureToTexture({x:0,y:c.height-(k+1)*h},sm,t);t.generateMipmaps=true;})]; };
   api.setLivery=(id,now)=>{ const o=(AL.LIVERIES||[])[id]; if(!o||id===api.livery)return false; api.livery=id; o.dark=o.base==='#2f2059'; const pf=o.name==='Puffin';
-    jobs=[()=>redo(bodyMap,(c,W,H)=>paint(c,W,H,0,AL.LEN,o)),()=>redo(nm.map,nm.draw(o)),
+    const big=(t,n,f)=>now||!AL.app?[()=>redo(t,f)]:strips(t,n,f);
+    jobs=[...big(bodyMap,8,(c,W,H)=>paint(c,W,H,0,AL.LEN,o)),...big(nm.map,2,nm.draw(o)),
       ()=>{ redo(tail,pf?drawTail:(c,W,H)=>{c.setTransform(W/8*8.2/640,0,0,H/384,0,0);c.lineCap='butt';o.fin(c,640,384);c.setTransform(1,0,0,1,0,0);});
         mNac.color.set(o.eng);mNacW.color.set(pf?L.white:o.eng);mFair.color.set(o.belly);mTip.color.set(pf?L.deep:o.wl);mHot.color.set(pf?L.hot:o.wl);
         for(const [t,sd] of badges)redo(t,(c,W)=>{c.clearRect(0,0,W,W);if(pf)AL.puffin(c,128,120,2,sd>0);else{c.setTransform(W/300,0,0,W/300,0,0);c.lineCap='butt';o.badge(c,150);c.setTransform(1,0,0,1,0,0);}}); }];

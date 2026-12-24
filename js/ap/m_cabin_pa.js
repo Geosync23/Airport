@@ -29,9 +29,11 @@ const LINES=[
  ['c2',A,p=>D(p).status==='Cruise'&&p.out,p=>'The belt sign is off. We will be along with the trolley soon. Please keep your belt on while you sit.'],
 ];
 let el=null,t=0,tick=0,cur=null,said={},id=-1,last=-1;
-const show=(who,text,s)=>{ if(!el){el=document.createElement('div');el.id='cabcap';el.setAttribute('role','status');el.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3l5 4V6L7 10z"/><path d="M15.5 9.5a4 4 0 0 1 0 5"/><path d="M18 7a8 8 0 0 1 0 10"/></svg><div><b></b><span></span></div>';document.body.append(el);} el.className='on'+(who===C?' cap':'');el.querySelector('b').textContent=who;el.querySelector('span').textContent=text;t=s||Math.max(4.5,2+text.length*.055);cur=who; if(AL.play)AL.play('chime'); };
+const show=(who,text,s)=>{ if(!el){el=document.createElement('div');el.id='cabcap';el.setAttribute('role','status');el.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3l5 4V6L7 10z"/><path d="M15.5 9.5a4 4 0 0 1 0 5"/><path d="M18 7a8 8 0 0 1 0 10"/></svg><div><b></b><span></span></div>';document.body.append(el);} el.className='on'+(who===C?' cap':'');el.querySelector('b').textContent=who;el.querySelector('span').textContent=text;place();t=s||Math.max(4.5,2+text.length*.055);cur=who; if(AL.play)AL.play('chime'); };
+/* in the viewer the caption hangs below the rows of view buttons, however many there are and wherever they wrap */
+const place=()=>{ const top=document.getElementById('top'),b=document.body.dataset.g==='play'||!top?0:top.getBoundingClientRect().bottom, v=b?Math.round(b)+10+'px':document.body.dataset.g==='play'?'':'14px'; if(el.style.top!==v)el.style.top=v; };
 AL.cabinSay=(who,text,s)=>show(who,text,s);
-AL.cabinPA=(dt,inside)=>{ if(t>0&&((t-=dt)<=0||!inside)){t=0;if(el)el.className=cur===C?'cap':'';} AL.paOn=t>0; if((tick-=dt)>0)return; tick=.35; const s=sim(),p=s&&s.hero&&s.hero.plane; if(!p||!inside||AL.noPA||!s.speed)return; if(p.id!==id){id=p.id;said={};last=-1;}
+AL.cabinPA=(dt,inside)=>{ if(t>0&&((t-=dt)<=0||!inside)){t=0;if(el)el.className=cur===C?'cap':'';} AL.paOn=t>0; if((tick-=dt)>0)return; tick=.35; if(t>0)place(); const s=sim(),p=s&&s.hero&&s.hero.plane; if(!p||!inside||AL.noPA||!s.speed)return; if(p.id!==id){id=p.id;said={};last=-1;t=0;AL.paOn=0;if(el)el.className='';}
  let k=-1; for(let i=LINES.length-1;i>=0;i--){let ok=0;try{ok=LINES[i][2](p);}catch(e){}if(ok){k=i;break;}} if(k<0||said[LINES[k][0]]||t>0&&k<last)return; if(t>2.2)return; said[LINES[k][0]]=1;last=k;show(LINES[k][1],LINES[k][3](p)); };
 AL.cabinPA.LINES=LINES;
 }

@@ -58,6 +58,9 @@ K.Bag=class{
     const g=new T.InstancedBufferGeometry(); const A=(n,a,k,z)=>g.setAttribute(n,new T.BufferAttribute(a,k,z)); A('position',p,3);A('normal',q,3);A('color',c,3);A('uv',u,2);A('aX',x,4);A('aR',r,4);A('aPv',pv,3); g.setIndex(new T.BufferAttribute(id,1)); g.instanceCount=0; g.boundingSphere=new T.Sphere(new T.Vector3(),1e6); return g; }
 };
 
+/* the same model for far away: parts smaller than `size` metres are left out and bevelled boxes become plain ones */
+K.simple=(bag,size)=>{ const o=new K.Bag(),bx=new T.Box3(),v=new T.Vector3(),c=new T.Vector3(),bev=new Set(cb.values()); for(const e of bag.l){ const g=e.geo; if(!g.boundingBox)g.computeBoundingBox(); bx.copy(g.boundingBox).applyMatrix4(e.mat).getSize(v); if(v.length()<size)continue; if(!bev.has(g)){o.l.push(e);continue;} g.boundingBox.getSize(v);g.boundingBox.getCenter(c); o.l.push({...e,geo:BOX,mat:e.mat.clone().multiply(M(c.x,c.y,c.z,0,0,0,v.x,v.y,v.z))}); } return o; };
+
 /* Material whose vertex stage is supplied by the caller.
    head: declarations; xf: code that edits `vec3 P, vec3 N` and sets vCol, vEm (vec3 multiplier), vRM (rough,metal), vLift, vUv2/vLay */
 K.mat=(name,head,xf,o={})=>{
