@@ -87,7 +87,9 @@ Older games: One Flight Home (`play.js`), The Floor, Burrow, Wrong Bag, On Time 
 | Tight Connection (`tconnect`) | trav | m_travi.js | land at pier B, leave from pier C by air train; 4 endings |
 | Turnaround boss (`boss`) | ground | m_ramp4.js | one real arrival and departure, twelve jobs, you or one of two helpers |
 | Tug Life (`tug`) | ground | m_tug.js, m_ramp.js | six runs with real baggage trains, sometimes special cargo |
-| The bag hall (`baghall`) | ground | m_baghall.js | three shifts from above on the real sorter |
+| The bag hall (`baghall`) | ground | m_baghall.js | three shifts on the real sorter, from above or riding along behind one suitcase |
+| Fueller (`fueller`), Caterer (`caterer`), Water and toilets (`tanks`) | ground | m_ramp5.js | rounds with one truck: pick the order, drive from the depot, dock, do the job, refill |
+| Pushback (`pushback`) | ground | m_ramp5.js | four departures at A, B and C, the tail goes left or right, neighbours close by |
 | On Time (`hub`) | ground | m_hub.js | the older game: six gates from above |
 | First landing (`firstland`) | flight | m_pilot2.js | short final to runway exit |
 | Captain: arrival to gate (`caparr`) | flight | m_pilot2.js | descent, landing, taxi, marshaller |

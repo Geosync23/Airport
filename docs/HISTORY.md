@@ -20,4 +20,5 @@
 - When the detailed aircraft is taken away while people are inside it, cleaners must still report finished (`onGone`), or the flight never boards.
 - Ground crew waited exactly in the lane between two stands, so no driven train could leave a gate. They now stand beside it, and people step aside for vehicles.
 - The old tug could not reach the lanes: its wall was at z -26, the lanes are at -30 and -33.6.
-- Two vehicles giving way to each other waited for ever: `sim.yieldTo.wait` and a two second limit when both are stuck.
+- Two vehicles giving way to each other waited for ever: `sim.yieldTo.wait` and a two second limit when both are stuck. Later the limit let them drive through the player; now they go round (`passBy`).
+- `tools/thumb.js` drives with real touches from a clumsy thumb. It found what the autopilot never did: circling in front of the tunnel, long trucks that could not take the bends (their steering lock is now set by their length), carts cutting through waiting tugs.
