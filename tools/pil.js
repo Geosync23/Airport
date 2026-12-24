@@ -1,5 +1,5 @@
-// node pil.js game skill maxSecs [every]: autopilot run of a pilot job without pictures, one short line per step
+// node pil.js game skill maxSecs [every] (skill -1: nobody touches anything): autopilot run of a pilot job without pictures, one short line per step
 const [,,m,sk='1',max='400',ev='20']=process.argv;const S=[];
-S.push(['boot',`(()=>{const A=AL.app;window.G=AL.play_;A.ren.render=()=>{};window.TT=0;window.tq=[];window.setTimeout=(f,t)=>{tq.push([TT+(t||0)/1000,f]);return tq.length;};window.f1=()=>{A.frame(1/30);TT+=1/30;for(const q of tq.slice())if(q[0]<=TT){tq.splice(tq.indexOf(q),1);q[1]();}};G.startMode('${m}');G.bot({skill:${sk}});return 1})()`]);
+S.push(['boot',`(()=>{const A=AL.app;window.G=AL.play_;A.ren.render=()=>{};window.TT=0;window.tq=[];window.setTimeout=(f,t)=>{tq.push([TT+(t||0)/1000,f]);return tq.length;};window.f1=()=>{A.frame(1/30);TT+=1/30;for(const q of tq.slice())if(q[0]<=TT){tq.splice(tq.indexOf(q),1);q[1]();}};G.startMode('${m}');if(${sk}>=0)G.bot({skill:${sk}});return 1})()`]);
 for(let i=0;i<max/ev;i++)S.push([m+i,`(()=>{const D=()=>document.querySelector('#pover.en');if(window.done)return '';let n=0;for(;n<${ev*30}&&!D();n++)f1();const e=D(),s=G.mode?G.mode.state:0,q=s&&s.moment||{};if(e)window.done=1;return [TT|0,'t'+(s.t||0),q.ph,q.mode,q.x,q.y,q.z,q.v,'rem'+(q.rem|0),'c'+(+q.coffee||0).toFixed(2),document.querySelector('#pobj').textContent,document.querySelector('#psay').textContent.slice(0,80),JSON.stringify(s.results||[]),e?e.textContent.slice(0,420):''].join(' | ')})()`]);
 require('./noshot')(S,'index.html');
