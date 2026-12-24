@@ -16,6 +16,8 @@ AL.seatLook=(row,i,lean=0)=>{const p=AL.eyeAt(row,i),s=p.z+S0,sd=i<3?-1:1;p.x+=s
 
 AL.buildCabin=ex=>{
   const g=new T.Group(),S=AL.S,api={group:g,detail:new T.Group()},det=api.detail;g.add(det);
+  /* open the cabin from above: everything that hangs at locker height is hidden (the camera's near plane cuts the ceiling). open(1) / open(0) */
+  {let l=null;const v=new T.Vector3(),m4=new T.Matrix4(),bx=new T.Box3();api.open=on=>{if(!l){l=[];for(const c of det.children){let y=9;if(c.isInstancedMesh){if(!c.geometry.boundingBox)c.geometry.computeBoundingBox();for(let i=0;i<Math.min(8,c.count);i++){c.getMatrixAt(i,m4);const s=m4.elements;if(!s[0]&&!s[1]&&!s[2])continue;bx.copy(c.geometry.boundingBox).applyMatrix4(m4);y=Math.min(y,bx.min.y);}}else if(c.isMesh){if(!c.geometry.boundingBox)c.geometry.computeBoundingBox();c.updateMatrix();y=bx.copy(c.geometry.boundingBox).applyMatrix4(c.matrix).min.y;}else continue;if(y>AL.CY+.82&&y<9)l.push(c);}}for(const c of l)c.visible=!on;};}
   const cm=(c,r=.7,m=0,x={},glow=1)=>AL.interiorize(AL.mat(c,r,m,x),glow);
   const add=(geo,m,par=det,cast=false)=>{const q=new T.Mesh(geo,m);q.castShadow=cast;q.receiveShadow=true;par.add(q);return q;};
   const wall=cm('#efece4',.75),dado=cm('#d9d5ca',.8),plast=cm('#f3f1eb',.55),greyP=cm('#b9bdbd',.6),darkP=cm('#2c3235',.7,0),steel=cm('#c3c8ca',.35,.7),teal=cm(L.deep,.7),hot=cm(L.hot,.6),black=cm('#101314',.8,0);
