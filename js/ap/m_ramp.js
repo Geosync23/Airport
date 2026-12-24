@@ -126,7 +126,7 @@ AL.RAMP=k=>{ if(k.ramp)return k.ramp; const {me,C,inp,P,K,sim,scene,cam,A,G,L,sa
     const ac=want===-9?7:want<sp?4.6:2.7; if(want===-9)want=0; sp+=clamp(want-sp,-ac*dt,2.7*dt); if(Math.abs(sp)<.04&&want===0)sp=0;
     const yr=-sp*Math.tan(de)/(D.ax*2); let rx=x+Math.sin(yaw)*D.ax,rz=z+Math.cos(yaw)*D.ax; yaw+=yr*dt; rx-=Math.sin(yaw)*sp*dt;rz-=Math.cos(yaw)*sp*dt; let nx=rx-Math.sin(yaw)*D.ax,nz=rz-Math.cos(yaw)*D.ax;
     /* the last metre is done for you */
-    if(Q.park&&dst&&rem<3.5&&!carts.length&&dst.yaw!==undefined){const u=Math.min(1,dt*1.6);yaw+=angd(yaw,dst.yaw)*u;nx+=(dst.x-nx)*u;nz+=(dst.z-nz)*u;}
+    if(Q.park&&dst&&rem<(D.ax>2?4.6:3.5)&&!carts.length&&dst.yaw!==undefined){const u=Math.min(1,dt*1.6);yaw+=angd(yaw,dst.yaw)*u;nx+=(dst.x-nx)*u;nz+=(dst.z-nz)*u;}
     /* jet blast pushes */
     for(const p of sim.planes){if(!p.on||p.y>2||p.n1<17||p.mode==='stand')continue;const dx=nx-ix(p.x),dz=nz-iz(p.z);if(dx*dx+dz*dz>2600)continue;const s=Math.sin(p.yaw+F.r),c=Math.cos(p.yaw+F.r),f=-(dx*s+dz*c),q=dx*c-dz*s;if(f<-6&&f>-46&&Math.abs(q)<9){const u=(1+f/50)*p.n1*.03*dt*4;nx+=s*u;nz+=c*u;if(tm-hx>5){hx=tm;say('','Jet blast. Go round behind them, not through it.',2.4);}}}
     /* both ends of the vehicle */
