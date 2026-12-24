@@ -12,4 +12,4 @@ for(const grp of ids.split('/')){const L=grp.split(',');S.push(['go '+grp,`goM($
  if(P.length)P.forEach((t,i)=>S.push([L[0]+(po?'p':'')+i,`(async()=>{${run(t)}const R=AL.app.ren;R.render=window.rr;AL.app.frame(.001);R.render=()=>{};await new Promise(r=>realT(r,650));return [TT|0,${st}]})()`]));
  const n=P.length?1:Math.ceil(secs/10);for(let i=1;i<=n;i++)S.push(['mt'+(P.length?secs:i*10),`(()=>{${run(P.length?+secs:i*10)}const e=document.querySelector('#pover.en section');return e?'END '+e.textContent.slice(0,240):${st}})()`]);
  if(process.env.JS)S.push(['js',process.env.JS]); }
-require('./browser')(S,{size:po?{width:412,height:840}:{width:1000,height:560},touch:!!po,pictures:P.length?1:0,out:process.env.OUT});
+require('./browser')(S,{size:po?{width:412,height:840}:{width:1000,height:560},touch:!!po,pictures:P.length?1:0,out:process.env.OUT,stuck:150});
