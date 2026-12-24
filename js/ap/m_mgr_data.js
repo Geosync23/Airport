@@ -38,7 +38,7 @@ MOD:[
  {id:'shops',n:'The middle shops',d:'Doughnuts, duty free, a sweater shop. Hungry people are cross people.',cost:7000,run:400,ic:'gift'},
  {id:'garage',n:'Car parks and car hire',d:'The car park, garage P2 and the rental centre. Parking is quietly the best business here.',cost:10000,run:500,ic:'desk'},
  {id:'sec2',n:'Lanes 4 to 8',d:'Five more security lanes. They still need people.',cost:12000,run:300,ic:'sec'},
- {id:'aw',n:'West wing',d:'Gates A1 to A5 and the shops on the way.',cost:15000,run:2000,gates:[0,1,2,3,4],ic:'tug'},
+ {id:'aw',n:'West wing',d:'Gates A1 to A5 and the shops on the way.',cost:12000,run:2000,gates:[0,1,2,3,4],ic:'tug'},
  {id:'rail',n:'City train station',d:'Trains stop here again. More people can reach you, so more people fly.',cost:12000,run:500,ic:'tug'},
  {id:'desks',n:'East check-in hall',d:'Twelve more desks.',cost:9000,run:200,ic:'desk'},
  {id:'tram',n:'Indoor tram',d:'Runs above the concourse. Fewer sprints, fewer missed flights.',cost:15000,run:500,ic:'tug',req:['aw','ae']},
@@ -109,7 +109,7 @@ D.air=id=>D.AIR.find(a=>a.id===id);
 const g=(t,f,to,u)=>({t,f,to,u});
 D.CH=[
  {n:'Lights on',who:'chair',t:['The last director spent the winter budget on a fourteen-metre bronze puffin. It is a very good puffin. It is also why most of this airport is dark.','You have three gates, one runway, one airline and me. Win some trust, and then win a second airline.'],
-  done:'Two airlines and a till that opens. I have told the council you may stay until spring.',shop:['shops','garage'],air:[0,4],gift:9000,
+  done:'Two airlines and a till that opens. I have told the council you may stay until spring.',shop:['shops','garage'],air:[0,4],gift:14000,
   goals:[g('Flights on the plan every day',(M,C)=>M.plan.filter(e=>e.g>=0).length,8),g('Airlines under contract',(M)=>M.con.length,2),g('Travellers who left happy',(M)=>M.tot.pax,900)]},
  {n:'The morning rush',who:'ops',t:['Everybody wants to land at eight. Everybody always wants to land at eight. The hall fills up, the queue goes round the falls, and somebody cries near the scanners.','Spread the flights, open the west wing, and keep that queue short.'],
   done:'That was a proper morning. I only shouted twice.',shop:['sec2','aw','desks','rail'],air:[3],gift:12000,need:['aw'],
