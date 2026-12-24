@@ -160,7 +160,8 @@ Older games: One Flight Home (`play.js`), The Floor, Burrow, Wrong Bag, On Time 
 - `AL.pilotKit` (`m_pilot2.js`) has `board`, `wrap` and `planeOf` for new flying moments.
 - Extra hooks in `sim.js`: the landing hook may set `plane.ga=1` for a go-around, `plane.pilot.after(dt,plane)` runs after the hero aircraft is drawn, `sim.ig.ahead` tells whether taxi traffic is in the way.
 - Moments: p_descent 10, p_land 22, p_taxin 30, p_setup 78, p_start 92, p_taxout 94, p_takeoff 98, p_climb 104, p_weather and p_medic 114.
-- Tools: `node pil.js JOB 1 400` (autopilot, no pictures; skill -1 is a player who touches nothing), `node pilshot.js JOB name 0 "20" ":go(s=>s.ph==='flare')"` (pictures at chosen points), `node pilquit.js JOB "s=>s.ph==='app'"` (leave half way and see that the aircraft carries on).
+- Tools: `node pil.js JOB 1 400` (autopilot, no pictures; skill -1 is a player who touches nothing), `node pilshot.js JOB name 0 "20" ":go(s=>s.ph==='flare')"` (pictures at chosen points), `node pilquit.js JOB "s=>s.ph==='app'"` (leave half way and see that the aircraft carries on), `STUCK=900 node pilthumb.js firstland skilled,calm,clumsy,wild,confused 200 2` (people with thumbs through real touch events: they see late, over-correct, let go). Every one of them must land on the first try; scores should fall from skilled to wild.
+- Flying aids: the automatics help more the further off the path you are and close to the ground. Holding the bird on the diamond turns it gold and counts in the score. In the flare the green zone slides down with height: left alone about 300 ft a minute, following the green about 130.
 
 ## Airport team: days, grades and explained mistakes
 
