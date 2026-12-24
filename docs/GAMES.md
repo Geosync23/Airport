@@ -21,6 +21,7 @@ AL.moment({ id:'fuel', game:'ground', role:'Fueller', name:'Fill it up', line:'S
 Simple moments can use `run:function*(ctx,mg,H){...}` instead of `make`.
 - `ctx`: `fl` (departure), `arr` (arrival, may be missing), `G` (gate), `plane` (live aircraft), `story` (true in Story of a Flight). When your own job plays a moment: `yield* H.play('fuel',{fl,arr,G,plane})`.
 - `solo:1` keeps a moment out of stories. `key:1` always includes it. `hold:1` keeps the flight at the gate.
+- `cap:200` limits how long (simulated seconds) a story waits for the moment before leaving it out (default 420).
 - A moment must work for any flight, clean up after itself, and be finishable by the autopilot.
 - `yield 2` waits 2 s, `yield ()=>test` waits for something, `yield* other()` runs another generator.
 
