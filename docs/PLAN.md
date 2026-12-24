@@ -19,10 +19,10 @@ One simulation, every job a proper game. See `DESIGN.md`.
 Hired on 24 December: seven helpers, briefs follow `docs/WORKERS.md`, each owns the files named below. If a helper is gone, restart it with the text of its line and WORKERS.md.
 
 ## Games
-- [ ] A Pilot (`m_pilot*.js`, `cockpit.js`, `flight.js`): assisted flying through `plane.pilot`, cockpit flows, clearance readback, engine start, challenges; moments 10 22 30 78 92 94 98 104 114
+- [x] A Pilot (`m_pilot*.js`, `cockpit.js`, `flight.js`): assisted flying through `plane.pilot`, cockpit flows, clearance readback, engine start, challenges; moments 10 22 30 78 92 94 98 104 114
 - [x] B Cabin (`cabin.js`, `skin.js`, `exterior.js`, `cutaway.js`, `m_crew.js`, `m_cabin*.js`): proportions, window eye line, airline colours on the detailed aircraft, text announcements, cabin crew game; moments 15 45 80 82 95 110 114
 - [ ] C Tower (`m_atc*.js`, `m_tower.js`: delivery, ground, tower, approach) then Maintenance (`m_eng*.js`: diagnosis, hangar, `AL.coldFlight`); moments 20 28 78 96, C 0-9, 66
-- [ ] D Ground crew (`m_ramp*.js`, `m_baghall.js`, `m_tug.js`, `m_hub.js`, `m_vehicles.js`): driving, marshalling, loading puzzle, fuel, bridge, pushback, bag hall machines, Turnaround boss; moments 35-62, 68, 70, 84-90
+- [x] D Ground crew (`m_ramp*.js`, `m_baghall.js`, `m_tug.js`, `m_hub.js`, `m_vehicles.js`): driving, marshalling, loading puzzle, fuel, bridge, pushback, bag hall machines, Turnaround boss; moments 35-62, 68, 70, 84-90
 - [ ] E Airport team (`m_team*.js`, `m_floor.js`, `m_open.js`, `m_wrongbag.js`): check-in, security, gate, coffee, lost and found, duty manager; moments 55 72 74 76
 - [x] F Manager and campaign (`m_mgr*.js`, `m_iso.js`): schedule, contracts, staff, money, modules switched on chapter by chapter
 - [ ] G Traveller (`m_trav*.js`, story parts of `play.js`, `traveller.js`): repair One Flight Home on a real flight, six or more journeys in and out; moments 45/55 80 114
