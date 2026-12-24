@@ -117,7 +117,7 @@ Older games: One Flight Home (`play.js`), The Floor, Burrow, Wrong Bag, On Time 
 - Pictures with set-up code: `node play.js GAME 10,20 "js before start" name [portrait] [seconds to skip] ["js at each picture"]`.
 
 ### Cabin crew: how it is built
-- Scenes in `m_cabin.js` (cab_greet 80, cab_bins 82, cab_doors 87), `m_cabin2.js` (cab_demo 94.5, cab_secure 95, cab_land 15, cab_bye 45), `m_cabin3.js` (cab_trolley 110, cab_bumps 112, cab_talk 113, cab_puffin 114, cab_bell 13, cab_purser). Jobs in `m_crew.js`.
+- Scenes in `m_cabin.js` (cab_greet 80, cab_bins 82, cab_doors 87), `m_cabin2.js` (cab_demo 94.5, cab_secure 95, cab_land 15, cab_bye 45), `m_cabin3.js` (cab_trolley 110, cab_bumps 112, cab_talk 113, cab_puffin 114, cab_bell 13, cab_purser), `m_cabin4.js` (cab_seats 82.5: two real rows seen from above, tap two people to swap until every wish holds, always solvable; cab_medic 114.2 and cab_medic2 12: six cases with questions, objects, pulse, medical case, a doctor among the passengers and the captain's decision, `ctx.ill` forces a case). Jobs in `m_crew.js`.
 - The aircraft waits at the runway for the cabin check: `flight.holdFor={line:1}` until it is done. Cruise scenes need `plane.stay=1`; every job clears it in its `finally`.
 - Test one scene: `node moment.js "cab_trolley" "4,12" name [portrait]`, then `python3 sheet.py name`.
 

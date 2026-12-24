@@ -46,6 +46,9 @@ All neutral by default; `W.stop()` puts everything back.
 - 23 rows of 6, `AL.L.cab`: `rows`, `pitch` .92, `row1` 7.3. Ask `sim.seatPos(row,col)`, `AL.rowS(row)`, `AL.eyeAt`; never write the numbers down again. Windows are in step with the rows. People at `lvl` 6 are drawn a little slimmer.
 - `AL.LIVERIES` (`m_planes.js`) paints both the simple and the detailed aircraft. `ex.setLivery(id)` repaints skin, tail and engines one piece per frame, `cab.setLivery` the inside. `heroSync` in `app.js` calls both when the focus moves.
 - Parts that games may move: `cab.setTray(row,col,v)`, `cab.seats[i].recT`, `cab.bins[i].t`, `cab.binBags(i,on)`, `cab.carts[i].t`, `cab.jumps[i].t`, `cab.open(on)` (hides everything at locker height, for a view from above with `G.near` cutting the ceiling).
+- Repeated parts use `rowInst` (cabin.js): two densities, chosen per block of three seats in `cab.lodStep`; blocks out of view are not sent. Master matrices are in `userData.lod.all`; after changing them directly call `userData.lod.touch()`.
+- A new livery is painted off screen and sent to the graphics card in strips, one per frame (`strips` in exterior.js).
+- `js/ap/budget.js` leaves out what cannot be seen, by clearing `layers.mask` and `castShadow` (never `visible`): trees and parked cars in squares with a plain far shape, terminal interior seen from a cabin, shadows under a closed roof. A new static InstancedMesh named `cars ...` is picked up by itself. `K.simple` (m_kit.js) makes the far shape of vehicles and trains.
 - `AL.cabinPA` (`m_cabin_pa.js`) shows the announcement caption inside any aircraft from its real state. `AL.cabinSay(who,text,secs)` adds one; `AL.noPA=1` keeps it quiet.
 - `AL.CAB.stage(k,ctx)`: camera, speech bubbles, buttons, taps and dragging in aircraft coordinates. Start a new cabin scene from this. `ctx.aboard=1` leaves the player in the cabin between scenes.
 

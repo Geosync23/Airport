@@ -16,6 +16,8 @@ Run from `tools/`. `npm install` once.
 | `node storytest.js turn 520 [group]` | Story of a Flight on autopilot (types: turn, dep, cold, arr) |
 | `node moment.js "id1,id2" "1,4,9" [name] [portrait]` | plays moments one after another on one real flight, pictures at those seconds of each (`PIC=0` none, `SK=0.4` clumsy player, `IDLE=1` nobody plays) |
 | `python3 sheet.py name [columns]` | every `out/nameNN.png` on one sheet, `out/name_s.png` |
+| `node tris.js name "phase\|view\|js" ...` | triangles by part, picture and shadow pass, plus a picture. phase: `seated`, `land`, `air` or empty, a digit in front picks the airline. `UI=1` keeps the panels, `W` `H` size |
+| `node hitch.js` | length of the frames around a change of the detailed aircraft, `script+drawing(uploads)` in ms (software drawing, so only compare) |
 | `node cab.js` | pictures of the cabin from the aisle, seats and cutaway; a digit in front picks the airline |
 | `node menu.js [group] [w] [h] [name]` | picture of the menu |
 | `node mgr.js fast 34 good camp` | manager money check in seconds, with a stand-in world (players: good, idle, greedy, stuck = greedy until day 6 and then listens to the advice; camp or free). The number is days |
