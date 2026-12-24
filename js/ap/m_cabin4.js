@@ -14,7 +14,7 @@ const near2=(a,b)=>a.r===b.r&&Math.abs(a.c-b.c)===1;
 /* a wish: test(seat of this person, seat of the other), words(name of the other) */
 const WISH={window:{t:s=>s.w,s:['Window, please. I have a kite to wave at.','I promised my plant a window.']},aisle:{t:s=>s.a,s:['Aisle. I drink a lot of tea.','Aisle. My legs have their own plans.']},front:{t:s=>s.r===0,s:['Front row of the two. I like to be first.']},back:{t:s=>s.r===1,s:['Back row of the two. I need a seat to look at.']},
  by:{o:1,t:near2,s:['Right beside #. We share one pair of headphones.','Beside #, or there will be tears. Mine.']},apart:{o:1,t:(a,b)=>!near2(a,b),s:['Not beside #. We have had words about an armrest.','Not beside #. The humming.']},row:{o:1,t:(a,b)=>a.r===b.r,s:['Same row as #. I have their sandwiches.']},behind:{o:1,t:(a,b)=>a.r===1&&b.r===0&&a.c===b.c,s:['Right behind #. I am keeping an eye on that hat.']}};
-AL.moment({id:'cab_seats',game:'flight',role:'Cabin crew',name:'Who sits where',line:'Swap seats until everybody is content',dir:'D',order:82.5,weight:1,ready:later(c=>c.fl.board&&(pair(c.plane).length>4||c.plane.mode!=='stand')),gone:later(c=>c.plane.mode!=='stand'),
+AL.moment({id:'cab_seats',game:'flight',role:'Cabin crew',name:'Who sits where',line:'Swap seats until everybody is content',dir:'D',order:82.5,weight:1,ready:later(c=>c.fl.board&&c.fl.boarded>6&&(c.plane.hero||AL.sim.focus(c.plane)||1)&&(pair(c.plane).length>4||c.plane.mode!=='stand')),gone:later(c=>c.plane.mode!=='stand'),
  make:(k,mg)=>{ const {P,cab,G}=k; let S=null,ps=[],seats=[],list=null,tags=null,sel=null,go=0,swaps=0,best=1,anim=[],bt=0,opened=0,plan=null; const st={state:'seats'},o={};
   const happy=(p,at)=>p.w.every(w=>WISH[w.k].t(at(p),w.o?at(w.o):null)), now=p=>seats[p.at], all=()=>ps.every(p=>happy(p,now));
   const perms=n=>{const r=[],a=[];const f=u=>{if(a.length===n){r.push(a.slice());return;}for(let i=0;i<n;i++)if(!(u>>i&1)){a.push(i);f(u|1<<i);a.pop();}};f(0);return r;};
@@ -23,7 +23,7 @@ AL.moment({id:'cab_seats',game:'flight',role:'Cabin crew',name:'Who sits where',
   const swap=(a,b)=>{ const x=a.at;a.at=b.at;b.at=x;swaps++;sel=null;for(const p of[a,b]){const i=p.q.i;p.q.act(0);anim.push({p,t:0,x:P.x[i],z:P.z[i],s:now(p)});}AL.play('step');AL.buzz(12);draw(); };
   const press=p=>{ if(!go||anim.length)return;if(!sel){sel=p;AL.play('click');draw();}else if(sel===p){sel=null;draw();}else swap(sel,p); };
   const m={st, tap(x,y){const p=S.nearest(ps,x,y,60,p=>S.headOf(p.q,{}));if(p)press(p);return 0;}, *run(ctx){ S=CAB.stage(k,ctx); /* the two rows on one side with the most people already sitting */
-    const bs=pair(ctx.plane);if(bs.length<4)return {score:.7,note:'Nobody argued'};
+    const bs=pair(S.plane);if(bs.length<4)return {score:.7,note:'Nobody argued'};
     const r0=Math.min(...bs.map(q=>q.row)),sd=bs[0].col>2?1:-1,n=bs.length,nm={}; bs.sort((a,b)=>a.row-b.row||a.col-b.col); seats=bs.map(q=>{const c=sd>0?q.col-3:2-q.col,p=k.sim.seatPos(q.row,q.col);return {r:q.row-r0,c,w:c===2,a:c===0,row:q.row,col:q.col,x:p.x,z:p.z};});
     ps=bs.map((q,i)=>{let f=first(q);if(nm[f])f+=' '+String(q.name).split(' ')[1][0]+'.';nm[f]=1;return {q,n:f,col:COL[i],at:i,w:[],i};});
     const PR=perms(n),start=ps.map((_,i)=>i); let tries=0,sols=[]; const bad=()=>ps.filter(p=>!happy(p,now)).length;
