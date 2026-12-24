@@ -26,14 +26,14 @@ AL.buildAirportUI=X=>{
   /* ---------------------------------------------------------------- the detailed aircraft follows the simulation */
   let wants='',lastMode='',capK='';
   const doorIds={L1:'L1',R1:'R1',R4:'R4',CF:'CF',CA:'CA'};
-  const heroSync=dt=>{ const p=sim.hero.plane; if(!p)return; const a=sim.alpha; root.position.set(lerp(p.px,p.x,a),lerp(p.py,p.y,a),lerp(p.pz,p.z,a)); let dy=p.yaw-p.pyaw;if(dy>Math.PI)dy-=2*Math.PI;if(dy<-Math.PI)dy+=2*Math.PI; root.rotation.set(lerp(p.ppitch??p.pitch,p.pitch,a)*D,p.pyaw+dy*a,-lerp(p.proll??p.roll,p.roll,a)*D);
+  const heroSync=dt=>{ const p=sim.hero.plane; if(!p)return; if(ex.livery!==p.livery&&ex.setLivery(p.livery)&&AL.app)AL.app.cab.setLivery(AL.LIVERIES[p.livery]); const a=sim.alpha; root.position.set(lerp(p.px,p.x,a),lerp(p.py,p.y,a),lerp(p.pz,p.z,a)); let dy=p.yaw-p.pyaw;if(dy>Math.PI)dy-=2*Math.PI;if(dy<-Math.PI)dy+=2*Math.PI; root.rotation.set(lerp(p.ppitch??p.pitch,p.pitch,a)*D,p.pyaw+dy*a,-lerp(p.proll??p.roll,p.roll,a)*D);
     const moving=p.mode!=='stand',G=p.dep&&sim.gates[p.dep.gate]||sim.gates[L.HERO]; if(p.pilot&&p.pilot.sync&&p.pilot.sync(dt,p,G))return;
     if(moving||p.mode!==lastMode){ S.flapLever=p.flap>.7?4:p.flap>.3?2:0;S.gearLever=p.gear>.02&&p.mode!=='roll'||p.y<8?1:0;S.spoilerT=0;F.ext={sp:p.spoiler>.1?1:0,rev:p.rev>.1?1:0};S.beacon=p.beacon;S.strobe=p.strobe;S.landing=p.landing;S.taxi=p.taxi;S.parkBrake=p.v===0?1:0; if(p.gear===1)S.gearLever=1; if(p.y>8&&p.v>60&&p.gear<1&&p.mode==='roll')S.gearLever=0; }
     S.engMaster[0]=S.engMaster[1]=p.n1>4?1:(moving?0:S.engMaster[0]);
     F.idle(dt*Math.max(.0001,sim.speed)); if(p.n1>.5||moving){for(let i=0;i<2;i++){S.n1[i]=p.n1;S.n2[i]=p.n1>19?58+(p.n1-19)*.55:p.n1*3;S.egt[i]=p.n1>2?395+(p.n1-19)*5:lerp(S.egt[i],15,.01);S.ff[i]=p.n1>15?290+Math.pow(Math.max(0,p.n1-19)/70,1.4)*4000:0;}}
     S.pitch=p.pitch;S.roll=p.roll;S.hdg=((-p.yaw/D)%360+360)%360;S.gs=Math.abs(p.v)*1.944;S.ias=S.gs<30?0:S.gs;S.ra=Math.max(0,p.y*3.28);S.alt=S.ra+12;S.vs=0;S.steer=p.steer||0;S.strut=p.y>1?.32:0;S.wheelDir=p.v<0?-1:1;S.phase=p.mode;S.seatbelt=moving||G.flight&&G.flight.shut?1:0;S.apu=!moving&&p.n1<5?1:0;S.apuBleed=S.apu;
     const w=JSON.stringify([p.id,G.want,moving]); if(w!==wants){ const old=wants?JSON.parse(wants):[0,{}]; wants=w; for(const k in doorIds){const d=ex.doors.find(d=>d.id===k);const v=moving?0:G.want[k];if(d&&(moving||old[0]!==p.id||old[1][k]!==v))d.toggle(v?1:0);} for(const d of ex.doors)if(d.type==='exit'&&moving)d.toggle(0); }
-    lastMode=p.mode; };
+    lastMode=p.mode; if(p.pilot&&p.pilot.after)p.pilot.after(dt,p); };
   /* the aircraft people look at closely. Any aircraft of the simulation can be shown in full detail; it carries on with its real flight. */
   const planeOf=()=>sim.hero.plane;
   const watch=(p,view)=>{ if(!p||!p.on||p.edge)return; fade(()=>{ if(sim.focus(p)!==p){say('Busy aircraft','Another flight is in use at the moment.');return;} wants='';capK=''; heroSync(.0001); stopFollow();shut(); setView(view||'cine'); }); };
