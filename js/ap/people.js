@@ -111,16 +111,16 @@ const figure=(lod)=>{           // 0 near, 1 mid, 2 far
 const CAP=7200, TW=12*16, look=new Uint8Array(TW*(CAP/16)*4), tex=new T.DataTexture(look,TW,CAP/16,T.RGBAFormat); tex.colorSpace=T.SRGBColorSpace; tex.needsUpdate=true;
 const head=`uniform sampler2D uLook; attribute vec4 iP,iQ,iR; attribute vec4 iS1,iS2;
 const vec3 FIX[13]=vec3[13](vec3(.012),vec3(.88),vec3(.35),vec3(.80,.84,.80),vec3(1.,.28,.05),vec3(.55,.75,1.),vec3(.30,.15,.07),vec3(.90,.34,.27),vec3(.018,.02,.028),vec3(.85,.52,.10),vec3(.92,.45,.12),vec3(.28,.42,.72),vec3(.55,.58,.60));\n`;
-/* iP x y z yaw | iQ phase scale maskA maskB | iR slot lit lean seed | iS1 armR armL elbR elbL (/PI) | iS2 abd head sit walk (/PI) */
+/* iP x y z yaw | iQ phase scale (negative = inside the aircraft: slimmer, smaller head) maskA maskB | iR slot lit lean seed | iS1 armR armL elbR elbL (/PI) | iS2 abd head sit walk (/PI) */
 const xf=`
   int part=int(aX.x+.5), slot=int(aR.z+.5), vr=int(aX.w+.5);
   bool on=vr==0; if(!on){ int m=int((vr<24?iQ.z:iQ.w)+.5); on=((m>>((vr-1)%23))&1)==1; }
   if(!on){ P=vec3(0.,-1e3,0.); } else {
   int sl=int(iR.x+.5); vec3 cS=slot<12?texelFetch(uLook,ivec2((sl&15)*12+slot,sl>>4),0).rgb:FIX[slot-12];
   vCol=color*cS; vRM=vec2(slot==8?.35:slot==0?.55:.78,0.); if(slot==24) vRM=vec2(.3,.7);
-  float k=iQ.y, a1=iS1.x*3.14159265, a2=iS1.y*3.14159265, e1=iS1.z*3.14159265, e2=iS1.w*3.14159265, abd=iS2.x*3.14159265, hd=iS2.y*3.14159265, sit=iS2.z, wk=iS2.w, ph=iQ.x;
+  bool cab=iQ.y<0.; float k=abs(iQ.y)*(cab?.88:1.), a1=iS1.x*3.14159265, a2=iS1.y*3.14159265, e1=iS1.z*3.14159265, e2=iS1.w*3.14159265, abd=iS2.x*3.14159265, hd=iS2.y*3.14159265, sit=iS2.z, wk=iS2.w, ph=iQ.x;
   float sp=sin(ph), cp=cos(ph), sw=sin(uTime*1.15+iR.w*6.28)*(1.-wk);
-  float hs=mix(1.5,1.17,clamp((k-.6)/.36,0.,1.));
+  float hs=mix(1.5,1.17,clamp((abs(iQ.y)-.6)/.36,0.,1.)); if(cab) hs*=.9;
   /* legs: thigh pitch and knee bend, blended towards sitting */
   float slope=clamp((.44+.085*k-${KNEE}*k)/(${(HIP-KNEE).toFixed(3)}*k),0.,.36);
   float tS=1.5708-asin(slope), side=(part==6||part==7)?1.:-1.;
@@ -142,7 +142,7 @@ const xf=`
   if(upper){ float br=1.+.012*sin(uTime*1.7+iR.w*30.); P.z*=br; float a=-lean+.05*wk; a=-lean-.05*wk; P=hip+rX(P-hip,a); N=rX(N,a); float r=sw*.018*(1.-sit)+wk*.035*cp; P=hip+rZ(P-hip,r); float y=wk*.10*sp; P=rY(P,y); N=rY(N,y); }
   if(part>=6&&part<=9){ bool sh=part==7||part==9; vec3 kO=vec3(0.,${KNEE},0.); if(sh){ P=kO+rX(P-kO,-kn); N=rX(N,-kn); float f=0.; } P=hip+rX(P-hip,th); N=rX(N,th); }
   if(part==15){ float d=clamp((${HIP}-P.y)/.34,0.,1.); vec3 q=P; float fr=P.z<0.?1.:.35; q=mix(q,hip+rX(q-hip,tS*.93*fr),sit*d); q.z+=d*wk*sp*.05*sign(q.x); P=q; }
-  if(part!=10&&part!=11&&part!=12){ P*=k; P.y-=drop; if(sit>.0) P.z+=.05*sit; }
+  if(part!=10&&part!=11&&part!=12){ P*=k; if(cab) P.x*=.9; P.y-=drop; if(sit>.0) P.z+=.05*sit; }
   if(part==10){ float ang=mix(.0,.62,wk); P=rX(P-vec3(0.,.04,.07),-ang)+vec3(0.,.04,.07); N=rX(N,-ang); P+=vec3(.27*max(k,.75),0.,mix(.12,.30,wk)); if(sit>.5) P+=vec3(.12,0.,-.42); P.y*=min(1.,k+.12); }
   if(part==11){ P+=vec3(-.40*max(k,.8),0.,mix(-.02,.10,wk)); if(sit>.5) P+=vec3(.0,0.,-.5); }
   if(part==12){ P+=vec3(0.,0.,-.86*max(k,.85)); }
@@ -199,14 +199,14 @@ const dress=(i,lk,role)=>{
   if(role===11){ top=0xf7f6f1;sleeve=top;band=top;bot=0x5e666c;shin=bot;shoe=0x1c1c1e;acc=0xd9482b;V_.push(V.chef,V.scarf); }
   if(role===12){ top=0xc9a25e;sleeve=top;band=0xf3f06a;bot=0xc9a25e;shin=0x2b2b2d;shoe=0x1a1a1a;hat=0xf4c21c;V_.push(V.helmet,V.belt); }
   if(V_.some(v=>v===V.cap||v===V.peak||v===V.chef||v===V.helmet||v===V.beanie)&&V_[0]!==V.long&&V_[0]!==V.pony) V_[0]=V_[0]===V.curly||V_[0]===V.bob?V.bob:V.short;
-  desc[i]={lk,kid,fem,top,hair,suit:V_.includes(V.tie),glasses:V_.includes(V.glasses),beard:V_.includes(V.beard),cap:V_.includes(V.cap),beanie:V_.includes(V.beanie),skirt:V_.includes(V.skirt),scarf:V_.includes(V.scarf),hat,bag:bagc[r(27,12)],pack};
+  desc[i]={lk,skin,style:V_[0],bot,kid,fem,top,hair,suit:V_.includes(V.tie),glasses:V_.includes(V.glasses),beard:V_.includes(V.beard),cap:V_.includes(V.cap),beanie:V_.includes(V.beanie),skirt:V_.includes(V.skirt),scarf:V_.includes(V.scarf),hat,bag:bagc[r(27,12)],pack};
   [skin,hair,top,bot,shoe,band,sleeve,shin,bagc[r(27,12)],hat,acc,pack].forEach((c,k)=>set(k,c)); if(role===1||role===2) set(8,0x1a2030);
   const [a,b]=maskOf(...V_.filter(v=>v)); mA[i]=a; mB[i]=b; hgt[i]=kid?.58+r(28,100)/100*.16:.93+r(29,100)/100*.13+(fem?-.02:.02); seed[i]=r(30,997)/997; };
 /* ------------------------------------------------ per frame */
 const cur=new Float32Array(CAP*7), phase=new Float32Array(CAP);    // eased: armR armL elbR elbL abd sit walk
 const sn=Math.sin, inv=new T.Matrix4(), lc=new T.Vector3(); let lastT=-1,dN=20,dM=48,dF=130,time=0; AL.peopleTime=1; const stats={near:0,mid:0,far:0,shadow:0,tris:0,ms:0};
 const S16=32767/PI;
-const put=(o,x,y,z,yaw,i,lit,lean,hd,a1,a2,e1,e2,ab,st,wk,mb)=>{ if(o.B){ if(mb&255) put(o.B,x,y,z,yaw,i,lit,lean,hd,a1,a2,e1,e2,ab,st,wk,mb); if(mA[i]&STAFFA||mb&256) put(o.C,x,y,z,yaw,i,lit,lean,hd,a1,a2,e1,e2,ab,st,wk,mb); } const k=o.n++*4,P=o.iP,Q=o.iQ,R=o.iR,A=o.iS1,B=o.iS2; P[k]=x;P[k+1]=y;P[k+2]=z;P[k+3]=yaw; Q[k]=phase[i]%TAU;Q[k+1]=hgt[i];Q[k+2]=mA[i];Q[k+3]=mb; R[k]=i;R[k+1]=lit;R[k+2]=lean;R[k+3]=seed[i]; A[k]=a1*S16;A[k+1]=a2*S16;A[k+2]=e1*S16;A[k+3]=e2*S16; B[k]=ab*S16;B[k+1]=hd*S16;B[k+2]=st*32767;B[k+3]=wk*32767; };
+let inCab=1; const put=(o,x,y,z,yaw,i,lit,lean,hd,a1,a2,e1,e2,ab,st,wk,mb)=>{ if(o.B){ if(mb&255) put(o.B,x,y,z,yaw,i,lit,lean,hd,a1,a2,e1,e2,ab,st,wk,mb); if(mA[i]&STAFFA||mb&256) put(o.C,x,y,z,yaw,i,lit,lean,hd,a1,a2,e1,e2,ab,st,wk,mb); } const k=o.n++*4,P=o.iP,Q=o.iQ,R=o.iR,A=o.iS1,B=o.iS2; P[k]=x;P[k+1]=y;P[k+2]=z;P[k+3]=yaw; Q[k]=phase[i]%TAU;Q[k+1]=hgt[i]*inCab;Q[k+2]=mA[i];Q[k+3]=mb; R[k]=i;R[k+1]=lit;R[k+2]=lean;R[k+3]=seed[i]; A[k]=a1*S16;A[k+1]=a2*S16;A[k+2]=e1*S16;A[k+3]=e2*S16; B[k]=ab*S16;B[k+1]=hd*S16;B[k+2]=st*32767;B[k+3]=wk*32767; };
 const update=(dt,sim)=>{
   const t0=performance.now(), P=sim.P; K.begin(); time+=dt; if(time>3600)time-=3600; U.uTime.value=time;
   const al=sim.alpha===undefined?1:sim.alpha, st=(sim.t||0)+al*.1; let sd=lastT<0?0:st-lastT; if(sd<0||sd>2) sd=0; lastT=st; const ez=Math.min(1,Math.max(dt,sd)*9);
@@ -219,7 +219,7 @@ const update=(dt,sim)=>{
     const lvl=P.lvl[i]; if(lvl===7||i===AL.hideP||(AL.camHide&&AL.camHide(i))||(lvl!==6&&!K.showLvl(lvl,P.y[i]))) continue;
     if(cut&&(lvl!==6||P.x[i]>.05)) continue;
     const x=P.px[i]+(P.x[i]-P.px[i])*al, y=P.py[i]+(P.y[i]-P.py[i])*al, z=P.pz[i]+(P.z[i]-P.pz[i])*al;
-    let d2; if(lvl===6){ if(!cabOn&&i!==hi) continue; cw.set(x,y+.9,z).applyMatrix4(cabinGroup.matrixWorld); if(!K.vis(cw.x,cw.y,cw.z,1.3)) continue; d2=(cw.x-cx)**2+(cw.y-cY)**2+(cw.z-cz)**2; if(d2>f2) continue; } else { d2=(x-cx)**2+(y-cY)**2+(z-cz)**2; if(d2>f2&&i!==hi) continue; if(!K.vis(x,y+.9,z,1.3)) continue; }
+    let d2; if(lvl===6){ if(!cabOn&&i!==hi) continue; cw.set(x,y+.9,z).applyMatrix4(cabinGroup.matrixWorld); if(!K.vis(cw.x,cw.y,cw.z,1.3)) continue; d2=(cw.x-cx)**2+(cw.y-cY)**2+(cw.z-cz)**2; if(d2>f2||d2<.17&&AL.camIn) continue; } else { d2=(x-cx)**2+(y-cY)**2+(z-cz)**2; if(d2>f2&&i!==hi) continue; if(!K.vis(x,y+.9,z,1.3)) continue; }
     // pose targets
     const bag=P.bag[i], s=i*7; let a1=.06,a2=.06,e1=.18,e2=.18,ab=.13,sit=0,wk=0,hd=0,lean=0,mb=mB[i];
     if(bag){ if(bag&1)mb|=1; if(bag&2)mb|=2; if(bag&4)mb|=4; if(bag&8)mb|=8; if(bag&16)mb|=16; if(bag&32)mb|=32; if(bag&64)mb|=64; if(bag&128)mb|=128; }
@@ -236,7 +236,7 @@ const update=(dt,sim)=>{
     if(bag&16&&!(act===0||act===2)) mb&=~16;
     const f=fresh?1:ez; const w1=cur[s]+=(a1-cur[s])*f, w2=cur[s+1]+=(a2-cur[s+1])*f, w3=cur[s+2]+=(e1-cur[s+2])*f, w4=cur[s+3]+=(e2-cur[s+3])*f, w5=cur[s+4]+=(ab-cur[s+4])*f, w6=cur[s+5]+=(sit-cur[s+5])*f, w7=cur[s+6]+=(wk-cur[s+6])*f;
     let yw=P.yaw[i], py=P.pyaw[i], dy=yw-py; if(dy>PI)dy-=TAU; else if(dy<-PI)dy+=TAU; yw=py+dy*al;
-    if(lvl===6){ const q=d2*kk*kk, o6=q<36&&cN.n<cN.cap?cN:q<256&&cM.n<cM.cap?cM:q<2500&&cF.n<cF.cap?cF:cT; if(o6.n<o6.cap) put(o6,x,y,z,yw,i,1,lean,hd,w1,w2,w3,w4,w5,w6,w7,mb); continue; }
+    if(lvl===6){ const q=d2*kk*kk, o6=q<36&&cN.n<cN.cap?cN:q<256&&cM.n<cM.cap?cM:q<2500&&cF.n<cF.cap?cF:cT; if(o6.n<o6.cap){ inCab=-1; put(o6,x,y,z,yw,i,1,lean,hd,w1,w2,w3,w4,w5,w6,w7,mb); inCab=1; } continue; }
     const lit=(lvl===3||lvl===4)?0:1; let o=tiny; if(d2<r2){ wantF++; if(far.n<FC) o=far; } if(d2<n2||i===hi){ wantN++; if(near.n<NC) o=near; } if(o!==near&&d2<m2){ wantM++; if(mid.n<MC) o=mid; }
     put(o,x,y,z,yw,i,lit,lean,hd,w1,w2,w3,w4,w5,w6,w7,mb);
     if(d2<bz&&!w6){ blob.put(x,y+.02,z,yw,.36,.36,0,0,0,0,lit?.34:.4); if(!lit&&shad.n<150) put(shad,x,y,z,yw,i,lit,lean,hd,w1,w2,w3,w4,w5,w6,w7,mb); }
