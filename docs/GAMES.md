@@ -68,6 +68,15 @@ Older games: One Flight Home (`play.js`), The Floor, Burrow, Wrong Bag, On Time 
 | Airport manager, campaign (`mgr_camp`) | mgr | m_mgr_data.js, m_mgr_core.js, m_mgr_ui.js, m_mgr.js | six chapters from three gates to thirty; saved in the browser |
 | Airport manager, run it as it is (`mgr_free`) | mgr | same files | everything open, a loan, stars when you close the books |
 | Story of a Flight | story | m_story.js | works, waits for more moments |
+| Duty manager (`floor`) | team | m_floor.js | the spine: trouble plus nine kinds of desk calls; jump in and play the real role (host inside the mode) or send one of five crew with a strong side and a tired side |
+| Check-in desk (`checkindesk`) | team | m_team_desk.js | papers with faults, seat map puzzle, scales, open case, tag; moment `checkin` 72 |
+| Security lane (`securitylane`) | team | m_team_xray.js | X-ray belt with metal and soft filter, false alarms, hand scanner hot and cold; moment `security` 74 |
+| Gate agent (`gateagent`) | team | m_team_gate.js | call groups, read passes, seats, standby list, hold the door; moments `gate` 76, `standby`, `laterun` 77 |
+| Information desk (`helpdesk`) | team | m_team_walk.js, m_team_help.js | riddles from the live board and map; moments `infodesk`, `lostchild`, `claim` 55 |
+| Coffee bar (`coffeebar`) | team | m_team_bar.js | hold to pour layers, steam milk, remember orders, stock; the real queue of a real cafe; moment `barista` 75 |
+| Lost and found (`wrongbag`) | team | m_wrongbag.js | open the case, evidence costs time, then cameras, then a chase |
+| Helping hands (`handson`) | team | m_team_walk.js, m_team_help.js | mop from above, wheelchair through the real crowd; moments `spill`, `escort` |
+| Open All Hours (`open`) | team | m_open.js | every shop from above |
 | One Flight Home (`home`) | trav | play.js, m_trav.js, m_travh.js | the first story, now on a real flight from whatever A gate suits |
 | The Long Evening (`tdelay`) | trav | m_travo.js | a real flight, really delayed three times; four people to help, one queue to sort; 4 endings |
 | Two Tiers (`tcake`) | trav | m_travo.js | carry a birthday cake level through an airport; 5 endings |
@@ -76,11 +85,32 @@ Older games: One Flight Home (`play.js`), The Floor, Burrow, Wrong Bag, On Time 
 | Pip and the Window (`tchild`) | trav | m_travi.js | flying in with a small child; 4 endings |
 | The Other Yellow Suitcase (`tcase`) | trav | m_travi.js | flying in, wrong bag, clues inside; 4 endings |
 | Tight Connection (`tconnect`) | trav | m_travi.js | land at pier B, leave from pier C by air train; 4 endings |
+| Turnaround boss (`boss`) | ground | m_ramp4.js | one real arrival and departure, twelve jobs, you or one of two helpers |
+| Tug Life (`tug`) | ground | m_tug.js, m_ramp.js | six runs with real baggage trains, sometimes special cargo |
+| The bag hall (`baghall`) | ground | m_baghall.js | three shifts from above on the real sorter |
+| On Time (`hub`) | ground | m_hub.js | the older game: six gates from above |
 | First landing (`firstland`) | flight | m_pilot2.js | short final to runway exit |
 | Captain: arrival to gate (`caparr`) | flight | m_pilot2.js | descent, landing, taxi, marshaller |
 | Captain: full departure (`capdep`) | flight | m_pilot3.js | cold cockpit, clearance, engine start, taxi, take-off, climb |
 | Captain: trouble aloft (`aloft`) | flight | m_pilot2.js | storm detour, then the sick passenger |
+| Controller (`atccareer`) | atc | m_atc.js, m_atc2.js | ladder Delivery, Ground, Tower, Approach, everything; one star opens the next desk |
+| Free shift (`atcfree`) | atc | same files | any mixture of the four desks, three levels |
+| Quick shift (`tower`) | atc | m_tower.js | the older game: runway control only |
+| Line engineer (`lineeng`) | eng | m_eng.js | three real aircraft, nine faults with four causes each |
+| Night hangar: cold and dark (`coldday`) | eng | m_eng2.js, m_eng.js | covers, power, last check, tow to a real gate |
 | The check ride (`ladder`) | flight | m_pilot2.js | five landings: breeze, crosswind, puffins, night, van on the runway |
+
+### Tower: how it is built
+- `AL.ATC(k,{pos,level,filter,events,err,free})` in `m_atc.js` is one controller desk: strips, scope, window view, commands, readbacks, events, conflicts, autopilot. The jobs and the moments atc_app 20, atc_gnd 28, atc_clr 78 and atc_go 96 are in `m_atc2.js`.
+- `ask(kind,plane,flight)` is a request on a strip; `grant` is the answer. The simulation asks through `sim.ctl` and `sim.atc` and waits until the request is marked `ok`. `talk(plane, words, readback, then, wrong)` says it, hears it back and sometimes gets it wrong.
+- `AL.atcApp` steers arrivals that come from outside (`sim.vector`). `wise(a)` is the automatic approach controller; it takes over again when the player leaves.
+- `stop()` gives everything back. Rank is kept in `pb_atc_rank` in localStorage.
+
+### Maintenance: how it is built
+- A fault is data in `FAULTS` (`m_eng.js`): causes, how to repair each, whether the rule book lets it fly, and tests. A test gives each cause a key; causes with another key than the real one are ruled out. To add a fault: add an entry, a place in `PL` if needed, and a model in `mdl` with its `SPOT`.
+- `E.case(ctx,{id,cause})` plays one from report to signature. Repairs are in `E.fixes`, made of `slide`, `turn`, `rub`, `pluck`, `pump`. `AL.engOrder=['tyre','bang','hyd']` fixes the order for tests.
+- `AL.coldFlight(k,H)` (`m_eng2.js`) reserves a gate (`G.tow`), wakes the aircraft outside the hangar and hands back `{fl,G,plane,pl,cold}`. `cold.tug()` starts the tug, the bar and the aircraft, which are stepped inside the simulation. Leaving before the tow puts everything back; leaving during it lets the tug finish alone. Moments eng_covers 0, eng_power 2, eng_check 4, eng_tow 6, eng_call 66.
+- Pictures with set-up code: `node play.js GAME 10,20 "js before start" name [portrait] [seconds to skip] ["js at each picture"]`.
 
 ### Cabin crew: how it is built
 - Scenes in `m_cabin.js` (cab_greet 80, cab_bins 82, cab_doors 87), `m_cabin2.js` (cab_demo 94.5, cab_secure 95, cab_land 15, cab_bye 45), `m_cabin3.js` (cab_trolley 110, cab_bumps 112, cab_talk 113, cab_puffin 114, cab_bell 13, cab_purser). Jobs in `m_crew.js`.
@@ -102,6 +132,15 @@ Older games: One Flight Home (`play.js`), The Floor, Burrow, Wrong Bag, On Time 
 - `m_mgr_ui.js`: the screens as HTML strings, the gate plan with dragging, charts, cards. Buttons carry `data-a="action:value"` and all go through `act`.
 - `m_mgr.js`: map, pins, overlays, shade over closed parts, first lesson, saving (`pb_mgr_camp`, `pb_mgr_free` in localStorage), autopilot.
 - The plan `M.plan` repeats every day: `{id, al, g, t, no, city, turn}`; `g` = -1 means no gate yet. `M.abs` counts minutes; one minute is five seconds of simulation.
+
+### Ground crew: how it is built
+- `AL.RAMP(k)` (`m_ramp.js`) is the shared kit. `R.rig(vehicle)` drives any real vehicle, with carts and suitcases; `R.wheel(moment, ()=>rig)` adds stick, camera and view button. Every moment calls `R.wipe()` in `end`.
+- Driving: stick up is speed, sideways is steering. The rig brakes by itself for corners, vehicles, people and aircraft, and helps along the guide line or the lane while the thumb is near the middle. People standing in the way step aside. Two vehicles nose to nose: `sim.yieldTo.wait` lets the other one go first.
+- `R.take(ctx,H,kind)` claims a job of the turnaround (`R.JOB[kind]` in `m_ramp2.js` is what the vehicle does); `h.ready`, then `h.finish()`. `R.leg(ctx,H,'inF')` takes a stretch of road with a loaded train.
+- `R.place` (drag real things to where they belong), `R.valve` (hold in the green), `R.cord` (hose or cable), `R.spray`, `R.see` (scene from a fixed camera).
+- Moments: marshal 35, chocks 38, bridge 40, unload 50, haul 55, service 58, fuel 60, cater 62, sorter 68, load 70, latebags 84, doors 86, push 90. `AL.RAMP_DRIVE(k,mg,H,{get})` makes a moment out of any drive, `AL.BAGHALL(k,mg,H,options)` out of any minute in the bag hall.
+- The marshaller and the pushback driver move the aircraft themselves through `plane.pilot.taxi` and `plane.pilot.push`, and always hand it back on the exact line.
+- Test: `node mom.js "marshal,chocks,bridge,unload,haul" 260`, `node mom.js "fuel,cater,service,sorter,load,latebags,doors,push" 420`, with pictures `node mom.js fuel 40 5,15,30 portrait`.
 
 ### Pilot game: how it is built
 - `AL.flyer(sim,plane)` (`m_pilot.js`) is the flight model. It installs `plane.pilot` hooks and is the only thing that moves the aircraft while it is held. `f.take(ctl)` gives it to a player, `f.drop()` gives it back; with no controls attached it finishes the phase by itself.
