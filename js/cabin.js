@@ -3,6 +3,8 @@
 const T=THREE,{P,CY,S0,FLOOR,M,merge,canvas,lerp,clamp,smooth,rbox}=AL,PI=Math.PI,V=(x,y,z)=>new T.Vector3(x,y,z),D=PI/180,L=AL.LIV;
 /* the numbers live in layout.js (L.cab), because the simulation seats people without any graphics */
 const CB=()=>AL.L.cab; AL.rowS=r=>CB().row1+(r-1)*CB().pitch;       // seat reference (back/cushion crease), row 1..rows
+/* cloth, stripe and trim colours of each airline's cabin */
+const INSIDE={Puffin:{f:'#17556a',l:'#8fd0d6',c:'#ff7a1f'},'Mistral Air':{f:'#12757a',l:'#e6fffb',c:'#0e7478'},'Northern Lights':{f:'#35246b',l:'#58d68d',c:'#58d68d',w:'#efeafc'},Sunhop:{f:'#c43a26',l:'#ffc62e',c:'#ffb81e',w:'#fff3d0'},'Kestrel Regional':{f:'#24503d',l:'#f1e8d0',c:'#b5552b',w:'#f4ecd6'},'Bluefin Airways':{f:'#1c4f86',l:'#69a9dc',c:'#69a9dc'}};
 AL.LETTER='ABCDEF'; const SW=.92;   // seats are a little slimmer than drawn, which gives the aisle its width
 Object.defineProperties(AL,{ROWN:{get:()=>CB().rows},PITCH:{get:()=>CB().pitch},SEATX:{get:()=>CB().seatX}});
 /* window passengers sit close to their own window, eyes level with the middle of it */
@@ -100,7 +102,7 @@ AL.buildCabin=ex=>{
   }
 
   /* ----- seats ----- */
-  const fab=canvas(256,256,(c,W)=>{c.fillStyle='#17556a';c.fillRect(0,0,W,W);for(let y=0;y<W;y+=4)for(let x=0;x<W;x+=4){c.fillStyle=((x+y)/4)%2?'rgba(255,255,255,.055)':'rgba(0,0,0,.10)';c.fillRect(x,y,4,4);}c.strokeStyle='rgba(143,208,214,.28)';c.lineWidth=3;for(let i=-4;i<8;i++){c.beginPath();c.moveTo(i*64,0);c.lineTo(i*64+128,W);c.stroke();}});
+  const drawFab=(base,line)=>(c,W)=>{c.fillStyle=base;c.fillRect(0,0,W,W);for(let y=0;y<W;y+=4)for(let x=0;x<W;x+=4){c.fillStyle=((x+y)/4)%2?'rgba(255,255,255,.055)':'rgba(0,0,0,.10)';c.fillRect(x,y,4,4);}c.strokeStyle=line;c.globalAlpha=.3;c.lineWidth=3;for(let i=-4;i<8;i++){c.beginPath();c.moveTo(i*64,0);c.lineTo(i*64+128,W);c.stroke();}c.globalAlpha=1;},fab=canvas(256,256,drawFab('#17556a','#8fd0d6'));
   fab.wrapS=fab.wrapT=T.RepeatWrapping;
   const cloth=cm('#fff',.95,0,{map:fab}), leather=cm('#e8e3d6',.55), shell=cm('#c3cbcd',.45), frame=cm('#8e979b',.4,.6);
   const seats=[];for(let r=1;r<=NR;r++)for(let i=0;i<6;i++)seats.push({r,i,x:AL.SEATX[i],z:AL.rowS(r)-S0,rec:0,recT:0,tray:0,trayT:0}); api.seats=seats;const NS=seats.length;
@@ -110,7 +112,7 @@ AL.buildCabin=ex=>{
   const backG=tuv(AL.loft([[.02,.38,.05,0,0],[.05,.42,.085,-.01,.02],[.14,.435,.10,-.025,.03],[.28,.435,.09,-.02,.03],[.42,.43,.078,-.008,.028],[.53,.425,.07,0,.02],[.56,.41,.05,0,0]].map(a=>backSec(...a)),{deg:60,flip:true}));
   const headG=AL.loft([[.565,.36,.05,0,0],[.585,.40,.085,-.012,.03],[.66,.42,.10,-.02,.055],[.74,.41,.092,-.018,.055],[.785,.38,.06,-.008,.02],[.80,.33,.03,0,0]].map(a=>backSec(...a)),{deg:60,flip:true});
   const cushG=tuv(AL.loft([[-.47,.40,.05,.40],[-.465,.43,.10,.395],[-.40,.445,.125,.395],[-.2,.445,.12,.385],[0,.44,.11,.38],[.03,.40,.06,.38]].map(([z,w,h,y])=>backSec(0,w,h,0,0).map(p=>V(p.x,FLOOR*0+y+p.z,z))),{deg:60}));
-  const coverT=canvas(256,160,(c,W,H)=>{c.fillStyle='#fbf7ec';c.fillRect(0,0,W,H);c.fillStyle=L.hot;c.fillRect(0,H-20,W,8);AL.puffin(c,128,72,1.05,true);});
+  const drawCover=(c,W,H)=>{c.fillStyle='#fbf7ec';c.fillRect(0,0,W,H);c.fillStyle=L.hot;c.fillRect(0,H-20,W,8);AL.puffin(c,128,72,1.05,true);},coverT=canvas(256,160,drawCover);
   const coverG=(()=>{const q=new T.PlaneGeometry(.27,.15,6,4);const p=q.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i);p.setZ(i,.0);p.setXYZ(i,-x,p.getY(i),0);}for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i);p.setZ(i,-.072-.035*Math.pow(Math.abs(x)/.2,3)+(Math.abs(y)>.05?.006:0));}q.computeVertexNormals();q.translate(0,.685,0);return q;})();
   /* back shell, tray recess, pocket and contents, latch, coat hook, phone holder */
   const shellG=merge([[rbox(.43,.60,.035,.016,2),M(0,.32,.052)],[rbox(.36,.18,.045,.02,2),M(0,.69,.042)],[rbox(.40,.035,.05,.012,1),M(0,.565,.06)]]);
@@ -147,12 +149,13 @@ AL.buildCabin=ex=>{
   const wallTo=(s,x0,x1,m,th=.05,yT=1.5,par=det)=>{ // transverse wall trimmed to the section
     const sh=new T.Shape(),n=10,side=x1>0?1:-1,a=Math.min(Math.abs(x0),Math.abs(x1)),pts=[];pts.push([a,-.48]);for(let i=0;i<=n;i++){const y=lerp(-.48,yT,i/n);pts.push([Math.min(Math.max(Math.abs(x0),Math.abs(x1)),inW(s,y,.12)),y]);}pts.push([a,yT]);
     pts.forEach((p,i)=>i?sh.lineTo(side*p[0],p[1]):sh.moveTo(side*p[0],p[1]));const q=new T.ExtrudeGeometry(sh,{depth:th,bevelEnabled:false});q.translate(0,CY,s-S0-th/2);return add(q,m,par);};
-  const art=canvas(1024,1024,(c,W,H)=>{c.fillStyle=L.deep;c.fillRect(0,0,W,H);c.fillStyle='#125e72';for(let i=0;i<6;i++){c.beginPath();c.moveTo(0,H*(.5+i*.1));for(let x=0;x<=W;x+=32)c.lineTo(x,H*(.5+i*.1)+Math.sin(x/110+i*1.3)*22);c.lineTo(W,H);c.lineTo(0,H);c.globalAlpha=.4;c.fill();}c.globalAlpha=1;AL.puffin(c,W*.5,H*.46,4.2);});
+  const drawArt=(c,W,H)=>{c.fillStyle=L.deep;c.fillRect(0,0,W,H);c.fillStyle='#125e72';for(let i=0;i<6;i++){c.beginPath();c.moveTo(0,H*(.5+i*.1));for(let x=0;x<=W;x+=32)c.lineTo(x,H*(.5+i*.1)+Math.sin(x/110+i*1.3)*22);c.lineTo(W,H);c.lineTo(0,H);c.globalAlpha=.4;c.fill();}c.globalAlpha=1;AL.puffin(c,W*.5,H*.46,4.2);},art=canvas(1024,1024,drawArt);
   const lam=cm('#cfcabc',.6);
   /* front bulkheads ahead of row 1, with art */
   for(const k of [-1,1]){wallTo(6.36,k*.36,k*1.9,lam,.04);const q=add(new T.PlaneGeometry(.95,.95),cm('#fff',.6,0,{map:art}));q.position.set(k*1.05,CY+.45,6.383-S0);const rk=add(merge([[rbox(.5,.24,.05,.01,1),M(k*1.05,CY-.2,6.42-S0)]]),greyP);}
   /* curtains */
-  {const cu=(k,s,w)=>{const a=[],b=[];for(let i=0;i<=40;i++){const u=i/40,x=k*lerp(.33,.33+w,u),z=s-S0+Math.sin(u*PI*13)*.028;a.push(V(x,CY-.44,z));b.push(V(x,CY+1.46,z));}return AL.loft([a,b],{closed:false,caps:false,deg:70});};add(merge([cu(-1,6.45,.16),cu(1,6.45,.16),cu(-1,28.93,.16),cu(1,28.93,.16)]),cm('#a9441a',.95,0,{side:T.DoubleSide}));add(merge([6.45,28.93].map(s=>[new T.CylinderGeometry(.012,.012,1.1,8),M(0,CY+1.47,s-S0,0,0,PI/2)])),steel);}
+  const curtM=cm('#a9441a',.95,0,{side:T.DoubleSide});
+  {const cu=(k,s,w)=>{const a=[],b=[];for(let i=0;i<=40;i++){const u=i/40,x=k*lerp(.33,.33+w,u),z=s-S0+Math.sin(u*PI*13)*.028;a.push(V(x,CY-.44,z));b.push(V(x,CY+1.46,z));}return AL.loft([a,b],{closed:false,caps:false,deg:70});};add(merge([cu(-1,6.45,.16),cu(1,6.45,.16),cu(-1,28.93,.16),cu(1,28.93,.16)]),curtM);add(merge([6.45,28.93].map(s=>[new T.CylinderGeometry(.012,.012,1.1,8),M(0,CY+1.47,s-S0,0,0,PI/2)])),steel);}
   /* galley face builder: local x across, y up from floor, z towards the crew */
   const bins={ply:[],st:[],dk:[],hot:[],disp:[]},puts=(k,geo,m,F)=>bins[k].push([geo,F.clone().multiply(m)]);
   api.carts=[];
@@ -201,7 +204,13 @@ AL.buildCabin=ex=>{
   /* exit signs and exit-row placards */
   {const e=canvas(256,96,(c,W,H)=>{c.fillStyle='#0b7a3b';c.fillRect(0,0,W,H);c.fillStyle='#f4fff6';c.font='800 66px Arial';c.textAlign='center';c.textBaseline='middle';c.fillText('EXIT',W/2,H/2+4);});const m=new T.MeshBasicMaterial({map:e});AL.acMats.push(m);const q=[];
    for(const s of [5.45,(AL.EXITS[0]+AL.EXITS[1])/2,29.0])for(const f of [0,PI])q.push([new T.PlaneGeometry(.24,.09),M(0,CY+1.40,s+(f?-.012:.012)-S0,0,f,0)]);for(const d of AL.DOORS)if(d.type==='pax')q.push([new T.PlaneGeometry(.2,.075),M(d.side*(inW((d.s0+d.s1)/2,1.42,.13)-.02),CY+1.43,(d.s0+d.s1)/2-S0,0,-d.side*PI/2,0)]);add(merge(q),m);}
-  api.update=(dt,S)=>{api.shadeStep(dt);api.seatStep(dt);api.binStep(dt);api.cartStep(dt);api.lavStep(dt);api.jumpStep(dt);
+  /* the airline's own seat cloth, headrest covers, curtains and bulkhead picture. o: one of AL.LIVERIES */
+  let paintJobs=[];
+  api.setLivery=o=>{ const pf=o.name==='Puffin',re=(t,f)=>()=>{const c=t.image.getContext('2d');c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;f(c,t.image.width,t.image.height);t.needsUpdate=true;}, x=INSIDE[o.name]||{f:L.deep,l:L.pale,c:L.hot};
+    paintJobs=[re(fab,drawFab(x.f,x.l)),re(coverT,pf?drawCover:(c,W,H)=>{c.fillStyle=x.w||'#fbf7ec';c.fillRect(0,0,W,H);c.fillStyle=x.c;c.fillRect(0,H-20,W,8);c.setTransform(-.42,0,0,.42,128+63,70-63);c.beginPath();c.arc(150,150,150,0,7);c.fillStyle=x.f;c.fill();c.lineCap='butt';o.badge(c,150);c.setTransform(1,0,0,1,0,0);}),
+      re(art,pf?drawArt:(c,W,H)=>{c.setTransform(W/384,0,0,H/384,-190*W/384,0);c.lineCap='butt';o.fin(c,640,384);c.setTransform(1,0,0,1,0,0);}),
+      ()=>{curtM.color.set(pf?'#a9441a':x.c);cartD.color.set(x.f);teal.color.set(x.f);hot.color.set(x.c);}]; };
+  api.update=(dt,S)=>{if(paintJobs.length)paintJobs.shift()();api.shadeStep(dt);api.seatStep(dt);api.binStep(dt);api.cartStep(dt);api.lavStep(dt);api.jumpStep(dt);
     AL.IU.uAcInv.value.copy(g.matrixWorld).invert();AL.IU.uDay.value.set('#d8e8ff').multiplyScalar(1-S.night*.93);AL.IU.uCove.value.set(S.cabin===2?'#ff9d6b':'#fff1dc').multiplyScalar(S.cabin===2?.62:S.cabin?1:.12);
     led.color.set(S.cabin===2?'#ff9a5c':S.cabin?'#fff6e6':'#4a5054');api.sign.color.setScalar(S.seatbelt?1:.18);};
   return api;
