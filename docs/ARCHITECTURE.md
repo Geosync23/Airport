@@ -21,6 +21,7 @@ Plain scripts, one global `AL`, `THREE` r160 from a CDN. Each file wraps its con
 - `sim.claim(kind, G, function*(G){...})`: your generator does the next job of that kind at that gate instead of the ground staff. The turnaround waits for it. It must leave the same end state (door shut, vehicle gone, counters updated).
 - `plane.pilot = {descent, land, rollout, taxi, start, takeoff, cruise}`: each a generator that flies the real aircraft during that phase.
 - `arrival.long = 1` (set more than 310 s before it is due) makes it start high and far out. `plane.stay = 1` keeps a departure going into cruise until cleared.
+- `flight.greet = function*(person, flight){...}`: whoever steps through the front door of the detailed aircraft runs through this, one at a time (others wait on the bridge). Return 'in' (already inside), 'no' (sent back to the terminal) or nothing. `arrival.gap`: seconds between people leaving (0.72).
 - `flight.hold = 1` keeps a flight at the gate. `sim.ctl(kind, plane)` lets a controller refuse 'cross', 'line', 'go', 'push'.
 - `sim.yieldTo`: a position that vehicles give way to.
 
@@ -31,6 +32,13 @@ All neutral by default; `W.stop()` puts everything back.
 - `sim.off = {rail, tram, air0, air1, link}`: these trains stay at a stop once empty. `lane.open`, `desk.shut`, `unit.shut` close single places. `sim.rw.one = 1`: one runway for everything.
 - `sim.nextPair(G)` replaces the automatic next flight at a gate; `sim.ig.mkPair(gate, tDep, first, {al,no,from,to,n,na})` makes a chosen one.
 - `sim.meter(kind, value, person)` reports what people really go through: sec, desk, bag, lost, board, missed, wc. `unit.sold(p, price)` reports a sale. `sim.modeOf`, `sim.wayOf` change how people travel. `sim.beltStop` stops the bag loop.
+
+### The cabin (`cabin.js`, `m_cabin*.js`)
+- 23 rows of 6, `AL.L.cab`: `rows`, `pitch` .92, `row1` 7.3. Ask `sim.seatPos(row,col)`, `AL.rowS(row)`, `AL.eyeAt`; never write the numbers down again. Windows are in step with the rows. People at `lvl` 6 are drawn a little slimmer.
+- `AL.LIVERIES` (`m_planes.js`) paints both the simple and the detailed aircraft. `ex.setLivery(id)` repaints skin, tail and engines one piece per frame, `cab.setLivery` the inside. `heroSync` in `app.js` calls both when the focus moves.
+- Parts that games may move: `cab.setTray(row,col,v)`, `cab.seats[i].recT`, `cab.bins[i].t`, `cab.binBags(i,on)`, `cab.carts[i].t`, `cab.jumps[i].t`, `cab.open(on)` (hides everything at locker height, for a view from above with `G.near` cutting the ceiling).
+- `AL.cabinPA` (`m_cabin_pa.js`) shows the announcement caption inside any aircraft from its real state. `AL.cabinSay(who,text,secs)` adds one; `AL.noPA=1` keeps it quiet.
+- `AL.CAB.stage(k,ctx)`: camera, speech bubbles, buttons, taps and dragging in aircraft coordinates. Start a new cabin scene from this. `ctx.aboard=1` leaves the player in the cabin between scenes.
 
 ## Drawing
 `core.js` (geometry and material helpers), `skin.js`, `exterior.js`, `cabin.js`, `cockpit.js`, `cutaway.js` = the detailed aircraft. `airport.js`, `shops*.js`, `islands.js`, `terminal.js`, `w_*.js` = buildings. `people.js`, `m_vehicles.js`, `m_planes.js`, `m_trains.js`, `movers.js` = everything that moves, instanced. `app.js` = airport views, tapping, cards, boards, radio, link between simulation and detailed aircraft (`heroSync`). `main.js` = start-up, sky, cameras, input, frame loop.

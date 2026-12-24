@@ -58,10 +58,13 @@ Look at `AL.SET.above`: the from-above view with tap or hold to walk works for a
 - Test with the autopilot (`gm.js`, `storytest.js`) and look at pictures of every scene in both shapes.
 
 ## What exists
-Older games: One Flight Home (`play.js`), The Floor, Burrow, Wrong Bag, On Time (`m_hub.js`), Open All Hours (`m_open.js`), Tower (`m_tower.js`), Tug Life (`m_tug.js`), Cabin Crew (`m_crew.js`). New ones: add a line here when yours works.
+Older games: One Flight Home (`play.js`), The Floor, Burrow, Wrong Bag, On Time (`m_hub.js`), Open All Hours (`m_open.js`), Tower (`m_tower.js`), Tug Life (`m_tug.js`). New ones: add a line here when yours works.
 
 | Job | Group | File | State |
 |---|---|---|---|
+| Cabin crew: gate to cruise (`crew`) | flight | m_crew.js | works, about 5 to 7 minutes |
+| Red-eye arrival (`redeye`) | flight | m_crew.js | works |
+| Purser (`purser`) | flight | m_crew.js | works, from above |
 | Airport manager, campaign (`mgr_camp`) | mgr | m_mgr_data.js, m_mgr_core.js, m_mgr_ui.js, m_mgr.js | six chapters from three gates to thirty; saved in the browser |
 | Airport manager, run it as it is (`mgr_free`) | mgr | same files | everything open, a loan, stars when you close the books |
 | Story of a Flight | story | m_story.js | works, waits for more moments |
@@ -70,6 +73,11 @@ Older games: One Flight Home (`play.js`), The Floor, Burrow, Wrong Bag, On Time 
 | Captain: full departure (`capdep`) | flight | m_pilot3.js | cold cockpit, clearance, engine start, taxi, take-off, climb |
 | Captain: trouble aloft (`aloft`) | flight | m_pilot2.js | storm detour, then the sick passenger |
 | The check ride (`ladder`) | flight | m_pilot2.js | five landings: breeze, crosswind, puffins, night, van on the runway |
+
+### Cabin crew: how it is built
+- Scenes in `m_cabin.js` (cab_greet 80, cab_bins 82, cab_doors 87), `m_cabin2.js` (cab_demo 94.5, cab_secure 95, cab_land 15, cab_bye 45), `m_cabin3.js` (cab_trolley 110, cab_bumps 112, cab_talk 113, cab_puffin 114, cab_bell 13, cab_purser). Jobs in `m_crew.js`.
+- The aircraft waits at the runway for the cabin check: `flight.holdFor={line:1}` until it is done. Cruise scenes need `plane.stay=1`; every job clears it in its `finally`.
+- Test one scene: `node moment.js "cab_trolley" "4,12" name [portrait]`, then `python3 sheet.py name`.
 
 ### Airport manager: how it is built
 - `m_mgr_data.js` (`AL.MD`): all words and numbers: airlines and their bosses, departments, modules, upgrades, policies, events, chapters. Change balance here first.
