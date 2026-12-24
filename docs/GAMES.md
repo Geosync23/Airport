@@ -76,6 +76,8 @@ Older games: One Flight Home (`play.js`), The Floor, Burrow, Wrong Bag, On Time 
 | Coffee bar (`coffeebar`) | team | m_team_bar.js | hold to pour layers, steam milk, remember orders, stock; the real queue of a real cafe; moment `barista` 75 |
 | Lost and found (`wrongbag`) | team | m_wrongbag.js | open the case, evidence costs time, then cameras, then a chase |
 | Helping hands (`handson`) | team | m_team_walk.js, m_team_help.js | mop from above, wheelchair through the real crowd; moments `spill`, `escort` |
+| Cleaning team (`cleancrew`) | team | m_team_clean.js | from above: mop the restroom and its door after every arrival, bring paper, close taps; four days; moment `cleanrush` |
+| Police dog (`dogunit`) | team | m_team_dog.js | you are the dog: scent trails seen only near the nose, false trails, sit next to the right bag; three days; moment `sniff` |
 | Open All Hours (`open`) | team | m_open.js | every shop from above |
 | One Flight Home (`home`) | trav | play.js, m_trav.js, m_travh.js | the first story, now on a real flight from whatever A gate suits |
 | The Long Evening (`tdelay`) | trav | m_travo.js | a real flight, really delayed three times; four people to help, one queue to sort; 4 endings |
@@ -158,3 +160,15 @@ Older games: One Flight Home (`play.js`), The Floor, Burrow, Wrong Bag, On Time 
 - Extra hooks in `sim.js`: the landing hook may set `plane.ga=1` for a go-around, `plane.pilot.after(dt,plane)` runs after the hero aircraft is drawn, `sim.ig.ahead` tells whether taxi traffic is in the way.
 - Moments: p_descent 10, p_land 22, p_taxin 30, p_setup 78, p_start 92, p_taxout 94, p_takeoff 98, p_climb 104, p_weather and p_medic 114.
 - Tools: `node pil.js JOB 1 400` (autopilot, no pictures; skill -1 is a player who touches nothing), `node pilshot.js JOB name 0 "20" ":go(s=>s.ph==='flare')"` (pictures at chosen points), `node pilquit.js JOB "s=>s.ph==='app'"` (leave half way and see that the aircraft carries on).
+
+## Airport team: days, grades and explained mistakes
+
+`TM.shifts(id, days)` in `m_team.js` gives a job a week of days. Used by `checkindesk`, `securitylane`, `gateagent`, `coffeebar`, `cleancrew`, `dogunit`.
+
+- `days`: `[{n:'title', t:'short line for the menu', rules:['what is new', ...], ...}]`. Everything else in a day is handed to the moments as `ctx.rule` (faults, banned or allowed things, menu, crowd).
+- In the job: `options:WEEK.options, onOption:WEEK.onOption`, start the script with `const d=yield* WEEK.brief(H,'Role')`, end it with `WEEK.finish(H,{...})` in place of `H.finish`.
+- Saved in the browser as `pt_<job>`: `{top, best:[0..1 per day]}`. A C (60%) opens the next day.
+- `S.teach(key, title, text)` on a stage stops the game and explains a rule the first time that mistake happens (once per visit). While `S.held` is set a game must stop its own clocks. It returns false when the rule was explained before: use a short `mg.flash` then.
+- `cur.peek` on a moment is for tests: it shows what is on the desk so that a script can touch the right place, or the wrong one.
+
+People between the camera and the player are hidden in every third-person job (`camHide` in `play.js`), also when a moment brings its own camera, as long as `me.mode` is `free`.
