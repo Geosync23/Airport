@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Puffin Bay Airport</title>
-<meta name="claude:search" content="A living 3D airport you can watch like an ant farm. About two thousand passengers arrive by train, car, taxi and bus, check in, clear security, eat, shop, board and fly. Follow anyone with their ticket and itinerary, track their suitcase through the baggage hall, watch the flight board, listen to air traffic control, and play a detailed airliner through pre-flight, pushback, take-off and landing.">
+<meta name="claude:search" content="A living 3D airport you can watch like an ant farm. Thousands of passengers arrive by train, car, taxi and bus, check in, clear security, eat, shop, board and fly. Follow anyone with their ticket and itinerary, track their suitcase through the baggage hall, watch the flight board, listen to air traffic control,.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@500;700;800&display=swap">
 <style>
@@ -119,20 +119,23 @@ dialog h2{margin:0 0 4px;font-size:26px;line-height:1.1;font-weight:800}dialog p
  #simdock{gap:8px;padding:9px}#sclock{font-size:25px}#sstat{gap:9px;font-size:13px;flex:1}#sstat b{display:block;font-size:15px;line-height:1.1}#sstat span{line-height:1.15}#sspeed{width:100%}#sspeed button{flex:1;padding:4px 2px}#sbtn{width:100%;gap:4px}#sbtn button{flex:1 1 auto;padding:4px 6px;font-size:14px}}
 @media(max-width:480px){#dock:has(#skip[hidden]){grid-template-columns:auto minmax(0,1fr) auto}#dock:has(#skip[hidden]) #rate{grid-column:3}#skip{font-size:14px;padding:4px 10px;white-space:normal;line-height:1.15}#play{padding:4px 10px;font-size:15px}#dock{grid-template-columns:auto minmax(0,1fr) auto}#steps{grid-column:1/-1}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#acft{justify-self:center;background:var(--deep);color:#fff;font-weight:700;border-radius:10px;padding:3px 14px;font-size:15px}[data-g=sim] #acft,[data-g=play] #acft,.clean #acft,#acft:empty{display:none}
+.acb{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin:8px 0 10px}.acb button{background:var(--teal);color:#fff;font-weight:700;min-height:46px;white-space:normal;line-height:1.1;font-size:15px}
+.clean #set,[data-g=play] #set{display:none}#setdlg{max-height:calc(100dvh - 24px);overflow:auto}
 </style>
 </head>
 <body>
 <canvas id="c" aria-label="3D model of an airliner at a small airport"></canvas>
 <div id="labels" hidden></div>
 <div id="top"><nav class="bar" id="groups" aria-label="Views"></nav><div class="bar" id="subs"></div><div class="bar" id="layers" role="group" aria-label="What to show"></div></div>
-<div id="right"><button id="ctl" aria-expanded="false" aria-controls="drawer">Controls</button><button id="snd">Sound on</button><button id="hide">Hide panels</button></div>
+<div id="right"><button id="set">Settings</button><button id="ctl" aria-expanded="false" aria-controls="drawer">Controls</button><button id="snd">Sound on</button><button id="hide">Hide panels</button></div>
 <div id="drawer"><div id="segs"></div><div id="toggles"></div></div>
 <div id="pad" hidden><button class="pill" id="fwd">Forward</button><button class="pill" id="bck">Back</button></div>
 <div id="foot">
  <div id="cap" class="off" role="status"><p id="capt"></p><p id="capd"></p></div>
- <div id="info"><div id="rd"></div><p id="hint"></p></div>
- <div id="simdock"><div id="sclock">07:50</div><div id="sstat"></div><div id="sspeed" role="group" aria-label="Speed"></div><div id="sbtn"><button id="b-board" aria-expanded="false">Flights</button><button id="b-radio" aria-expanded="false">Radio</button><button id="b-follow">Follow someone</button><button id="b-prep">Start pre-flight</button></div></div>
- <div id="dock"><button id="play"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2l14 8-14 8z" fill="currentColor"/></svg><span>Start pre-flight</span></button><button id="skip">Skip to pushback</button><div id="steps" role="group" aria-label="Flight steps"></div><div id="rate"><button id="pause" aria-pressed="false">Pause</button><button id="spd" aria-label="Playback speed">1×</button></div></div>
+ <div id="acft"></div><div id="info"><div id="rd"></div><p id="hint"></p></div>
+ <div id="simdock"><div id="sclock">07:50</div><div id="sstat"></div><div id="sspeed" role="group" aria-label="Speed"></div><div id="sbtn"><button id="b-board" aria-expanded="false">Flights</button><button id="b-radio" aria-expanded="false">Radio</button><button id="b-follow">Follow someone</button><button id="b-prep">Watch an aircraft</button></div></div>
+ <div id="dock"><button id="play"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2l14 8-14 8z" fill="currentColor"/></svg><span>Film it</span></button><button id="skip">Next aircraft</button><div id="steps" role="group" aria-label="Flight steps"></div><div id="rate"><button id="pause" aria-pressed="false">Pause</button><button id="spd" aria-label="Playback speed">1×</button></div></div>
 </div>
 <section class="sheet" id="pax" hidden aria-labelledby="paxh"><button class="x">Close</button><h2 id="paxh"></h2><div id="paxb"></div></section>
 <section class="sheet" id="board" hidden aria-labelledby="bdh"><button class="x">Close</button><h2 id="bdh">Flights</h2><div id="bdir" class="seg"><button data-d="D">Departures</button><button data-d="A">Arrivals</button></div><div class="tw"><table><thead><tr><th>Time</th><th>City</th><th>Flight</th><th>Gate</th><th>Status</th></tr></thead><tbody id="brows"></tbody></table></div></section>
@@ -144,9 +147,10 @@ dialog h2{margin:0 0 4px;font-size:26px;line-height:1.1;font-weight:800}dialog p
 <li><svg viewBox="0 0 200 110"><path d="M30 55c0-16 10-22 30-22h100c18 0 26 12 26 22s-8 22-26 22H60c-20 0-30-6-30-22z" fill="#fff" stroke="#0c4a5b" stroke-width="4"/><path d="M84 34l22-30h12l-8 30zM84 76l22 30h12l-8-30z" fill="#8fd0d6"/><g fill="#ff7a1f"><rect x="46" y="28" width="10" height="9"/><rect x="46" y="73" width="10" height="9"/><rect x="90" y="28" width="6" height="9"/><rect x="100" y="28" width="6" height="9"/><rect x="90" y="73" width="6" height="9"/><rect x="100" y="73" width="6" height="9"/><rect x="158" y="28" width="10" height="9"/><rect x="158" y="73" width="10" height="9"/></g></svg>Eight exits: two doors at the front, two at the back, two over each wing.</li>
 <li><svg viewBox="0 0 200 110"><path d="M20 90V30h12v44h46v16z" fill="#0c4a5b"/><path d="M118 34l6 46" stroke="#8e979b" stroke-width="10"/><path d="M62 52h58" stroke="#c3cbcd" stroke-width="8"/><path d="M96 46c-16-22-34-14-34 0" stroke="#ff7a1f" stroke-width="5" fill="none"/><path d="M90 36l8 14-15-2z" fill="#ff7a1f"/></svg>For take-off and landing: tray stowed, seat upright, blind open.</li>
 <li><svg viewBox="0 0 200 110"><path d="M24 20h62v70H24z" fill="#0c4a5b"/><path d="M86 86l94 14v-10L86 62z" fill="#ffc23d"/><circle cx="120" cy="62" r="9" fill="#ff7a1f"/><path d="M118 72l22 10 18 4" stroke="#ff7a1f" stroke-width="8" fill="none" stroke-linecap="round"/></svg>Leave everything behind. Jump onto the slide, arms crossed.</li></ol></dialog>
-<div id="load"><h1>Puffin Bay Airport</h1><p>14 gates, two runways, two trains and about two thousand people with somewhere to be.</p><div><span id="lbar"></span></div><p id="ltext">Loading</p></div>
+<div id="load"><h1>Puffin Bay Airport</h1><p>30 gates, two runways, five train lines and about six thousand people with somewhere to be.</p><div><span id="lbar"></span></div><p id="ltext">Loading</p></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script src="js/core.js"></script>
+<script src="js/settings.js"></script>
 <script src="js/skin.js"></script>
 <script src="js/exterior.js"></script>
 <script src="js/cabin.js"></script>
