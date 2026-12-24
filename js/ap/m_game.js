@@ -43,7 +43,7 @@ AL.host=(k,def)=>{ const {G,me,$}=k; let cur=null,ctx=null,res=[],t0=0;
   end(){ for(const h of H.hs){h.off();h.finish();}H.hs.length=0; if(cur&&cur.end)try{cur.end();}catch(e){console.warn(e);}cur=null;H.mg.clear();if(def.end)def.end(H);k.pg.classList.remove('iso');document.querySelectorAll('.mrole').forEach(e=>e.remove()); },
   clock:()=>cur&&cur.clock?cur.clock():H.clk?H.clk():[k.sim.hm(k.sim.clock),def.name,1,0],
   get state(){return {t:Math.round(k.sim.t-t0),moment:cur&&(cur.state||1),results:res.map(r=>[r.id,+(+r.score).toFixed(2)])};} };
- for(const h of HOOKS)Object.defineProperty(m,h,{enumerable:false,get(){ if(h==='bot')return (dt,b)=>{H.mg.bot(dt,b);if(cur&&cur.bot)cur.bot(dt,b);}; const f=cur&&cur[h]; return typeof f!=='function'?f:f?f.bind(cur):undefined; }});
+ for(const h of HOOKS)Object.defineProperty(m,h,{enumerable:false,get(){ if(h==='bot')return (dt,b)=>{H.mg.bot(dt,b);if(cur&&cur.bot)cur.bot(dt,b);}; const f=cur&&cur[h]; if(h==='pose'&&typeof f==='string')return ()=>f; return typeof f!=='function'?f:f?f.bind(cur):undefined; }});
  for(const h of ['ownCam','noAbove','stick'])Object.defineProperty(m,h,{get:()=>!!(cur&&cur[h])});
  return m; };
 
