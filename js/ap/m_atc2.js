@@ -1,1 +1,83 @@
-/* in progress */
+/* AIR TRAFFIC CONTROL, part 2: the jobs (career, free shift) and the moments for Story of a Flight. The desk itself is AL.ATC in m_atc.js. */
+{
+const T=THREE,{clamp}=AL,L=AL.L,PI=Math.PI,ZL=L.rwL.z,ZR=L.rwR.z;
+const RANK=[
+ {id:'del',n:'Delivery',pos:['del'],t:'Clearances',d:'Every departure needs a way out, a level and a code. Then listen to what they read back.',go:4,goal:'Give clearances that are right'},
+ {id:'gnd',n:'Ground',pos:['gnd'],t:'Pushback and taxiways',d:'Push them back, send them round and keep them from meeting nose to nose.',goal:'Keep the taxiways moving'},
+ {id:'twr',n:'Tower',pos:['twr'],t:'Two runways',d:'Line up, take off, land and cross. One aircraft on a runway at a time.',goal:'One at a time on each runway'},
+ {id:'app',n:'Approach',pos:['app'],t:'Radar',d:'Turn arrivals on to the final approach, three kilometres apart.',goal:'Three kilometres apart on final'},
+ {id:'all',n:'Everything',pos:['del','gnd','twr','app'],t:'All four frequencies',d:'A quiet morning, they said. One controller will do, they said.',goal:'Four frequencies, one of you'}];
+const LV=[['Trainee','No mistakes from the pilots'],['Controller','They mishear now and then'],['Old hand','Busy, and full of surprises']];
+let rank=0; try{rank=+localStorage.getItem('pb_atc_rank')||0;}catch(e){} const cfgF={pos:{del:0,gnd:1,twr:1,app:0},lv:1};
+const setRank=r=>{rank=r;try{localStorage.setItem('pb_atc_rank',r);}catch(e){}};
+const HINT={del:[['Tap a strip. The chart shows where the city is.',6],['Odd levels for bearings 000 to 179. Even levels for the rest.',7],['Then listen. If they read back something else, tap it.',7]],
+ gnd:[['Tap an aircraft, then a button. Or drag a line from it along the way you want.',7],['An amber ring means two of them will meet there. Hold one back.',7]],
+ twr:[['Line up, then clear for take-off. Aircraft that land must cross 09L to get home.',7],['Two in a row going the same way need a gap. The letter on the strip says which way.',7]],
+ app:[['Drag from an aircraft to turn it. Then tap Cleared approach.',7],['Leave three kilometres between them. Slow one down if you need to.',7]]};
+
+/* a mode with a desk in it. o: {id,pos,level,goal,after(stars,api)} */
+const shift=(k,o)=>{ let d=null,pend=null,ended=0; const {$}=k;
+ const finish=()=>{ if(ended)return; ended=1; const st=d.st,s=st.safe*.6+st.flow*.4,del=o().pos.length===1&&o().pos[0]==='del'; const stars=st.safe<=0?0:s>=84&&st.near===0?3:s>=66?2:s>=40?1:0; const q=o(),nx=q.career!==undefined&&stars>0&&q.career===rank&&rank<RANK.length-1; k.fade(()=>{ d.stop(); if(nx)setRank(rank+1);
+  const title=nx?'You are now on '+RANK[rank].n:st.safe<=0?'Please unplug the headset':['We do not talk about it','Everybody is still here','Good shift','Not a raised voice all shift'][stars];
+  k.card({id:q.id,stars,title,text:nx?'The supervisor puts a doughnut on your desk and moves your name one line up the board.':stars===3?'The supervisor puts a doughnut on your desk and says nothing. That is the highest honour in this room.':stars===2?'A pilot said thank you on the radio. It was on the wrong frequency, but still.':stars?'There will be a short chat about spacing.':'There will be a meeting. There will be slides at the meeting.',rows:[del?['Clearances given',st.clrs]:['Aircraft handled',st.moves],...(q.pos.includes('twr')?[['Take-offs',st.out],['Landings',st.inn]]:[]),['Scares',st.near],['Wrong readbacks caught',st.caught+(st.missed?', missed '+st.missed:'')],['Safety',Math.round(st.safe)+' of 100'],['Flow',Math.round(st.flow)+' of 100']],art:AL.artCard('atc')}); }); };
+ const M={ownCam:1,noAbove:1,cast:{look:AL.atcLook,pack:0,at:{x:L.H-1.1,z:-243,yaw:.5}},preview(){k.tr.bag.visible=false;},
+ view:()=>d?d.view():'Window',toggle(){if(d)d.toggle();},
+ start(){ ended=0; const q=o(); d=AL.ATC(k,{pos:q.pos,level:q.lv,secs:q.secs||(q.pos.length===1&&q.pos[0]==='del'?210:q.pos.length>2?380:300)}); k.stat.bag=1; k.aim(q.goal||'Keep them moving',''); Object.assign(k.me,{x:-120,y:31.5,z:-76.5,yaw:PI,mode:'still',lvl:3}); d.start(); if(q.pos.includes('twr')&&q.pos.length===1){d.win=1;}
+  k.run((function*(){ d.say('Supervisor',['You have the frequency. Try not to break anything.','The last shift left you a sandwich and a queue.','Good morning. They are all yours.'][Math.floor(Math.random()*3)]); yield 5; for(const p of q.pos)if(q.pos.length<3||p==='app')for(const [t,s] of HINT[p]){ if(ended)return; d.say('Supervisor',t); yield s; } if(q.pos.length>2)d.say('Supervisor','The tabs at the top change frequency. The number is how many are waiting.'); })()); },
+ end(){ if(d)d.stop(); d=null; $('pmode').innerHTML=''; },
+ clock:()=>d?[Math.floor(Math.max(0,d.st.t)/60)+':'+String(Math.floor(Math.max(0,d.st.t)%60)).padStart(2,'0'),(d.cfg.pos.length===1&&d.cfg.pos[0]==='del'?d.st.clrs+' cleared':d.st.moves+' handled'),d.st.t/d.st.T,d.st.t<30]:['','',1,0],
+ update(dt){ if(!d||ended)return; d.update(dt); if(d.st.t<=0||d.st.safe<=0)finish(); },
+ camera(dt,...a){return d?d.camera(dt,...a):50;},drag(x,y){d&&d.drag(x,y);},zoom(f){d&&d.zoom(f);},tap(){d&&d.tap();},focus(q){q.set(-120,32,-78);},pose:()=>'idle',bot(dt,b){d&&d.bot(dt,b);},
+ get state(){return d?d.state():{};},ref:()=>d}; return M; };
+
+/* ---- career: one rung at a time */
+let pickR=null; const cur=()=>pickR===null?rank:Math.min(pickR,rank);
+AL.job({id:'atccareer',game:'atc',name:'Controller',line:'Work your way up the tower',order:1,go:'Plug in the headset',pitch:'Start with clearances, finish with every frequency at once. Pass a shift to reach the next desk.',
+ options:()=>`<div class="gm" role="group" aria-label="Which desk">${RANK.map((r,i)=>`<button data-rk="${i}" aria-pressed="${cur()===i}" ${i>rank?'disabled style="opacity:.55"':''}>${r.n}<small>${i>rank?'Pass '+RANK[i-1].n+' first':r.t}</small></button>`).join('')}</div>`,
+ onOption:x=>{ if(x.rk!==undefined&&+x.rk<=rank)pickR=+x.rk; },
+ make:k=>{ const m=shift(k,()=>{const i=cur(),r=RANK[i];return {id:'atccareer',pos:r.pos,lv:i===0?0:i===4?1:i<2?0:1,goal:r.goal,career:i};}); const s0=m.start; m.start=()=>{s0();pickR=null===pickR?null:pickR;}; const e0=m.end; m.end=()=>{e0();pickR=null;}; return m; }});
+/* ---- free shift: any mixture of desks */
+AL.job({id:'atcfree',game:'atc',name:'Free shift',line:'Choose your desks',order:2,go:'Plug in the headset',pitch:'Take one frequency or all of them, as hard as you like.',
+ options:()=>`<div class="who" role="group" aria-label="Which desks">${RANK.slice(0,4).map(r=>`<button data-ps="${r.id}" aria-pressed="${!!cfgF.pos[r.id]}" style="padding-left:16px">${r.n}</button>`).join('')}</div><div class="gm" role="group" aria-label="How hard">${LV.map((l,i)=>`<button data-lv="${i}" aria-pressed="${cfgF.lv===i}">${l[0]}<small>${l[1]}</small></button>`).join('')}</div>`,
+ onOption:x=>{ if(x.ps){cfgF.pos[x.ps]=cfgF.pos[x.ps]?0:1;if(!Object.values(cfgF.pos).some(v=>v))cfgF.pos[x.ps]=1;} if(x.lv!==undefined)cfgF.lv=+x.lv; },
+ make:k=>shift(k,()=>({id:'atcfree',pos:RANK.slice(0,4).map(r=>r.id).filter(p=>cfgF.pos[p]),lv:cfgF.lv}))});
+AL.atcTest={setRank,cfg:cfgF};
+
+/* ================================================================ moments */
+const ov=(d)=>({ownCam:1,noAbove:1,camera:(dt,...a)=>d().camera(dt,...a),drag:(x,y)=>d().drag(x,y),zoom:f=>d().zoom(f),tap:()=>d().tap(),view:()=>d().view(),toggle:()=>d().toggle(),bot:(dt,b)=>d().bot(dt,b),update:dt=>d().update(dt)});
+const free=(fl,key)=>{ if(fl&&fl.holdFor)fl.holdFor[key]=0; };
+const desk=(k,make,body)=>{ let d=make(); const m=Object.defineProperties({...ov(()=>d)},{state:{get:()=>d.state()}}); m.run=ctx=>body(ctx,d); m.end=()=>{d.stop();k.$('pmode').innerHTML='';}; return m; };
+
+AL.moment({id:'atc_clr',game:'atc',role:'Clearance delivery',name:'The way out',line:'Give them a route, a level and a code',dir:'D',order:78,weight:1.2,
+ prep(c){ c.fl.holdFor=Object.assign(c.fl.holdFor||{},{clr:1}); }, ready:c=>c.fl.clrT!==undefined, gone:c=>!!c.fl.clr||c.fl.status==='Departed',
+ make:k=>{ let fin=0,q=null,ctx0=null; return desk(k,()=>AL.ATC(k,{pos:['del'],level:1,free:1,auto:0,err:.6,events:0,filter:(kd,p,f)=>kd==='clr'&&ctx0&&f===ctx0.fl,onClr:x=>{fin=1;q=x;}}),function*(ctx,d){ ctx0=ctx; const f=ctx.fl; free(f,'clr'); if(f.clr)return {score:.7}; d.start(); yield .2; d.sel1(f.plane); const t0=k.time; yield ()=>fin||f.clr||k.time-t0>100; if(!f.clr)f.clr=1; yield 1.2; const s=!q?.3:q.w?.35:d.st.missed?.55:1; return {score:s,note:q&&q.w?'The clearance had a mistake in it':d.st.missed?'They read it back wrong':'Cleared, and read back right'}; }); }});
+
+AL.moment({id:'atc_gnd',game:'atc',role:'Ground controller',name:'Welcome to the maze',line:'Find them a way to the gate',dir:'A',order:28,weight:1,
+ prep(c){ if(c.arr)c.arr.holdFor=Object.assign(c.arr.holdFor||{},{taxiin:1}); }, ready:c=>c.arr&&c.arr.plane&&c.arr.plane.wantIn, gone:c=>!c.arr||c.arr.tOn!==undefined||c.arr.plane&&c.arr.plane.mode==='stand',
+ make:k=>desk(k,()=>AL.ATC(k,{pos:['gnd'],level:1,free:1,events:0,err:.35,speed:1.6}),function*(ctx,d){ const f=ctx.arr,p=f.plane; free(f,'taxiin'); d.start(); d.sel1(p); d.say('Supervisor',f.no+' is waiting. Drag a line to the gate, or pick a way.'); const t0=k.sim.t; yield ()=>!p.wantIn||k.sim.t-t0>70; yield ()=>p.mode==='stand'||p.lock||k.sim.t-t0>190; const st=d.st; yield .6; return {score:clamp(st.safe/100*.8+.2-(st.near?.25:0)),note:st.near?'A near thing on the taxiway':'Straight to the gate'}; })});
+
+AL.moment({id:'atc_go',game:'atc',role:'Tower controller',name:'Cleared for take-off',line:'Find the gap for this one',dir:'D',order:96,weight:1.6,key:1,
+ prep(c){ c.fl.holdFor=Object.assign(c.fl.holdFor||{},{line:1}); }, ready:c=>c.fl.plane&&c.fl.plane.out&&c.fl.plane.z>ZL-100&&c.fl.plane.x<-150&&c.fl.plane.v<.5, gone:c=>c.fl.plane&&c.fl.plane.out&&c.fl.plane.mode==='roll'&&c.fl.plane.v>5||c.fl.status==='Departed',
+ make:k=>desk(k,()=>AL.ATC(k,{pos:['twr'],level:1,free:1,events:0,err:.3,speed:1.3}),function*(ctx,d){ const f=ctx.fl,p=f.plane; free(f,'line'); d.start(); d.win=1; d.sel1(p); if(Math.random()<.5&&!k.sim.rw.L&&!k.sim.rw.line)d.setBlock('birds','L'); d.say('Supervisor',f.no+' is yours. The others are not going to wait either.'); const t0=k.sim.t; yield ()=>p.mode==='roll'&&p.v>8||!p.on||k.sim.t-t0>170; if(p.mode!=='roll'){ const a=d.asks.get(p);if(a)a.ok=1; } d.sel1(p); d.win=2; const t1=k.time; yield ()=>p.y>25||k.time-t1>(p.pilot&&p.pilot.takeoff?1:22); const st=d.st,w=k.sim.t-t0; return {score:clamp(st.safe/100-(st.near?.2:0)-Math.max(0,w-110)/300),note:st.near?'That was closer than it should be':'Away without a wobble'}; })});
+
+/* final approach: match the speed to the gap in front, then hear the readback */
+AL.moment({id:'atc_app',game:'atc',role:'Approach controller',name:'Mind the gap',line:'Bring them in three kilometres behind the one in front',dir:'A',order:20,weight:1.1,
+ ready:c=>c.arr&&c.arr.plane&&c.arr.plane.on&&c.arr.plane.mode==='air'&&c.arr.plane.x>-12500, gone:c=>!c.arr||c.arr.plane&&(c.arr.plane.x>-6200||c.arr.plane.mode!=='air'),
+ make:(k,mg)=>{ const {sim,$}=k; let p=null,cv=null,box=null,v=95,done=0,gap=3,car=null,carT=0,clr=0,run=0,t=0,own=null,note='',btn=0; const WANT=[2.6,4.2];
+  const put=s=>{v=s;box.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===s));AL.play('click');};
+  const lead={x:0,on:1}; const draw=()=>{ const w=innerWidth,h=innerHeight,d=Math.min(2,devicePixelRatio||1),x=cv.getContext('2d'); if(cv.width!==Math.round(w*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d);} x.setTransform(d,0,0,d,0,0); x.fillStyle='#06231f';x.fillRect(0,0,w,h); const po=w<700,A=[po?w/2:70,po?h*.2:h*.42],B=[po?w/2:w-60,po?h*.62:h*.42],X0=-12500,X1=700,P=(a,o=0)=>{const u=(a-X0)/(X1-X0);return [A[0]+(B[0]-A[0])*u+(po?o:0),A[1]+(B[1]-A[1])*u+(po?0:o)];}; x.textAlign='center';x.textBaseline='middle';
+   x.setLineDash([9,7]);x.strokeStyle='#3f7f74';x.lineWidth=2;x.beginPath();x.moveTo(...P(X0));x.lineTo(...P(-260));x.stroke();x.setLineDash([]); for(let q=0;q<=12;q++){const o=q%3?9:18;x.beginPath();x.moveTo(...P(170-q*1000,-o));x.lineTo(...P(170-q*1000,o));x.stroke();if(q%3===0&&q){x.fillStyle='#5fa394';x.font='700 13px Overpass,sans-serif';x.fillText(q+' km',...P(170-q*1000,po?-46:40));}} x.strokeStyle='#59b3a2';x.lineWidth=9;x.beginPath();x.moveTo(...P(-260));x.lineTo(...P(X1));x.stroke();
+   /* the slot to aim for, moving with the one in front */ const s0=P(lead.x-WANT[1]*1000),s1=P(lead.x-WANT[0]*1000);x.strokeStyle='rgba(79,181,138,.55)';x.lineWidth=34;x.beginPath();x.moveTo(...s0);x.lineTo(...s1);x.stroke();
+   const dot=(a,c,n,l,o)=>{const r=P(a);x.fillStyle=c;x.fillRect(r[0]-6,r[1]-6,12,12);x.font='800 15px Overpass,sans-serif';x.fillStyle='#fff';const q=P(a,o);x.fillText(n,q[0]+(po?(o>0?26:-26):0),q[1]);x.font='600 13px Overpass,sans-serif';x.fillStyle=c;x.fillText(l,q[0]+(po?(o>0?26:-26):0),q[1]+17);}; dot(lead.x,'#a9dcff',lead.no,Math.round(lead.v*1.94)+' kt',po?-58:-64); dot(p.x,'#ff9a3d',ctxA.no,Math.round(p.v*1.94)+' kt',po?58:58);
+   x.font='800 '+(po?34:40)+'px Overpass,sans-serif';x.fillStyle=gap>=WANT[0]&&gap<=WANT[1]?'#8fe0b4':gap<WANT[0]?'#ff8a6a':'#ffd98a';x.fillText(gap.toFixed(1)+' km',po?w/2:w/2,po?h*.13:h*.2);x.font='700 15px Overpass,sans-serif';x.fillStyle='#cfe6e2';x.fillText(gap<WANT[0]?'Too close':gap>WANT[1]?'Too far':'Just right',w/2,(po?h*.13:h*.2)+30); };
+  let ctxA=null; return {ownCam:1,noAbove:1,camera(dt,pos,tgt){pos.set(-120,9000,-78);tgt.set(-120,9400,-60);return 20;},drag(){},tap(){},zoom(){},get state(){return {gap:+gap.toFixed(2),v,x:p&&p.x|0};},clock:()=>[gap.toFixed(1)+' km','Gap to the one in front',clamp(gap/6),gap<WANT[0]],
+  *run(ctx){ const f=ctxA=ctx.arr;p=f.plane; if(!p||p.x>-5200)return .6; own=p.pilot; if(!own)p.pilot={}; const keep=p.pilot.descent; p.pilot.descent=function*(q,o){ const G=o.G; while(q.x<-4700){ q.v+=clamp(v-q.v,-1.4*.1,1.6*.1); const gy=(o.TD+38-q.x)*G,u=Math.max(0,(-6000-q.x)/12000); q.y+=(Math.min(gy+u*550,1500)-q.y)*.02; q.x+=q.v*.1; q.pitch=1.2+(95-q.v)*.05; q.roll*=.95; if(q.x>-7000){q.flap=Math.min(.4,q.flap+.005);q.landing=1;} yield 0; } };
+   /* the one in front: a real arrival if there is one on final, otherwise the runway check car is the thing to wait for */
+   const r=sim.planes.filter(q=>q!==p&&q.on&&!q.out&&q.mode==='air'&&q.x>p.x&&q.x<0&&Math.abs(q.z-ZR)<60).sort((a,b)=>a.x-b.x)[0]; const off=(1.7+Math.random()*3.4)*1000; let lv=78+Math.random()*10; lead.no=r&&r.arr?r.arr.no:'Runway check'; lead.real=r||null; lead.x=r?r.x:p.x+off; lead.v=lv; 
+   k.pg.classList.add('atcon','atcs'); $('pmode').innerHTML='<canvas style="position:absolute;inset:0;width:100%;height:100%"></canvas>'; cv=$('pmode').firstChild; box=mg.widget(lead.real?'Three kilometres behind '+lead.no:'Give the runway check car time to leave','Slow down to open the gap. Speed up to close it. The aircraft takes a while to react.','<div class="mgo" style="grid-template-columns:repeat(3,minmax(0,1fr))"><button data-v="74" style="text-align:center">Slow<br>145 kt</button><button data-v="95" aria-pressed="true" style="text-align:center">Normal<br>185 kt</button><button data-v="118" style="text-align:center">Fast<br>230 kt</button></div>'); box.onclick=e=>{const b=e.target.closest('[data-v]');if(b)put(+b.dataset.v);};
+   mg.setAuto(()=>{const w=gap<3.1?74:gap>3.7?118:95,want=Math.abs(gap-3.4)<.25?(lv<84?74:95):w;if(v!==want)put(want);}); run=1; const t0=k.sim.t; let good=0,all=0; k.speed(1.6); yield ()=>{ all++; if(gap>=WANT[0]&&gap<=WANT[1])good++; return p.x>-5300||k.sim.t-t0>95||!p.on; }; run=0; const g=gap,s1=g>=WANT[0]&&g<=WANT[1]?1:clamp(1-Math.min(Math.abs(g-WANT[0]),Math.abs(g-WANT[1]))/2); mg.shut(box);box=null; k.speed(1);
+   const bad=Math.random()<.5,wr=pick(['09L','27R']); const c=yield* mg.choose({title:f.no+' reads it back',text:'You said: cleared I L S approach, runway 09R, contact Tower.<br><b>“Cleared I L S '+(bad?wr:'09R')+', over to Tower.”</b>',opts:[{t:'Readback correct',s:bad?0:1},{t:'Negative, say it again',s:bad?1:.2}],shuffle:0,time:14}); if(keep)p.pilot.descent=keep;else delete p.pilot.descent; if(!own&&p.pilot&&!Object.keys(p.pilot).length)p.pilot=null; const s=s1*.65+c.s*.35; mg.mark(s); yield .5; return {score:s,note:g.toFixed(1)+' km behind the one in front'}; },
+  update(dt){ if(!run||!p)return; const sd=dt*sim.speed; if(lead.real&&lead.real.on&&lead.real.mode==='air'){lead.x=lead.real.x;lead.v=lead.real.v;}else{lead.real=null;lead.x+=lead.v*sd;} gap=(lead.x-p.x)/1000; if((t-=dt)<0){t=.05;draw();} },
+  end(){ if(p&&p.pilot&&!own){p.pilot=null;} k.speed(1); k.pg.classList.remove('atcon','atcs'); $('pmode').innerHTML=''; } }; }});
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+}

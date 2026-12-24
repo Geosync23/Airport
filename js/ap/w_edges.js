@@ -16,7 +16,7 @@ W.land.pave=k=>{ old.pave(k); const {asph,conc,marks,C}=k,Wt=C.white,Y=C.yel;
   const [x0,x1,tz]=TW; asph.rect(x0,tz-18,x1,tz+18,C.shoulder); ring(asph,x0,tz,18,C.shoulder); asph.rect(x0,tz-12,x1,tz+12,C.asph); ring(asph,x0,tz,12,C.asph);
   asph.line(loopPts,8.2,C.road); asph.rect(-280,tz-18,-272,tz+18,C.asph);
   conc.rect(-452,14,-284,100,C.conc); conc.rect(gs.x0-8,gs.z0,gs.x1,14,C.conc2); conc.rect(mx.x0-2,mx.z0-2,mx.x1+2,mx.z1,C.conc2); asph.rect(-340,-80,-330,-70,C.road); asph.rect(-288,-30,-276,-22,C.road);
-  marks.line([[x0,tz],[-272,tz],[x1-2,tz]],.3,Y); marks.line([[mx.b[0],-8],[mx.b[0],tz]],.24,Y); marks.line([[mx.b[1],14],[mx.b[1],tz]],.24,Y); marks.line([[E.store.x,36],[E.store.x,tz]],.24,Y); for(const s of [-1,1]) marks.line([[x0,tz+s*11],[x1-12,tz+s*11]],.2,Y);
+  marks.line([[x0,tz],[-272,tz],[x1-2,tz]],.3,Y); marks.line([[mx.b[0],-8],[mx.b[0],tz]],.24,Y); marks.line([[mx.b[1],14],[mx.b[1],tz]],.24,Y); marks.line([[E.store.x,36],[E.store.x,tz]],.24,Y); for(const [x,a,b] of [[-110,75,400],[520,118,443]]) marks.line([[x,a],[x,b]],.24,Y); /* taxiways Mike and Echo */ for(const s of [-1,1]) marks.line([[x0,tz+s*11],[x1-12,tz+s*11]],.2,Y);
   for(const s of [-1,1]){ marks.line([[-279.6,tz+s*21],[-272.4,tz+s*21]],.5,Wt); marks.line([[-279.6,tz+s*22.4],[-272.4,tz+s*22.4]],.3,C.red); } marks.line(loopPts,.13,Wt,[3,5]);
   marks.line([[-450,16],[-286,16]],.2,C.red); marks.line([[-450,98],[-286,98]],.2,C.red); for(let x=-350;x<=-288;x+=6.5) marks.line([[x,-60],[x,-51.6]],.12,Wt); for(let x=-343;x<=-319;x+=6) marks.line([[x,-39.6],[x,-28.4]],.12,Wt); marks.line([[-352,-48],[-286,-48]],.12,Y);
   /* fire training */
