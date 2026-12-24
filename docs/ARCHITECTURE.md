@@ -23,7 +23,16 @@ Plain scripts, one global `AL`, `THREE` r160 from a CDN. Each file wraps its con
 - `arrival.long = 1` (set more than 310 s before it is due) makes it start high and far out. `plane.stay = 1` keeps a departure going into cruise until cleared.
 - `flight.greet = function*(person, flight){...}`: whoever steps through the front door of the detailed aircraft runs through this, one at a time (others wait on the bridge). Return 'in' (already inside), 'no' (sent back to the terminal) or nothing. `arrival.gap`: seconds between people leaving (0.72).
 - `flight.hold = 1` keeps a flight at the gate. `sim.ctl(kind, plane)` lets a controller refuse 'cross', 'line', 'go', 'push'.
-- `sim.yieldTo`: a position that vehicles give way to.
+- Air traffic control: `sim.ctl(kind,plane,flight)` also gets the flight. `sim.atc(kind,plane,flight)` is the same for 'taxi', 'taxiin' and 'land' ('land' false = go around). `sim.man={del,gnd,twr,app}` silences the automatic radio on those frequencies; with `del` a flight waits for `flight.clr=1` before pushing. `plane.halt=1` stops a taxiing aircraft, `plane.route=[[x,0,z]..]` is another way to the runway or the gate, `plane.way` is the path it is on, `plane.ga=1` breaks off a landing.
+- `flight.holdFor={clr,push,taxi,taxiin,cross,line,go,land:1}` with `flight.mine=1` makes one flight wait at that step. Clear it again in `end`.
+- `sim.vector=function*(plane,flight)` flies arrivals until they are on final (x -3300); it needs `.room()` and `.busy(plane)`.
+- `G.tow=1` keeps the next arrival of a gate away; put an aircraft into `G.towed` once it stands there and the turnaround starts with it (`arrival.npax=0` for an empty one). `sim.tow={g,p}` holds arrivals for gates up to g while a tug is on taxiway Bravo.
+- `sim.yieldTo`: a position that vehicles give way to. With `.list=[{x,z}..]` all of them count and taxiing aircraft stop short of them too; `.wait` is a vehicle that may go first.
+- Vehicles with `v.hand=1` are not moved by the simulation: somebody drives them (`R.rig` in `m_ramp.js`).
+- Claims: chocks, gpu, bridge, bridgeoff, fuel, cater, cater2, water, lav, unload, loaderF, loaderA. The claiming generator is called with `(G, def)`; `yield* def()` does the usual thing.
+- `G.leg={inF,inA,outF,outA}`: `function*(train,G,def,to)` drives one stretch between aircraft, belts and bag hall. `G.sorter=function*(bag,train)` holds each arriving suitcase at the foot of the belt and may set `bag.toCart`. `G.bagGate={hold,next,bag}` lets suitcases into the hold one at a time.
+- `plane.pilot.push=function*(plane,{tug,X,Z,L1,Lp,R})` does the pushback. It must end at the usual place. `AL.jetHand={i,cab:[x,y,z]}` moves a jet bridge by hand.
+- `sim.hall={scan(bag,flight,side),read(bag,flight),stop}`: somebody runs the bag hall. `scan` may return a generator (screening), `read` returns true for a tag nobody can read (the case goes round until `bag.sent` is a gate; a wrong gate really is a wrong chute), `stop` halts the sorter, `bag.fast` is express.
 
 ### Running the whole airport (used by the manager, `m_mgr_core.js` `world`)
 All neutral by default; `W.stop()` puts everything back.
