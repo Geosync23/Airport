@@ -12,7 +12,9 @@ A.simCore=(opt={})=>{
     P:{cap:PC,n:0,on:new Uint8Array(PC),x:F(PC),y:F(PC),z:F(PC),px:F(PC),py:F(PC),pz:F(PC),yaw:F(PC),pyaw:F(PC),act:new Uint8Array(PC),spd:F(PC),role:new Uint8Array(PC),look:new Uint32Array(PC),bag:new Uint8Array(PC),lvl:new Uint8Array(PC)},
     B:{cap:BC,n:0,on:new Uint8Array(BC),x:F(BC),y:F(BC),z:F(BC),px:F(BC),py:F(BC),pz:F(BC),yaw:F(BC),look:new Uint32Array(BC),lvl:new Uint8Array(BC)},
     person:new Array(PC).fill(null), bagOf:new Array(BC).fill(null), veh:[], planes:[], trains:[], gates:[], flights:[], radio:[], events:[], beltOn:{colW:1,colE:1,dropW:1,dropE:1,edsW:1,edsE:1}, carOn:[0,0,0,0,0],
-    lanes:L.lanes.map(()=>({open:1,alarm:0,q:null})), stats:{dep:0,arr:0,board:0,bags:0,sales:0,missed:0,onTime:0,late:0}};
+    lanes:L.lanes.map(()=>({open:1,alarm:0,q:null})), stats:{dep:0,arr:0,board:0,bags:0,sales:0,missed:0,onTime:0,late:0},
+    /* SWITCHES FOR THE MANAGER GAME, all neutral. pace: time factors per kind of work. hold: nothing lands (in) or leaves (out). off: rail, tram, air0, air1, link closed. beltStop: the bag sorter stands still. bootT: when the present schedule began. sim.meter(kind,value,p) hears real measurements; sim.modeOf(way) and sim.wayOf(way) may change how somebody arrives or leaves */
+    pace:{desk:1,sec:1,ramp:1,clean:1},hold:{in:0,out:0},off:{},beltStop:0,bootT:0,meter:null,modeOf:null,wayOf:null,nextPair:null};
   /* P and B are what the simulation thinks with (virtual coordinates, see L.FR). sim.P and sim.B are the real places, copied once per step, for everything that draws or looks */
   const P=sim.P,B=sim.B; sim.VP=P;sim.VB=B;
   sim.P={...P,x:F(PC),y:P.y,z:F(PC),px:F(PC),py:P.py,pz:F(PC),yaw:F(PC),pyaw:F(PC)}; sim.B={...B,x:F(BC),z:F(BC),px:F(BC),pz:F(BC),yaw:F(BC)};
@@ -96,10 +98,10 @@ A.simCore=(opt={})=>{
       for(let j=0;j<=n;j++){const t=j/n,u=1-t;o.push([u*u*A1[0]+2*u*t*b[0]+t*t*C1[0],u*u*A1[1]+2*u*t*b[1]+t*t*C1[1],u*u*A1[2]+2*u*t*b[2]+t*t*C1[2]]);}}o.push(pts[pts.length-1]);return o;};
   const measure=pts=>{const s=[0];for(let i=1;i<pts.length;i++)s.push(s[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1],pts[i][2]-pts[i-1][2]));return s;};
   const along=(o,s,out)=>{const S=o.S,p=o.pts;let k=o.k||0;while(k<S.length-2&&S[k+1]<s)k++;while(k>0&&S[k]>s)k--;o.k=k;const t=(s-S[k])/((S[k+1]-S[k])||1),a=p[k],b=p[k+1]||a;out.x=a[0]+(b[0]-a[0])*t;out.y=a[1]+(b[1]-a[1])*t;out.z=a[2]+(b[2]-a[2])*t;out.dx=b[0]-a[0];out.dy=b[1]-a[1];out.dz=b[2]-a[2];return out;};
-  const Q0={};
+  const Q0={},Y1=[];
   /* yield* drive(vehicle, points, {v,r,rev,go}): go() false = hold */
   function* drive(v,pts,o={}){ const q=round([[v.x,v.y,v.z],...pts],o.r===undefined?4:o.r); v.path={pts:q,S:measure(q),s:0,k:0};v.path.L=v.path.S[v.path.S.length-1];v.vmax=o.v||7;v.rev=o.rev?1:0;v.hold=o.hold||null;v.acc=o.acc||2.2;v.thru=o.thru||0; yield ()=>v.path===null; }
-  const stepVeh=v=>{ const h=v.path; const rem=h.L-h.s; let want=v.thru?v.vmax:Math.min(v.vmax,Math.sqrt(2*v.acc*rem)+.25); if(v.hold){const g=v.hold(v,rem);if(g!==undefined&&g<want)want=g;} if(sim.yieldTo&&!v.rev&&v.y<1){const o=v.out,dx=sim.yieldTo.x-o.x,dz=sim.yieldTo.z-o.z;if(dx*dx+dz*dz<130){const f=-(dx*Math.sin(o.yaw)+dz*Math.cos(o.yaw)),q=Math.abs(dx*Math.cos(o.yaw)-dz*Math.sin(o.yaw));if(f>0&&q<2.6&&(v.yt=(v.yt||0)+DT)<7)want=0;}else v.yt=0;} v.brake=want<v.v-.05?1:0; v.v+=Math.max(-5*DT,Math.min(v.acc*DT,want-v.v)); if(v.v<0)v.v=0; h.s+=v.v*DT;
+  const stepVeh=v=>{ const h=v.path; const rem=h.L-h.s; let want=v.thru?v.vmax:Math.min(v.vmax,Math.sqrt(2*v.acc*rem)+.25); if(v.hold){const g=v.hold(v,rem);if(g!==undefined&&g<want)want=g;} if(sim.yieldTo&&!v.rev&&v.y<1&&!v.landV){const o=v.out,Y=sim.yieldTo.list||(Y1[0]=sim.yieldTo,Y1);let nr=0;for(let i=0;i<Y.length;i++){const dx=Y[i].x-o.x,dz=Y[i].z-o.z;if(dx*dx+dz*dz<130){nr=1;const f=-(dx*Math.sin(o.yaw)+dz*Math.cos(o.yaw)),q=Math.abs(dx*Math.cos(o.yaw)-dz*Math.sin(o.yaw));if(f>0&&q<2.6){if((v.yt=(v.yt||0)+DT)<(sim.yieldTo.list?14:7))want=0;break;}}}if(!nr)v.yt=0;} v.brake=want<v.v-.05?1:0; v.v+=Math.max(-5*DT,Math.min(v.acc*DT,want-v.v)); if(v.v<0)v.v=0; h.s+=v.v*DT;
     if(h.s>=h.L-.02){const e=h.pts[h.pts.length-1];v.x=e[0];v.y=e[1];v.z=e[2];if(!v.thru)v.v=0;v.path=null;v.brake=v.thru?0:1;}
     else{along(h,h.s,Q0);v.x=Q0.x;v.y=Q0.y;v.z=Q0.z;if(Q0.dx*Q0.dx+Q0.dz*Q0.dz>1e-6){const w=Math.atan2(-Q0.dx,-Q0.dz)+(v.rev?PI:0);v.yaw+=angd(v.yaw,w)*Math.min(1,.18+v.v*.05);v.pitch=Math.atan2(Q0.dy,Math.hypot(Q0.dx,Q0.dz))*180/PI*(v.rev?-1:1);}}
     if(v.train)stepTrain(v); };
@@ -129,7 +131,7 @@ A.simCore=(opt={})=>{
     sim.t+=DT;sim.clock=(sim.clock0+sim.t*CLK)%1440;sim.tick=(sim.tick|0)+1;
     for(const o of procs){cur=o.tag;if(stepProc(o))procs.delete(o);} cur=undefined;
     for(const h of hooks)h(DT);
-    for(const v of vehs)if(v.path)stepVeh(v);
+    for(const v of vehs)if(v.path&&!v.hand)stepVeh(v);
     if(sim.tick%50===0){let n=0;for(let i=0;i<vehs.length;i++)if(vehs[i].dead)n++;if(n){vehs=vehs.filter(v=>!v.dead);sim.veh=vehs.map(v=>v.out);}}
     for(const q of queues)if(q.a.length)q.step();
     const pe=sim.person; for(let i=0;i<PC;i++){const p=pe[i];if(!p)continue; if(p.path)stepWalk(p); if(p.path)continue; if(p.ride&&p.ride.o.pose){const r=p.ride,q=r.o.pose(r.ox);P.x[i]=q.x+Math.cos(q.h)*r.oz;P.y[i]=q.y;P.z[i]=q.z-Math.sin(q.h)*r.oz;P.yaw[i]=q.h+r.yw;}else if(p.ride){const r=p.ride;P.x[i]=r.o.x+r.ox;P.z[i]=(r.o.z||0)+r.oz;} if(p.g&&stepProc(p)){p.g=null;if(!p.keep)p.gone();}}

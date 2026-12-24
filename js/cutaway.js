@@ -66,7 +66,7 @@ AL.buildCutaway=()=>{
      AL.puffin(c,1235,302,.92);AL.puffin(c,556,362,.72,true);c.fillStyle='#fffdf3';c.beginPath();c.ellipse(1306,344,13,10,.2,0,7);c.fill();});
    const q=new T.Mesh(new T.PlaneGeometry(56,14),new T.MeshBasicMaterial({map:t}));q.rotation.y=PI/2;q.position.set(-1.5,-7,0);q.scale.z=1;api.soil=q;q.visible=false;}
   /* name, anchor (station, height), and a clear spot outside the outline for the whole-aircraft view */
-  api.labels=[['Cockpit',3,1.0,2.6,2.7],['Avionics bay',4.6,-1.3,4.1,-3.0],['Front galley',5.0,.7,7,3.3],['Cabin, 168 seats',12,.2,15,2.8],['Forward hold',9.2,-1.25,8.9,-2.6],['Centre fuel tank',13.6,-1.25,13.2,-3.2],['Wheel well',17.6,-1.3,17.6,-2.6],['Aft hold',23,-1.2,22,-2.8],['Aft galley',30.6,.5,26.2,3.0],['Pressure bulkhead',32.2,.2,31.6,-1.9],['APU',35.3,1.1,36.4,.0],['Weather radar',.7,-.7,1.2,-2.2]].map(([t,s,y,s2,y2])=>({t,p:V(0,CY+y,s-S0),p2:V(0,CY+y2,s2-S0)}));
+  api.labels=[['Cockpit',3,1.0,2.6,2.7],['Avionics bay',4.6,-1.3,4.1,-3.0],['Front galley',5.0,.7,7,3.3],['Cabin, '+AL.ROWN*6+' seats',12,.2,15,2.8],['Forward hold',9.2,-1.25,8.9,-2.6],['Centre fuel tank',13.6,-1.25,13.2,-3.2],['Wheel well',17.6,-1.3,17.6,-2.6],['Aft hold',23,-1.2,22,-2.8],['Aft galley',30.6,.5,26.2,3.0],['Pressure bulkhead',32.2,.2,31.6,-1.9],['APU',35.3,1.1,36.4,.0],['Weather radar',.7,-.7,1.2,-2.2]].map(([t,s,y,s2,y2])=>({t,p:V(0,CY+y,s-S0),p2:V(0,CY+y2,s2-S0)}));
   return api;
 };
 }

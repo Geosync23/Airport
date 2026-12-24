@@ -210,7 +210,9 @@ L.stand= { bagF:{x:7.2,z:-8.85,yaw:Math.PI/2}, bagA:{x:7.2,z:5.5,yaw:Math.PI/2},
   gpu:{x:3.2,z:-21,yaw:.4}, water:{x:-4,z:15.8,yaw:-Math.PI/2}, lav:{x:3.6,z:17.6,yaw:Math.PI/2}, tug:{x:0,z:-19.4,yaw:Math.PI}, clean:{x:-8,z:14,yaw:0}, bus:{x:-16,z:-20,yaw:0} };
 
 /* cabin geometry of every A320-size aircraft, aircraft frame */
-L.cab = {floor:3.44,rows:28,s0:17.71};
+/* the cabin: rows of seats, pitch, station of row 1, seat centres A..F. Windows (AL.WIN in skin.js) keep step with it */
+L.cab = {floor:3.44,rows:23,pitch:.92,row1:7.3,s0:17.71,seatX:[-1.55,-1.08,-.61,.61,1.08,1.55]};
+L.cab.grp = r=>r>16?1:r>10?2:r>4?3:1;   // boarding group of a row (back first, front row with the first group)
 
 /* ---- LAND SIDE ----
    Everything outside the kerb doors (roads, car parks, trains, village) is drawn and simulated in its own coordinates, in which the front of the terminal is at z -132.

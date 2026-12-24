@@ -40,9 +40,10 @@ AL.loft=(loops,{closed=true,caps=true,flip=false,deg=35,uv}={})=>{
 };
 
 /* ---- openings ---- */
-AL.WIN=[]; for(let s=6.73;s<29.4;s+=.533) AL.WIN.push(+s.toFixed(3));
-AL.WY=[.74,.3];                       // window cell, upper and lower height rel. CY
-AL.EXITS=[AL.WIN[14],AL.WIN[16]];
+/* two windows to a row: rows are .92 m apart from station 7.3 (L.cab in layout.js), the first window of a row is just ahead of the passenger's eyes */
+AL.WIN=[]; for(let s=6.88;s<28.7;s+=.46) AL.WIN.push(+s.toFixed(3));
+AL.WY=[.92,.36];                      // window cell, upper and lower height rel. CY
+AL.EXITS=[AL.WIN[16],AL.WIN[18]];
 AL.DOORS=[
   {id:'L1',name:'Forward door, left',side:-1,s0:4.54,s1:5.36,y0:-.48,y1:1.37,type:'pax'},
   {id:'R1',name:'Forward service door, right',side:1,s0:4.54,s1:5.36,y0:-.48,y1:1.37,type:'pax'},
@@ -50,10 +51,10 @@ AL.DOORS=[
   {id:'R4',name:'Aft service door, right',side:1,s0:30.0,s1:30.8,y0:-.48,y1:1.37,type:'pax'},
   {id:'CF',name:'Forward cargo door',side:1,s0:7.95,s1:9.77,y0:-1.75,y1:-.55,type:'cargo'},
   {id:'CA',name:'Aft cargo door',side:1,s0:22.3,s1:24.12,y0:-1.75,y1:-.55,type:'cargo'},
-  ...[-1,1].flatMap(side=>AL.EXITS.map((c,i)=>({id:(side<0?'L':'R')+(i+2),name:'Overwing exit '+(i+1)+(side<0?', left':', right'),side,s0:c-.255,s1:c+.255,y0:-.05,y1:.97,type:'exit',win:c})))
+  ...[-1,1].flatMap(side=>AL.EXITS.map((c,i)=>({id:(side<0?'L':'R')+(i+2),name:'Overwing exit '+(i+1)+(side<0?', left':', right'),side,s0:c-.245,s1:c+.245,y0:-.05,y1:1.06,type:'exit',win:c})))
 ];
 const TOP=1.37, LOW=-.55, tC=y=>Math.acos(y/2.07);
-const yRows=[1.37,1.17,.97,.855,.74,.3,.125,-.05,-.265,-.48,-.55];
+const yRows=[1.37,1.2,1.06,.92,.36,.2,.07,-.05,-.265,-.48,-.55];
 AL.ROWS=[...[0,8,16,24,32,40.5].map(d=>({a:d*Math.PI/180})),...yRows.map(y=>({y})),...[-.85,-1.15,-1.45,-1.75].map(y=>({a:tC(y),y,low:1})),...[156,164,172,180].map(d=>({a:d*Math.PI/180}))];
 /* angle of a row at station s: side rows stay level so doors and windows are square */
 AL.rowTh=(r,s)=>{
@@ -72,7 +73,7 @@ const nrm=(s,th,side)=>{
 const loopPts=[]; // window hole: 28 directions incl. the cell corners
 /* opts: sL stations, rows, sides, inset, cut(s,yTop,yBot,side), win [stations], hole [halfW,halfH], inward, uv(s,th) */
 AL.skin=o=>{
-  const {sL,rows=AL.ROWS,sides=[1,-1],inset=0,cut,win=[],hole=[.118,.168],inward=false,uv=(s,t)=>[s/AL.LEN,(t+Math.PI)/(2*Math.PI)]}=o;
+  const {sL,rows=AL.ROWS,sides=[1,-1],inset=0,cut,win=[],hole=[.142,.212],inward=false,uv=(s,t)=>[s/AL.LEN,(t+Math.PI)/(2*Math.PI)]}=o;
   const pos=[],nor=[],tex=[];
   const push=(v,flip)=>{const q=flip?[v[0],v[2],v[1]]:v; for(const p of q){pos.push(p.p.x,p.p.y,p.p.z);const k=inward?-1:1;nor.push(p.n.x*k,p.n.y*k,p.n.z*k);tex.push(...p.t);}};
   const V=(s,th)=>({p:P(s,th,inset).clone(),n:nrm(s,th),t:uv(s,th)});

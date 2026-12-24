@@ -311,7 +311,7 @@ AL.buildExterior=()=>{
     const sL=d.type==='exit'?[d.s0+gp,d.win-.2,d.win+.2,d.s1-gp]:lin(d.s0+gp,d.s1-gp,d.type==='cargo'?4:2);
     const rr=[],win=d.win?[d.win]:[];
     add(AL.skin({sL,rows,sides:[d.side],win,rings:rr}),mBody,grp);
-    const inM=AL.interiorize(mat(d.type==='cargo'?'#b9c4a4':'#e8e6e0',.6)); const inn=add(AL.skin({sL,rows,sides:[d.side],win,inset:d.type==='exit'?.1:.13,inward:true,hole:[.13,.18]}),inM,grp);
+    const inM=AL.interiorize(mat(d.type==='cargo'?'#b9c4a4':'#e8e6e0',.6)); const inn=add(AL.skin({sL,rows,sides:[d.side],win,inset:d.type==='exit'?.1:.13,inward:true,hole:[.16,.235]}),inM,grp);
     /* edge of the plug */
     {const e=[];const A=(s,y,i)=>P(s,d.side*AL.rowTh(rows[0].y===y?rows[0]:rows[rows.length-1],s),i).clone();const ins=d.type==='exit'?.1:.13;const s0=sL[0],s1=sL[sL.length-1];
       const quad=(a,b,c,f)=>e.push(a,b,c,a,c,f);for(const y of [rows[0].y,rows[rows.length-1].y])quad(A(s0,y,0),A(s1,y,0),A(s1,y,ins),A(s0,y,ins));
@@ -326,7 +326,7 @@ AL.buildExterior=()=>{
       const ih=add(AL.rbox(.045,.055,.42,.02),mat('#c4c9cc',.3,.8),grp);ih.position.copy(at(sm+.05,.5,.18));ih.rotation.x=.35;const iw=add(new T.TorusGeometry(.09,.014,8,24),steel,grp);iw.position.copy(at(sm,.62,.14));iw.rotation.y=PI/2;
       const arm=add(AL.rbox(.05,.09,.7,.02),steel,g);arm.visible=false;d.arm=arm;
     }
-    if(d.type==='exit'){const ih=add(AL.rbox(.04,.05,.26,.015),mat('#d43a2a',.4),grp);ih.position.copy(at(sm,.88,.13));const eh=add(AL.rbox(.02,.05,.2,.008),steel,grp);eh.position.copy(at(sm,.9,-.006));}
+    if(d.type==='exit'){const ih=add(AL.rbox(.04,.05,.26,.015),mat('#d43a2a',.4),grp);ih.position.copy(at(sm,.97,.13));const eh=add(AL.rbox(.02,.05,.2,.008),steel,grp);eh.position.copy(at(sm,.98,-.006));}
     if(d.type==='cargo'){const h=at(sm,-1.5,-.012);const hb=add(AL.rbox(.03,.05,.3,.012),steel,grp);hb.position.copy(h);const rib=[];for(let i=0;i<5;i++)for(let j=0;j<6;j++){const s=lerp(d.s0+.12,d.s1-.12,i/4),y=lerp(d.y0+.1,d.y1-.1,j/5),q=at(s,y,.15);rib.push([new T.BoxGeometry(.05,.26,.04),M(q.x,q.y,q.z,0,0,-d.side*(AL.thAt(s,y)-PI/2))]);}add(merge(rib),steel,grp);}
     const st={...d,group:grp,open:0,target:0}; api.doors.push(st);
     const hinge=at(sm,d.type==='cargo'?d.y1:d.y1,.02), N=V(d.side,0,0);
