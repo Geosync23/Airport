@@ -8,22 +8,24 @@ One simulation, every job a proper game. See `DESIGN.md`.
 ## Base (lead)
 - [x] Detail binding for any aircraft (`sim.focus`)
 - [x] Pilot hooks, claimable jobs, `findFlight`, long arrivals, cruise (simulation side)
-- [ ] Remove the separate flight mode from `app.js` and `main.js`
-- [ ] Aircraft card buttons: inside, cockpit, cutaway, cutaway in place, work this flight
-- [ ] 3D cutaway in the real surroundings
+- [x] Remove the separate flight mode from `app.js` and `main.js`
+- [x] Aircraft card buttons: inside, cockpit, cutaway, cutaway in place, work this flight
+- [x] 3D cutaway in the real surroundings
 - [ ] Detailed aircraft painted in its airline's colours
-- [ ] Settings: invert up/down (on by default), sensitivity, view from above
-- [ ] Mini-game kit `AL.MG`, job registry `AL.JOBS`, career menu
-- [ ] Story of a Flight director
+- [x] Settings: invert up/down (on by default), sensitivity, view from above
+- [x] Mini-game kit `AL.MG`, job registry `AL.JOBS`, career menu
+- [x] Story of a Flight director
 
-## Games (owners once hired)
-- [ ] A Flight crew: pilot
-- [ ] B Cabin: proportions, eye line, announcements, cabin crew
-- [ ] C Tower, then Maintenance (hangar, cold and dark aircraft)
-- [ ] D Ground crew and baggage hall
-- [ ] E Airport team
-- [ ] F Manager and campaign
-- [ ] G Traveller stories
+Hired on 24 December: seven helpers, briefs follow `docs/WORKERS.md`, each owns the files named below. If a helper is gone, restart it with the text of its line and WORKERS.md.
+
+## Games
+- [ ] A Pilot (`m_pilot*.js`, `cockpit.js`, `flight.js`): assisted flying through `plane.pilot`, cockpit flows, clearance readback, engine start, challenges; moments 10 22 30 78 92 94 98 104 114
+- [ ] B Cabin (`cabin.js`, `skin.js`, `exterior.js`, `cutaway.js`, `m_crew.js`, `m_cabin*.js`): proportions, window eye line, airline colours on the detailed aircraft, text announcements, cabin crew game; moments 15 45 80 82 95 110 114
+- [ ] C Tower (`m_atc*.js`, `m_tower.js`: delivery, ground, tower, approach) then Maintenance (`m_eng*.js`: diagnosis, hangar, `AL.coldFlight`); moments 20 28 78 96, C 0-9, 66
+- [ ] D Ground crew (`m_ramp*.js`, `m_baghall.js`, `m_tug.js`, `m_hub.js`, `m_vehicles.js`): driving, marshalling, loading puzzle, fuel, bridge, pushback, bag hall machines, Turnaround boss; moments 35-62, 68, 70, 84-90
+- [ ] E Airport team (`m_team*.js`, `m_floor.js`, `m_open.js`, `m_wrongbag.js`): check-in, security, gate, coffee, lost and found, duty manager; moments 55 72 74 76
+- [ ] F Manager and campaign (`m_mgr*.js`, `m_iso.js`): schedule, contracts, staff, money, modules switched on chapter by chapter
+- [ ] G Traveller (`m_trav*.js`, story parts of `play.js`, `traveller.js`): repair One Flight Home on a real flight, six or more journeys in and out; moments 45/55 80 114
 
 ## Finish
 - [ ] Everything played by autopilot, old games included
