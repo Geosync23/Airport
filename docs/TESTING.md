@@ -15,6 +15,9 @@ Run from `tools/`. `npm install` once.
 | `node shots.js game 10,40,90 [name] [portrait]` | plays a game with its autopilot and takes pictures at those seconds |
 | `node storytest.js turn 520 [group]` | Story of a Flight on autopilot (types: turn, dep, cold, arr) |
 | `node menu.js [group] [w] [h] [name]` | picture of the menu |
+| `node mgr.js fast 34 good camp` | manager money check in seconds, with a stand-in world (players: good, idle, greedy; camp or free) |
+| `node mgr.js real 8 good camp` | the same rules over the real simulation, no browser |
+| `node mgrshot.js name camp 1 "js:S.ui.act('begin');plan;staff;5"` | pictures of manager screens (1 = portrait) |
 | `node pl.js '{}' 680` | plays the One Flight Home story with the autopilot |
 
 - `browser.js` is the shared browser harness. It sets `window.TEST=1`, so the page does not run by itself: call `AL.app.frame(dt)`. No more than 3 browsers run at once; others wait for a slot.

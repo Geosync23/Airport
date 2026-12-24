@@ -24,6 +24,14 @@ Plain scripts, one global `AL`, `THREE` r160 from a CDN. Each file wraps its con
 - `flight.hold = 1` keeps a flight at the gate. `sim.ctl(kind, plane)` lets a controller refuse 'cross', 'line', 'go', 'push'.
 - `sim.yieldTo`: a position that vehicles give way to.
 
+### Running the whole airport (used by the manager, `m_mgr_core.js` `world`)
+All neutral by default; `W.stop()` puts everything back.
+- `sim.wipe()` takes every traveller, flight and moving aircraft away; `sim.startAll()` starts the normal airport again.
+- `sim.pace = {desk, sec, ramp, clean}`: how long work takes (1 = normal). `sim.hold = {in, out}`: stop landings or departures.
+- `sim.off = {rail, tram, air0, air1, link}`: these trains stay at a stop once empty. `lane.open`, `desk.shut`, `unit.shut` close single places. `sim.rw.one = 1`: one runway for everything.
+- `sim.nextPair(G)` replaces the automatic next flight at a gate; `sim.ig.mkPair(gate, tDep, first, {al,no,from,to,n,na})` makes a chosen one.
+- `sim.meter(kind, value, person)` reports what people really go through: sec, desk, bag, lost, board, missed, wc. `unit.sold(p, price)` reports a sale. `sim.modeOf`, `sim.wayOf` change how people travel. `sim.beltStop` stops the bag loop.
+
 ## Drawing
 `core.js` (geometry and material helpers), `skin.js`, `exterior.js`, `cabin.js`, `cockpit.js`, `cutaway.js` = the detailed aircraft. `airport.js`, `shops*.js`, `islands.js`, `terminal.js`, `w_*.js` = buildings. `people.js`, `m_vehicles.js`, `m_planes.js`, `m_trains.js`, `movers.js` = everything that moves, instanced. `app.js` = airport views, tapping, cards, boards, radio, link between simulation and detailed aircraft (`heroSync`). `main.js` = start-up, sky, cameras, input, frame loop.
 

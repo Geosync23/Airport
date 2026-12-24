@@ -62,4 +62,27 @@ Older games: One Flight Home (`play.js`), The Floor, Burrow, Wrong Bag, On Time 
 
 | Job | Group | File | State |
 |---|---|---|---|
+| Airport manager, campaign (`mgr_camp`) | mgr | m_mgr_data.js, m_mgr_core.js, m_mgr_ui.js, m_mgr.js | six chapters from three gates to thirty; saved in the browser |
+| Airport manager, run it as it is (`mgr_free`) | mgr | same files | everything open, a loan, stars when you close the books |
 | Story of a Flight | story | m_story.js | works, waits for more moments |
+| First landing (`firstland`) | flight | m_pilot2.js | short final to runway exit |
+| Captain: arrival to gate (`caparr`) | flight | m_pilot2.js | descent, landing, taxi, marshaller |
+| Captain: full departure (`capdep`) | flight | m_pilot3.js | cold cockpit, clearance, engine start, taxi, take-off, climb |
+| Captain: trouble aloft (`aloft`) | flight | m_pilot2.js | storm detour, then the sick passenger |
+| The check ride (`ladder`) | flight | m_pilot2.js | five landings: breeze, crosswind, puffins, night, van on the runway |
+
+### Airport manager: how it is built
+- `m_mgr_data.js` (`AL.MD`): all words and numbers: airlines and their bosses, departments, modules, upgrades, policies, events, chapters. Change balance here first.
+- `m_mgr_core.js` (`AL.MGR`): `fresh(mode)` makes the saved game `M` (plain data), `core(M, world, callbacks)` holds every rule, `world(sim)` drives the real simulation (`start`, `apply` once a second, `skip`, `stop`). No page needed, so `tools/mgr.js` runs it in Node.
+- `m_mgr_ui.js`: the screens as HTML strings, the gate plan with dragging, charts, cards. Buttons carry `data-a="action:value"` and all go through `act`.
+- `m_mgr.js`: map, pins, overlays, shade over closed parts, first lesson, saving (`pb_mgr_camp`, `pb_mgr_free` in localStorage), autopilot.
+- The plan `M.plan` repeats every day: `{id, al, g, t, no, city, turn}`; `g` = -1 means no gate yet. `M.abs` counts minutes; one minute is five seconds of simulation.
+
+### Pilot game: how it is built
+- `AL.flyer(sim,plane)` (`m_pilot.js`) is the flight model. It installs `plane.pilot` hooks and is the only thing that moves the aircraft while it is held. `f.take(ctl)` gives it to a player, `f.drop()` gives it back; with no controls attached it finishes the phase by itself.
+- `AL.flyCtl(k,f,options)` is everything the player sees: stick, buttons, lever, rings, taxi arrows, docking display, cockpit and outside camera.
+- `AL.CK` (`cockpit.js`) is the cockpit as a machine: batteries, external power, APU, inertial reference, pumps, engine masters. `AL.CK.pressed(name,state)` hears every switch. Names are the printed labels (`BAT 1`, `EXT PWR`, `sw BEACON`, `IR knob 1`, `master 1`).
+- `AL.pilotKit` (`m_pilot2.js`) has `board`, `wrap` and `planeOf` for new flying moments.
+- Extra hooks in `sim.js`: the landing hook may set `plane.ga=1` for a go-around, `plane.pilot.after(dt,plane)` runs after the hero aircraft is drawn, `sim.ig.ahead` tells whether taxi traffic is in the way.
+- Moments: p_descent 10, p_land 22, p_taxin 30, p_setup 78, p_start 92, p_taxout 94, p_takeoff 98, p_climb 104, p_weather and p_medic 114.
+- Tools: `node pil.js JOB 1 400` (autopilot, no pictures; skill -1 is a player who touches nothing), `node pilshot.js JOB name 0 "20" ":go(s=>s.ph==='flare')"` (pictures at chosen points), `node pilquit.js JOB "s=>s.ph==='app'"` (leave half way and see that the aircraft carries on).
