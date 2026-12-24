@@ -18,7 +18,7 @@ AL.JOBS=[];AL.MOMENTS={};
 AL.job=o=>{ AL.JOBS.push(o); if(o.legacy)return; AL.MODES[o.id]=o.make?k=>{const m=o.make(k);m.info=Object.assign({name:o.name,tag:o.line,pitch:o.pitch||o.line,go:o.go||'Start'},m.info);return m;}:k=>AL.host(k,o); };
 AL.moment=o=>{ AL.MOMENTS[o.id]=o; };
 /* the games that were here before, sorted into groups */
-for(const [id,game,name,line,order] of [['home','trav','One Flight Home','Get to Pops before his party ends',1],['hub','ground','On Time','Run six gates from above',90],['tug','ground','Tug Life','Drive the bag round',50],['crew','flight','Cabin Crew','One whole flight in the aisle',20],['tower','atc','Quick shift','Runway control only',90],['floor','team','The Floor','Duty manager for one busy shift',80],['open','team','Open All Hours','Run every shop from above',90],['wrongbag','team','Wrong Bag','Find one person in thousands',70],['burrow','extra','Burrow','Raise a puffin colony under the airport',1]])AL.JOBS.push({id,game,name,line,order,legacy:1});
+for(const [id,game,name,line,order] of [['home','trav','One Flight Home','Get to Pops before his party ends',1],['hub','ground','On Time','Run six gates from above',90],['tower','atc','Quick shift','Runway control only',90],['floor','team','Duty manager','Every role, one shift, five crew',5],['open','team','Open All Hours','Run every shop from above',90],['wrongbag','team','Lost and found','Open the case, find the person',45],['burrow','extra','Burrow','Raise a puffin colony under the airport',1]])AL.JOBS.push({id,game,name,line,order,legacy:1});
 
 /* ------------------------------------------------------------------ host: a mode that plays moments one after another */
 const HOOKS=['drive','update','tap','drag','zoom','camera','view','toggle','route','extras','pose','hands','legs','bot','cine','focus','dist','sit'];
@@ -44,7 +44,7 @@ AL.host=(k,def)=>{ const {G,me,$}=k; let cur=null,ctx=null,res=[],t0=0;
   clock:()=>cur&&cur.clock?cur.clock():H.clk?H.clk():[k.sim.hm(k.sim.clock),def.name,1,0],
   get state(){return {t:Math.round(k.sim.t-t0),moment:cur&&(cur.state||1),results:res.map(r=>[r.id,+(+r.score).toFixed(2)])};} };
  for(const h of HOOKS)Object.defineProperty(m,h,{enumerable:false,get(){ if(h==='bot')return (dt,b)=>{H.mg.bot(dt,b);if(cur&&cur.bot)cur.bot(dt,b);}; const f=cur&&cur[h]; return f?f.bind(cur):undefined; }});
- for(const h of ['ownCam','noAbove'])Object.defineProperty(m,h,{get:()=>!!(cur&&cur[h])});
+ for(const h of ['ownCam','noAbove','stick'])Object.defineProperty(m,h,{get:()=>!!(cur&&cur[h])});
  return m; };
 
 /* a plain picture for the end card when a job brings none */

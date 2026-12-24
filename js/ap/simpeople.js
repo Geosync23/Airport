@@ -94,7 +94,7 @@ A.simPeople=(X,opt)=>{
   sim.place=place;
   /* arrivals: off the train, up and over, on to the carousel, round until somebody takes it */
   function* bagIn(b,inb){ b.ride=null; b.jump(b.x,.95,b.z,0); yield* convey(b,[[inb.pts[0][0],.95,-38.2],...inb.pts.map(q=>[...q])],1.6); const c=L.car[inb.id]; let s=3*7.4+PI*2.6; b.where='On carousel '+(inb.id+1); b.ready=1;
-    while(!b.taken){ s+=.085; const q=L.carAt(c,s); b.put(q.x,.62,q.z,0,q.yaw); yield 0; } }
+    while(!b.taken){ if(b.lifted){yield .1;continue;} s+=.085; const q=L.carAt(c,s); b.put(q.x,.62,q.z,0,q.yaw); yield 0; } }
   sim.bagIn=bagIn;
 
   /* ---------------------------------------------------------------- the airside life of a passenger */
@@ -230,7 +230,7 @@ A.simPeople=(X,opt)=>{
     const e=Math.abs(p.x-L.exitX[0])<Math.abs(p.x-L.exitX[1])?0:1; const gx=L.exitX[e]; if(Math.abs(p.x-gx)>140&&chance(.7))yield* tram(p,H);
     p.say('Heading for the exit'); yield* walk(p,[...outHold(p),...spine(p,gx+rr(-1,1)),con(gx+rr(-1,1),-58.5),con(gx+rr(-.4,.4),-72.3)]); yield* walk(p,[grd(gx+rr(-.4,.4),-84.2)],.8);
     if(p.bagIn){ const fl=p.fl,c=fl.car===undefined?L.car[2]:L.car[fl.car]; const a=rr(0,L.carLen); let q=L.carAt(c,a); const ox=(q.x-c.x)*1.12,oz=(q.z-c.z)*1.5; p.note('Waiting for a suitcase at carousel '+(c.id+1)); yield* walk(p,[grd(c.x+(ox>0?12:-12),-112.5),grd(c.x+ox,c.z+oz)]); p.look(c.x,c.z); const t0=sim.t;
-      yield ()=>{const b=p.bagIn;return b.dead||(b.ready&&Math.hypot(b.x-p.x,b.z-p.z)<2.4)||sim.t-t0>240;}; if(!p.bagIn.dead&&p.bagIn.ready){p.act(5);yield .8;p.bagIn.taken=1;p.act(0).carry(4).note('Picked up the suitcase');if(sim.meter)sim.meter('bag',sim.t-t0,p);} else {p.note('Suitcase did not turn up. Reported it at the desk');p.mood-=40;if(sim.meter)sim.meter('lost',1,p);yield 6;} p.bagIn=null; }
+      yield ()=>{const b=p.bagIn;return b.dead||b.give||(b.ready&&!b.held&&Math.hypot(b.x-p.x,b.z-p.z)<2.4)||sim.t-t0>240;}; if(!p.bagIn.dead&&p.bagIn.ready){p.act(5);yield .8;p.bagIn.taken=1;p.act(0).carry(4).note('Picked up the suitcase');if(sim.meter)sim.meter('bag',sim.t-t0,p);} else {p.note('Suitcase did not turn up. Reported it at the desk');p.mood-=40;if(sim.meter)sim.meter('lost',1,p);yield 6;} p.bagIn=null; }
     const gr=!how&&p.fl&&p.fl.greet&&p.fl.greet.shift();
     if(gr&&gr.ok){ yield* walk(p,[...low(p,gr.x),grd(gr.x+.8,gr.z+.7)]); p.look(gr.x,gr.z).act(4).note('Met by '+gr.name); gr.say('Hugging '+p.name).act(4); p.mood=Math.min(100,p.mood+20); yield 3; p.act(0);gr.act(0); p.bay=gr.bay;gr.meet=p; yield* onward(p,'car'); return; }
     if(!how&&chance(.4)){ const s=nearSpot(p,LOW); if(s){ p.say(pick(['Waiting for the rest of the group','Calling home','Looking up the way to town','Putting a coat on'])); yield* walk(p,low(p,s.x)); yield* standAt(p,s,grd); const t1=sim.t+rr(20,60); while(sim.t<t1){p.act(pick([0,3,0,5]));yield rr(4,9);} p.act(0); s.n--; } }
