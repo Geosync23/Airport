@@ -1,0 +1,7 @@
+CONSOLE Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation
+ready 26s
+boot 1 50ms
+floor0 [20,"","{\"st\":{\"mood\":68.9,\"t\":343.6,\"mine\":0,\"crewFix\":0,\"lost\":0,\"held\":0,\"shut\":0,\"calls\":0,\"next\":7.5,\"n\":1,\"key\":\"q1\",\"u\":0.2,\"bt\":0.4,\"tgt\":0},\"inc\":[[\"lane\",99,null,null],[\"spill\",63,null,null]],\"over\":0,\"crew\":[[null,170,null],[null,184,null],[null,198,null],[null,212,null],[null,226,null]]}",[161,-112,"still"],"6.45ms/f"] 3882ms
+floor1 [40,"","{\"st\":{\"mood\":70.8,\"t\":323.6,\"mine\":1,\"crewFix\":0,\"lost\":0,\"held\":0,\"shut\":0,\"calls\":0,\"next\":5.8,\"n\":2,\"key\":\"d3\",\"u\":0.3,\"bt\":0.3,\"tgt\":0},\"inc\":[[\"spill\",43,null,null],[\"bag\",94,null,1]],\"over\":0,\"crew\":[[null,170,null],[null,184,null],[null,198,null],[null,212,null],[null,226,null]]}",[230,-53,"free"],"5.87ms/f"] 3536ms
+floor2 [59,"","{\"st\":{\"mood\":72.4,\"t\":303.6,\"mine\":2,\"crewFix\":0,\"lost\":0,\"held\":0,\"shut\":0,\"calls\":0,\"next\":3.6,\"n\":3,\"key\":\"q4\",\"u\":0.2,\"bt\":0.2,\"tgt\":0},\"inc\":[[\"spill\",23,null,null],[\"spill\",63,null,null]],\"over\":0,\"crew\":[[null,170,null],[null,184,null],[null,198,null],[null,212,null],[null,226,null]]}",[242,-55,"still"],"6.47ms/f"] 3888ms
+errors 1
