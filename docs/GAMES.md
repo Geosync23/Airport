@@ -68,7 +68,7 @@ Older games: One Flight Home (`play.js`), The Floor, Burrow, Wrong Bag, On Time 
 | Purser (`purser`) | flight | m_crew.js | works, from above |
 | Airport manager, campaign (`mgr_camp`) | mgr | m_mgr_data.js, m_mgr_core.js, m_mgr_ui.js, m_mgr.js | six chapters from three gates to thirty; saved in the browser |
 | Airport manager, run it as it is (`mgr_free`) | mgr | same files | everything open, a loan, stars when you close the books |
-| Story of a Flight | story | m_story.js | works, waits for more moments |
+| Story of a Flight | story | m_story.js | four types (turnaround, departure, cold and dark, arrival); picks up to twelve moments, plays gate work in whatever order it is ready, leaves out what cannot happen |
 | Duty manager (`floor`) | team | m_floor.js | the spine: trouble plus nine kinds of desk calls; jump in and play the real role (host inside the mode) or send one of five crew with a strong side and a tired side |
 | Check-in desk (`checkindesk`) | team | m_team_desk.js | papers with faults, seat map puzzle, scales, open case, tag; moment `checkin` 72 |
 | Security lane (`securitylane`) | team | m_team_xray.js | X-ray belt with metal and soft filter, false alarms, hand scanner hot and cold; moment `security` 74 |
