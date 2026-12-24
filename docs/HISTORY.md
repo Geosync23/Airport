@@ -18,3 +18,6 @@
 - Missed flights rise whenever people get more to stop for before security. Re-run `late.js` after such changes.
 - Two views shared the key `a_gate`, so "Gates" showed the approach road.
 - When the detailed aircraft is taken away while people are inside it, cleaners must still report finished (`onGone`), or the flight never boards.
+- Ground crew waited exactly in the lane between two stands, so no driven train could leave a gate. They now stand beside it, and people step aside for vehicles.
+- The old tug could not reach the lanes: its wall was at z -26, the lanes are at -30 and -33.6.
+- Two vehicles giving way to each other waited for ever: `sim.yieldTo.wait` and a two second limit when both are stuck.
