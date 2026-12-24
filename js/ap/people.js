@@ -228,7 +228,7 @@ const update=(dt,sim)=>{
     else if(act===3){ a1=.72+.06*sn(time*7+seed[i]*20); e1=.85+.1*sn(time*9+i); a2=.62;e2=.95+.1*sn(time*8+i*2); hd=.18; }
     else if(act===4){ a1=a2=2.75; e1=e2=-.35; ab=.5; }
     else if(act===5){ const q=.5+.5*sn(time*2+seed[i]*9); a1=a2=.62+.3*q; e1=e2=.62; ab=-.06; lean=sp>.2?.08:.42*(1-q); if(sp>.2){wk=Math.min(1,sp/1.2);phase[i]+=sd*sp*4.1/hgt[i];} hd=.15; }
-    else if(act===6){ const q=sn(time*3.6); a1=a2=1.95+.75*q; e1=e2=.45-.35*q; ab=.32; mb|=1<<8; }
+    else if(act===6){ const q=sn(time*3.6); a1=a2=1.95+.75*q; e1=e2=.45-.35*q; ab=.32; if(P.role[i]===5)mb|=1<<8; else { /* everybody else simply waves */ a2=-.08;e2=.2;a1=2.6;e1=.35+.4*sn(time*7+i);ab=.12; } }
     if(!sit||act===2){ if(bag&2&&!sit&&act!==3&&act!==4&&act!==5){ a1=act===1?-.62:-.12; e1=.05; } if(bag&4&&!sit&&act!==4&&act!==5){ a2=-.05; e2=.12; ab=.24; } if(bag&32&&!sit&&act<2) { a2=.05;e2=.05;ab=.2; }
       if(bag&8&&bag&2&&act<3){ if(!sit){a2=.45;e2=1.35;} } else if(bag&8&&act<3&&act!==1){ a1=.45+.25*Math.max(0,sn(time*.7+seed[i]*30)-.6); e1=1.45; } else if(bag&8&&act===1&&!(bag&2)){ a1=.42;e1=1.35; }
       if(bag&16&&(act===0||act===2)&&!(bag&36&&!sit)){ a2=.62; e2=1.42; hd=.36; ab=.04; }
