@@ -1,3 +1,3 @@
-/* Traveller games, part 3: journeys out. */
+/* Traveller games, part 4 test stub */
 {
 }
