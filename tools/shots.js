@@ -2,4 +2,4 @@
 const [,,m,ts,name=m,po]=process.argv;const S=[];const T=ts.split(',').map(Number);
 S.push(['boot',`(()=>{const A=AL.app,R=A.ren;window.G=AL.play_;window.rr=R.render;R.render=()=>{};window.TT=0;window.tq=[];const st=window.setTimeout.bind(window);window.realT=st;window.setTimeout=(f,t)=>{tq.push([TT+(t||0)/1000,f]);return tq.length;};window.f1=()=>{A.frame(1/30);TT+=1/30;for(const q of tq.slice())if(q[0]<=TT){tq.splice(tq.indexOf(q),1);q[1]();}};G.startMode('${m}');G.bot({skill:1});return 1})()`]);
 T.forEach((t,i)=>S.push([name+i,`(async()=>{let n=0;while(TT<${t}&&n++<9000&&!document.querySelector('#pover.en'))f1();const R=AL.app.ren;R.render=window.rr;AL.app.frame(.001);R.render=()=>{};await new Promise(r=>realT(r,650));return [TT|0,JSON.stringify(G.mode?G.mode.state:0).slice(0,300)]})()`]));
-require('./browser')(S,{size:po?{width:412,height:840}:{width:1000,height:560},touch:!!po,pictures:1});
+require('./browser')(S,{size:po?{width:412,height:840}:{width:1000,height:560},touch:!!po,pictures:1,stuck:400});
