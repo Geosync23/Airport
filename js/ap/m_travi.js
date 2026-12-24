@@ -19,7 +19,7 @@ TR.journey({id:'tchild',name:'Pip and the Window',order:20,motif:'child',line:'F
    *landing(){ k.say('Pip','AGAIN! AGAIN!',2.4); mood(.1,0); pip.pose='cheer'; yield 2.4; pip.pose='clutch'; },
    *taxi(){ const r=yield* J.choice('Everyone stands up before they should','“Can I stand up? HE is standing up.”',['We wait for the ding','Let us count the bags on the wagons','Fine, stand']); mood(r===2?.04:.05,r===2?-.12:.1); k.say('Pip',['Ding. Ding. Ding. Ding.','One, two, seven, a hundred.','I am the tallest.'][r],2.4); yield 2; } };
   const run1=q=>{ if(!Q[q]||Q[q].d)return; Q[q].d=1; k.run((function*(){ yield ()=>!busy; busy=1; yield* Q[q](); busy=0; })()); };
-  yield* J.land('Pip has the window. Obviously',{on:run1}); yield ()=>!busy; 
+  yield* J.land('Pip has the window. Obviously',{on:q=>{run1(q);k.run((function*(){yield .1;T.seatV=1;})());}}); yield ()=>!busy; 
   { const r=yield* J.choice('Time to go','People are pushing. Pip has one shoe on.',['Look under the seat first','Go now, before it gets crowded','Carry Pip']); if(r===0){ rab=1; k.say('','Mister Ferry was under the seat, face down, next to a shoe.',3); mood(.04,.05); yield 2.6; J.keep.push('ferry'); } else { toy.visible=false; if(r===2)mood(.05,.12); } J.rab=rab; }
   yield* J.leave({sub:'Slowly. Pip is right behind you'}); along(J,pip); pip.pose='idle'; k.text('rosa','I am at the big doors with a sign. I made it myself',undefined);
   /* the hand lets go */
