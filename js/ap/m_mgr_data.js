@@ -28,26 +28,26 @@ AIR:[
 DEPT:{
  sec:{n:'Security',unit:'lane',units:'lanes open',per:2,wage:150,what:'Two people open one lane.'},
  desk:{n:'Check-in',unit:'desk',units:'desks open',per:1,wage:120,what:'One person, one desk. Only travellers with suitcases need one.'},
- ramp:{n:'Ramp',unit:'crew',units:'crews',per:5,wage:160,what:'Five people look after one aircraft at a time. No crew free, and it waits on stand with its doors shut.'},
+ ramp:{n:'Ramp',unit:'crew',units:'crews',per:4,wage:160,what:'Four people look after one aircraft at a time. No crew free, and it waits on stand with its doors shut.'},
  clean:{n:'Cleaning',unit:'cleaner',units:'cleaners',per:1,wage:105,what:'Restrooms first, then the cabins.'},
  eng:{n:'Engineering',unit:'engineer',units:'engineers',per:1,wage:210,what:'They keep the belts, the bridges, the scanners and the runway in one piece.'}},
 SHIFT:[{n:'Early',t:'04 to 12',a:H(4),b:H(12)},{n:'Late',t:'12 to 20',a:H(12),b:H(20)},{n:'Night',t:'20 to 04',a:H(20),b:H(28)}],
 /* ---------------------------------------------------------------- what can be switched on. cost to open, run: per day */
 MOD:[
- {id:'core',n:'The middle of Concourse A',d:'Gates A6 to A8, one runway, three lanes, a restroom, a coffee and a burger.',cost:0,run:3600,gates:[5,6,7]},
- {id:'shops',n:'The middle shops',d:'Doughnuts, duty free, a sweater shop. Hungry people are cross people.',cost:9000,run:500,ic:'gift'},
- {id:'garage',n:'Car parks and car hire',d:'The car park, garage P2 and the rental centre. Parking is quietly the best business here.',cost:14000,run:600,ic:'desk'},
+ {id:'core',n:'The middle of Concourse A',d:'Gates A6 to A8, one runway, three lanes, a restroom, a coffee and a burger.',cost:0,run:2800,gates:[5,6,7]},
+ {id:'shops',n:'The middle shops',d:'Doughnuts, duty free, a sweater shop. Hungry people are cross people.',cost:7000,run:400,ic:'gift'},
+ {id:'garage',n:'Car parks and car hire',d:'The car park, garage P2 and the rental centre. Parking is quietly the best business here.',cost:10000,run:500,ic:'desk'},
  {id:'sec2',n:'Lanes 4 to 8',d:'Five more security lanes. They still need people.',cost:12000,run:300,ic:'sec'},
- {id:'aw',n:'West wing',d:'Gates A1 to A5 and the shops on the way.',cost:26000,run:2200,gates:[0,1,2,3,4],ic:'tug'},
- {id:'rail',n:'City train station',d:'Trains stop here again. More people can reach you, so more people fly.',cost:18000,run:500,ic:'tug'},
+ {id:'aw',n:'West wing',d:'Gates A1 to A5 and the shops on the way.',cost:15000,run:2000,gates:[0,1,2,3,4],ic:'tug'},
+ {id:'rail',n:'City train station',d:'Trains stop here again. More people can reach you, so more people fly.',cost:12000,run:500,ic:'tug'},
  {id:'desks',n:'East check-in hall',d:'Twelve more desks.',cost:9000,run:200,ic:'desk'},
  {id:'tram',n:'Indoor tram',d:'Runs above the concourse. Fewer sprints, fewer missed flights.',cost:15000,run:500,ic:'tug',req:['aw','ae']},
- {id:'ae',n:'East wing',d:'Gates A9 to A14, a lounge, a spa and a pizza oven.',cost:34000,run:2600,gates:[8,9,10,11,12,13],ic:'tug'},
+ {id:'ae',n:'East wing',d:'Gates A9 to A14, a lounge, a spa and a pizza oven.',cost:26000,run:2800,gates:[8,9,10,11,12,13],ic:'tug'},
  {id:'link',n:'Harbour Link',d:'The people mover to the metro, long stay parking and the hotel.',cost:38000,run:1100,ic:'tug'},
  {id:'rw2',n:'Second runway',d:'Landings on the south one, take-offs on the north one. No more waiting for each other.',cost:46000,run:2000,ic:'bolt'},
- {id:'b',n:'Concourse B',d:'Eight gates across the taxiway, with the air train to reach them.',cost:78000,run:8200,gates:[14,15,16,17,18,19,20,21],ic:'star',req:['rw2']},
+ {id:'b',n:'Concourse B',d:'Eight gates across the taxiway, with the air train to reach them.',cost:85000,run:21000,gates:[14,15,16,17,18,19,20,21],ic:'star',req:['rw2']},
  {id:'sec3',n:'Lanes 9 to 12',d:'The rest of the security hall, with the staff lane.',cost:24000,run:400,ic:'sec',req:['sec2']},
- {id:'c',n:'Concourse C',d:'The last eight gates. After this, there is only sea.',cost:92000,run:8800,gates:[22,23,24,25,26,27,28,29],ic:'star',req:['rw2']}],
+ {id:'c',n:'Concourse C',d:'The last eight gates. After this, there is only sea.',cost:120000,run:23000,gates:[22,23,24,25,26,27,28,29],ic:'star',req:['rw2']}],
 /* ---------------------------------------------------------------- things to buy once */
 UP:[
  {id:'trays',n:'Bigger trays',d:'Security is a fifth quicker. A coat now fits in one go.',cost:16000,ic:'sec'},
@@ -109,23 +109,23 @@ D.air=id=>D.AIR.find(a=>a.id===id);
 const g=(t,f,to,u)=>({t,f,to,u});
 D.CH=[
  {n:'Lights on',who:'chair',t:['The last director spent the winter budget on a fourteen-metre bronze puffin. It is a very good puffin. It is also why most of this airport is dark.','You have three gates, one runway, one airline and me. Win some trust, and then win a second airline.'],
-  done:'Two airlines and a till that opens. I have told the council you may stay until spring.',shop:['shops','garage'],air:[0,4],gift:6000,
+  done:'Two airlines and a till that opens. I have told the council you may stay until spring.',shop:['shops','garage'],air:[0,4],gift:9000,
   goals:[g('Flights on the plan every day',(M,C)=>M.plan.filter(e=>e.g>=0).length,8),g('Airlines under contract',(M)=>M.con.length,2),g('Travellers who left happy',(M)=>M.tot.pax,900)]},
  {n:'The morning rush',who:'ops',t:['Everybody wants to land at eight. Everybody always wants to land at eight. The hall fills up, the queue goes round the falls, and somebody cries near the scanners.','Spread the flights, open the west wing, and keep that queue short.'],
-  done:'That was a proper morning. I only shouted twice.',shop:['sec2','aw','desks','rail'],air:[3],gift:8000,
+  done:'That was a proper morning. I only shouted twice.',shop:['sec2','aw','desks','rail'],air:[3],gift:12000,need:['aw'],
   goals:[g('West wing open',(M)=>M.open.aw?1:0,1),g('Flights on the plan every day',(M)=>M.plan.filter(e=>e.g>=0).length,20),g('Queue score',(M)=>Math.round(M.sat.queue),70)]},
  {n:'Getting about',who:'pax',t:['People are walking a very long way, and they have started to say so. We own a tram, a train station and a people mover. All three are under dust sheets.','Bring them back. Popularity follows people who are not out of breath.'],
-  done:'A lady rode the tram four times. She did not have a flight. She just looked happy.',shop:['tram','ae','link'],air:[1],gift:10000,
+  done:'A lady rode the tram four times. She did not have a flight. She just looked happy.',shop:['tram','ae','link'],air:[1],gift:16000,need:['tram','rail','link'],
   goals:[g('Tram, trains and Harbour Link running',(M)=>['tram','rail','link'].filter(k=>M.open[k]).length,3),g('Popularity',(M)=>Math.round(M.pop),52),g('Airlines under contract',(M)=>M.con.length,3)]},
  {n:'Across the taxiway',who:'ops',t:['One runway for landing and leaving is like one door for a whole wedding. And there are two more concourses out there with the lights off.','Open the second runway, then Concourse B. Sunniva Aas has been looking at it through binoculars.'],
-  done:'I went across on the first air train. There was a puffin already on it. It had a window seat.',shop:['rw2','b','sec3'],air:[2],gift:16000,
+  done:'I went across on the first air train. There was a puffin already on it. It had a window seat.',shop:['rw2','b','sec3'],air:[2],gift:24000,need:['rw2','b'],
   goals:[g('Second runway and Concourse B open',(M)=>(M.open.rw2?1:0)+(M.open.b?1:0),2),g('Northern Lights under contract',(M)=>M.con.some(c=>c.al===2)?1:0,1),g('Flights on the plan every day',(M)=>M.plan.filter(e=>e.g>=0).length,52)]},
  {n:'Storm season',who:'town',t:['The big weather comes in about now. The town is watching to see whether you look after the planes, or the people, or the neighbours. Please say all three.','Keep going through it. Concourse C is yours when you can afford the lamps.'],
-  done:'Three storms, and the bakery stayed open through all of them. The town has decided that you are from here.',shop:['c'],air:[5],gift:20000,storm:1,
+  done:'Three storms, and the bakery stayed open through all of them. The town has decided that you are from here.',shop:['c'],air:[5],gift:20000,need:['c'],storm:1,
   goals:[g('Punctuality score',(M)=>Math.round(M.sat.time),68),g('Popularity',(M)=>Math.round(M.pop),64),g('Concourse C open',(M)=>M.open.c?1:0,1)]},
  {n:'Ready for company',who:'chair',t:['Every light in the building is on. I had forgotten how far it goes.','Magnus Vail from Gullhaven would like to buy us. He has sent a pen. Show the council a full, happy, solvent airport, and we shall see who keeps the pen.'],
   done:'',shop:[],air:[],gift:0,
-  goals:[g('Flights on the plan every day',(M)=>M.plan.filter(e=>e.g>=0).length,100),g('Overall satisfaction',(M,C)=>Math.round(C.sat()),72),g('Money in the bank',(M)=>Math.round(M.cash),150000,'$')]}];
+  goals:[g('Flights on the plan every day',(M)=>M.plan.filter(e=>e.g>=0).length,100),g('Overall satisfaction',(M,C)=>Math.round(C.sat()),72),g('Money in the bank',(M)=>Math.round(M.cash),250000,'$')]}];
 D.FINAL={t:'Magnus Vail puts a number on the table. It has a great many zeros, and he turns it round so that you can read them.',c:[{id:'keep',t:'Keep the airport',d:'It is not for sale. It never was.'},{id:'share',t:'Offer him a partnership',d:'Two airports, one storm rota.'},{id:'pen',t:'Keep the pen',d:'It really is a good pen.'}],
  r:{keep:'The council stood up to clap, which took a while, because of the knees. The bronze puffin has been given a scarf in your colours.',share:'Gullhaven now sends you its early flights and you send them your fog. Everybody calls it a success, including the fog.',pen:'You kept the pen, the airport and the last word. Vail has asked for the pen back. Twice.'}};
 }
