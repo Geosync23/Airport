@@ -73,15 +73,16 @@ A.simPeople=(X,opt)=>{
     b.where='On the check-in belt'; yield* convey(b,[[desk.x+1.1,5.0,-176.4,1],c[1]],1.6);
     b.where='Going down to the baggage hall'; yield* convey(b,[dr[1],[...dr[2],0],dr[3],dr[4]],1.7);
     b.where='In the X-ray scanner'; yield* convey(b,[e[1],e[2]],1.1);
-    if(chance(.05)){ b.where='Pulled aside for a hand search'; yield* convey(b,[[H+sd*36,.95,-77],[H+sd*42,.95,-72.6]],1); b.checked=1; yield rr(8,14); yield* convey(b,[[H+sd*36,.95,-74],[H+sd*34,.95,-77]],1); }
+    /* sim.hall = somebody runs the bag hall: scan(b,fl,sd) and read(b,fl) may take a bag over, stop halts the sorter */
+    const hs=sim.hall&&sim.hall.scan&&sim.hall.scan(b,fl,sd); if(hs)yield* hs; else if(chance(.05)){ b.where='Pulled aside for a hand search'; yield* convey(b,[[H+sd*36,.95,-77],[H+sd*42,.95,-72.6]],1); b.checked=1; yield rr(8,14); yield* convey(b,[[H+sd*36,.95,-74],[H+sd*34,.95,-77]],1); }
     yield* sortTo(b,fl,H+sd*28); }
   const loopS=(x,north)=>north?x-(H-72.5):145+PI*5.5+(H+72.5-x);
   function* sortTo(b,fl,x){
     yield* convey(b,[[x,.95,-77],[x,.95,-66.5]],1.5);
-    const g=fl.gate, c=L.chute(g); let s=loopS(x,true); const s1=loopS(c.x,false); const ride=function*(to){ while(s<to){if(sim.beltStop){yield 1;continue;}s+=.24;const q=L.loopAt(s);b.put(q.x,1.0,q.z,0,q.yaw);yield 0;} };
+    const g=fl.gate, c=L.chute(g); let s=loopS(x,true); const s1=loopS(c.x,false); const ride=function*(to){ while(s<to){if(sim.beltStop){yield 1;continue;}if(sim.hall&&sim.hall.stop){yield 0;continue;}s+=b.fast?.62:.24;const q=L.loopAt(s);b.put(q.x,1.0,q.z,0,q.yaw);yield 0;} };
     /* too early: wait in the early-bag store */
     if(fl.makeup===0){ b.where='Waiting in the early-bag store'; const slot=ebs.findIndex(v=>!v); if(slot>=0){ ebs[slot]=b; const sx=L.ebs.x0+.8+(slot%20)*2,sy=.35+Math.floor(slot/20)*.95; yield* convey(b,[[sx,.95,-68.5],[sx,sy,L.ebs.z]],1.6); yield ()=>fl.makeup!==0; ebs[slot]=null; yield* convey(b,[[sx,.95,-68.5],[Math.min(sx+1,H+70),.95,-66.5]],1.6); s=loopS(b.x,true);} }
-    b.where='On the sorter'; yield* ride(s1);
+    b.where='On the sorter'; if(sim.hall&&sim.hall.read&&sim.hall.read(b,fl)){ /* a tag nobody can read goes round until somebody types a gate */ while(sim.hall&&!b.sent)yield* ride(s+2.4); let w=b.sent; if(w!==undefined&&w!==g&&sim.hall){ const c2=L.chute(w);let q=loopS(c2.x,false);while(q<s)q+=L.loopLen; yield* ride(q); b.where='In the wrong chute'; yield* convey(b,[[c2.x,.95,-55.5],[c2.x,.72,-50.4]],1.8); yield 4; yield* convey(b,[[c2.x,.95,-55.5]],1.2); b.where='On the sorter again'; } let q=s1;while(q<s)q+=L.loopLen; yield* ride(q); } else yield* ride(s1);
     b.where='Sliding down chute '+L.gateName(g); yield* convey(b,[[c.x,.95,-55.5],[c.x+rr(-.4,.4),.72,-50]],1.8); fl.atMake++;
     while(1){ yield ()=>fl.train||fl.makeup===2; if(fl.makeup===2)break; yield rr(.3,3); if(fl.train)break; }
     if(fl.makeup===2){ b.where='Missed the last cart. It will follow on the next flight'; b.late=1; if(sim.meter)sim.meter('lost',1); yield 20; S.lateBags=(S.lateBags||0)+1; return; }
@@ -152,14 +153,16 @@ A.simPeople=(X,opt)=>{
     p.say('Queueing to board'); yield* join(p,fl.gq,w=>outHold(p)); yield* front(p,fl.gq,()=>!fl.scanBusy||fl.shut);
     if(fl.shut)return yield* missed(p,fl);
     fl.scanBusy=1; yield* walk(p,[con(gx+10,-38.7)],1.5); p.face(PI/2).act(3).say('Scanning the boarding pass'); const ag=fl.agent?yield* fl.agent(p,fl):yield rr(.2,.4); fl.scanBusy=0; if(ag==='no'&&!fl.shut){p.act(0);return yield* missed(p,fl);} if(ag==='wait'&&!fl.shut){p.act(0);yield* walk(p,[con(gx+rr(12,15),-39.6),con(gx+rr(12,17),rr(-46,-41))]);yield ()=>p.grp<=fl.group||p.recall||fl.shut||!fl.agent;p.recall=0;return yield* airside(p,fl);} fl.boarded++; S.board++; if(sim.meter)sim.meter('board',p.mood,p); p.act(0).note('Boarding pass scanned at gate '+L.gateName(fl.gate));
-    p.drop(8|16); yield* walk(p,[con(gx+rr(6,8),-38),con(gx-12.6,-38+rr(-.2,.2)),con(gx-13.5,-36.4)]); yield* jetWalk(p,fl.gate,0,1); return yield* aboard(p,fl); }
+    p.drop(8|16); yield* walk(p,[con(gx+rr(6,8),-38),con(gx-12.6,-38+rr(-.2,.2)),con(gx-13.5,-36.4)]); yield* jetWalk(p,fl.gate,0,fl.greet&&fl.doorQ?Math.max(.4,.985-fl.doorQ.length*.045):1); return yield* aboard(p,fl); }
   /* t0 -> t1 along the glass bridge */
   function* jetWalk(p,g,a,b){ const o=rr(-.35,.35),pts=[]; const G=sim.gates[g]; for(let k=0;k<=8;k++){const t=a+(b-a)*k/8,q=A.jetPoint(g,G.jet,t);pts.push([q.x+Math.cos(q.yaw)*o,q.y,q.z-Math.sin(q.yaw)*o,5]);} p.say('Walking through the glass bridge'); yield* walk(p,pts); }
   const seatPos=(r,c)=>({x:L.cab.seatX[c],z:L.cab.row1+(r-1)*L.cab.pitch-L.cab.s0-.13});
   function* aboard(p,fl){ const pl=fl.plane; p.note('On board, seat '+p.seatNo); fl.onboard++; p.sat=1;p.lk=P.look[p.i]; if(!pl||!pl.hero){p.done=1;return;}
+    /* flight.greet=function*(person,flight): somebody stands at the aircraft door and sees people one at a time. Returning 'no' sends the person back to the terminal */
+    let inn=0; if(fl.greet){ const Q=fl.doorQ=fl.doorQ||[]; Q.push(p); let at=-1; while(fl.greet&&(fl.doorBusy||Q[0]!==p)){const n=Q.indexOf(p);if(n!==at){at=n;const j=A.jetPoint(fl.gate,sim.gates[fl.gate].jet,Math.max(.3,.985-n*.045));if(n)yield* walk(p,[[j.x,j.y,j.z,5]],.8);}p.act(0);yield .3;} {const n=Q.indexOf(p);if(n>=0)Q.splice(n,1);} if(fl.greet){ fl.doorBusy=1; const r=yield* fl.greet(p,fl); fl.doorBusy=0; inn=r==='in'; if(r==='no'){ fl.onboard--;fl.boarded--;p.sat=0;p.keep=0; const j=A.jetPoint(fl.gate,sim.gates[fl.gate].jet,1),g=fl.gate,gx=L.gx(g); p.jump(j.x,j.y,j.z,5); yield* jetWalk(p,g,1,0); yield* walk(p,[con(gx-13.5,-37.4),con(gx-8.2,-39.5),con(gx-8.2,-50)]); return yield* missed(p,fl); } } }
     /* the detailed aircraft: go down the aisle in aircraft coordinates and sit down */
-    const F=L.cab.floor,s=seatPos(p.row,p.col); p.jump(-1.5,F,-12.76,6,-PI/2); p.v*=.85; p.say('Finding seat '+p.seatNo); const k=(x,z)=>[x,F,z,6];
-    yield* walk(p,[k(-.1,-12.76),k(0,s.z-.32)]); p.act(5).say('Lifting a bag into the locker'); yield rr(1.2,3.5); p.drop(2|1|32); p.jump(s.x,F,s.z,6,0); P.act[p.i]=2; p.say('In seat '+p.seatNo); pl.cabin.push(p); if(chance(.3))p.carry(16); p.keep=1; }
+    const F=L.cab.floor,s=seatPos(p.row,p.col); if(inn)p.v*=.85;else{p.jump(-1.5,F,-12.76,6,-PI/2);p.v*=.85;} p.say('Finding seat '+p.seatNo); const k=(x,z)=>[x,F,z,6];
+    yield* walk(p,inn?[k(0,s.z-.32)]:[k(-.1,-12.76),k(0,s.z-.32)]); p.act(5).say('Lifting a bag into the locker'); yield rr(1.2,3.5); p.drop(2|1|32); p.jump(s.x,F,s.z,6,0); P.act[p.i]=2; p.say('In seat '+p.seatNo); pl.cabin.push(p); if(chance(.3))p.carry(16); p.keep=1; }
   function* missed(p,fl){ S.missed++; if(sim.meter)sim.meter('missed',1,p); p.note('Missed '+fl.no+'. The desk rebooks them for tomorrow'); EV('late',p.name+' missed '+fl.no+' to '+fl.city,{p:p.id}); p.mood=15; leaveSeat(p); yield* walk(p,[con(p.x,-50.4)]); yield rr(4,9); yield* leave(p,'train'); }
   sim.seatPos=seatPos;
 
@@ -212,7 +215,7 @@ A.simPeople=(X,opt)=>{
 
   /* a new departing passenger with ticket */
   const newPax=(fl,x,y,z,lvl)=>{ if(fl.off)return null; const p=new Person(0,x,y,z,lvl); if(!p.ok)return null; ident(p); p.kind='dep'; p.fl=fl; const k=fl.seats.pop()||[L.cab.rows,ri(6)]; p.row=k[0];p.col=k[1];p.seatNo=p.row+'ABCDEF'[p.col]; p.grp=L.cab.grp(p.row); p.cls=p.row<=5?'Front Row':'Standard'; p.from='Puffin Bay';p.to=fl.city; p.carry(chance(.45)?1:0).carry(chance(.5)?2:0).carry(chance(.05)?64:0); if(chance(.5))p.carry(4); fl.booked--; fl.pax.push(p); return p; };
-  sim.newPax=newPax;
+  sim.newPax=newPax;sim.airside=(p,fl)=>airside(p,fl);sim.visit=(p,u)=>{leaveSeat(p);return visit(p,u,true);};
   const cameBy=()=>pick(['taxi','taxi','taxi','taxi','a lift from a friend','a lift from a friend','car, bay '+(1+ri(600)),'hire car','metro and Harbour Link','Harbour Link from the hotel','train from the city','train from the city','bus']);
   sim.early=(fl)=>{const p=newPax(fl,(k=>k&&chance(fl.tDep-sim.t<430?1:.85)?k*L.VB+rr(-85,85):rr(-90,480))(L.frOf(fl.gate).k),F1,rr(-57,-54),1);if(!p)return;p.drop(4);p.note('Arrived by '+cameBy());p.note('Through security');p.g=airside(p,fl);};
   /* suitcases that were checked in earlier and are coming off the scanner now */
