@@ -41,7 +41,7 @@ const boot=async()=>{
 
   /* ----- build ----- */
   await step('Moulding the fuselage and wings',18); const root=new T.Group();root.rotation.order='YXZ';scene.add(root);const ex=AL.buildExterior();root.add(ex.group);
-  await step('Fitting 168 seats, trays and pockets',42); const cab=AL.buildCabin(ex);root.add(cab.group);
+  await step('Fitting '+AL.ROWN*6+' seats, trays and pockets',42); const cab=AL.buildCabin(ex);root.add(cab.group);
   await step('Wiring the cockpit',60); let ck=null;if(AL.buildCockpit){ck=AL.buildCockpit();root.add(ck.group);}
   await step('Paving the airport',76); let ap=null;if(AL.buildAirport){ap=AL.buildAirport();scene.add(ap.group);}
   AL.mvCam=cam; await step('Hiring 200 staff',80); const sim=AL.buildSim({pax:coarse?94:100,clock0:7*60+50}); const people=AL.buildPeople(),movers=AL.buildMovers();scene.add(people.group,movers.group);root.add(people.cabinGroup);
@@ -91,7 +91,7 @@ const boot=async()=>{
     fo:{g:'ck',n:'First officer',kind:'eye',p:eye.fo,yaw:0,pitch:-.17,fov:68},
     jump:{g:'ck',n:'Jump seat',kind:'eye',p:eye.jump,yaw:0,pitch:-.12,fov:72},
     over:{g:'ck',n:'Overhead panel',kind:'eye',p:eye.jump.clone().add(V(0,-.18,-.12)),yaw:0,pitch:.72,fov:62},
-    seat:{g:'cab',n:'Seat 18A',kind:'eye',...AL.seatLook(18,0),fov:68,row:18,i:0},
+    seat:{g:'cab',n:'Seat 16A',kind:'eye',...AL.seatLook(16,0),fov:70,row:16,i:0},
     aisle:{g:'cab',n:'Walk the aisle',kind:'eye',p:V(0,FLOOR+1.62,-10.6),yaw:Math.PI,pitch:-.08,fov:66,walk:1},
     gal1:{g:'cab',n:'Front door',kind:'eye',p:V(.15,FLOOR+1.6,5.15-S0),yaw:1.5,pitch:-.1,fov:72},
     gal2:{g:'cab',n:'Aft galley',kind:'eye',p:V(0,FLOOR+1.6,29.3-S0),yaw:Math.PI,pitch:-.12,fov:72},
@@ -114,7 +114,7 @@ const boot=async()=>{
     if(view.g==='cab'){const b=document.createElement('button');b.id='pick';b.textContent='Choose a seat';b.className='hot';b.onclick=()=>$('seatdlg').showModal();$('subs').prepend(b);}
     $('hint').textContent=view.clip?'The aircraft is cut open where it stands. Drag to turn, pinch to zoom':view.kind==='world'?'Drag to move, pinch to zoom, twist to turn. Tap anyone or anything':view.walk?'Drag to look, arrow keys or the pad to walk':view.kind==='flat'?'Drag to slide, scroll or pinch to zoom, tap a label':view.kind==='cine'?'The camera follows the action':view.g==='out'?'Drag to turn, scroll or pinch to zoom, tap parts to work them':'Drag to look around, tap things to use them';$('pad').hidden=!view.walk;};
   /* seat map */
-  {const h=[];for(const i of [5,4,3,-1,2,1,0]){if(i<0){h.push('<div class="aisle">aisle</div>');continue;}h.push('<div class="r"><b>'+AL.LETTER[i]+'</b>'+Array.from({length:28},(_,r)=>`<button data-r="${r+1}" data-i="${i}" aria-label="Seat ${r+1}${AL.LETTER[i]}">${r+1}</button>`).join('')+'</div>');}$('seats').innerHTML=h.join('');
+  {const h=[];for(const i of [5,4,3,-1,2,1,0]){if(i<0){h.push('<div class="aisle">aisle</div>');continue;}h.push('<div class="r"><b>'+AL.LETTER[i]+'</b>'+Array.from({length:AL.ROWN},(_,r)=>`<button data-r="${r+1}" data-i="${i}" aria-label="Seat ${r+1}${AL.LETTER[i]}">${r+1}</button>`).join('')+'</div>');}$('seats').innerHTML=h.join('');
    $('seats').onclick=e=>{const b=e.target.closest('button');if(!b)return;const r=+b.dataset.r,i=+b.dataset.i,v=VIEWS.seat;Object.assign(v,AL.seatLook(r,i));v.n='Seat '+r+AL.LETTER[i];v.row=r;v.i=i;$('seatdlg').close();setView('seat');};
    document.querySelectorAll('dialog').forEach(d=>d.onclick=e=>{if(e.target===d||e.target.closest('.x'))d.close();});}
   AL.onCard=()=>$('card').showModal();
@@ -130,8 +130,8 @@ const boot=async()=>{
     e1:{p:[-10.2,2.1,-13.4],q:[-8.9,2.0,-12.2],l:[-5.75,1.85,-6],f:40}, e1b:{p:[-10.5,2.3,3.5],q:[-9.4,2.0,1.6],l:[-5.75,1.8,-3],f:44}, ec:{in:1,p:[-.18,4.62,3.0-S0],q:[-.1,4.58,2.95-S0],l:[.06,-.52,-1],f:46}, e2:{p:[10.4,2.0,-12.8],q:[8.8,2.0,-12.6],l:[5.75,1.85,-6],f:40}, fl:{p:[13,4.7,14],q:[10.5,4.3,12],l:[6,2.8,2],f:44}, fc:{p:[13,8.5,31],q:[9,8,32],l:[2,6,14],f:42},
     tx:{p:[-8,1.1,-30],q:[-13,1.4,-34],l:[0,3,-8],f:40},
     t1:{p:[-7,1.2,-34],q:[-10,1.6,-36],l:[0,3.4,-5],f:32}, t2:{p:[-11.5,2.3,-13],q:[-10.5,2.4,-12],l:[-5,2.2,-3],f:46}, t3:{in:1,p:eye.capt.toArray(),q:eye.capt.toArray(),l:[.12,-.16,-1],f:64}, t4:{p:[17,1.3,6],q:[14,1.1,1],l:[0,3,-1],f:50}, t5:{w:1,p:()=>[Math.round(F.x/50)*50+300,2.2,RZ()+42],l:'ac',f:0}, t6:{p:[-9,1.4,11],q:[-10,.8,8],l:[-1,2.2,-2],f:52}, t7:{p:[-34,-3,-26],q:[-42,-5,-10],l:[0,4,0],f:38},
-    c1:{p:[-26,-2,34],q:[-34,6,30],l:[0,4,-4],f:42}, c2:{seat:[21,5],f:62}, c3:{p:[20,7,18],q:[15,6.5,14],l:[7,3,1],f:42}, c4:{p:[-38,3,-34],q:[-30,8,-46],l:[0,4,0],f:36},
-    a1:{p:[30,8,36],q:[24,6,42],l:[0,3.5,-6],f:40}, a2:{p:[-11,-1.2,-9],q:[-12,-.6,-5],l:[0,1.6,-2],f:52}, a3:{seat:[21,0],f:62}, a4:{in:1,p:eye.capt.toArray(),q:eye.capt.toArray(),l:[.1,-.13,-1],f:60}, a5:{p:[6,3,-46],q:[-8,2,-44],l:[0,3.5,0],f:34},
+    c1:{p:[-26,-2,34],q:[-34,6,30],l:[0,4,-4],f:42}, c2:{seat:[17,5],f:64}, c3:{p:[20,7,18],q:[15,6.5,14],l:[7,3,1],f:42}, c4:{p:[-38,3,-34],q:[-30,8,-46],l:[0,4,0],f:36},
+    a1:{p:[30,8,36],q:[24,6,42],l:[0,3.5,-6],f:40}, a2:{p:[-11,-1.2,-9],q:[-12,-.6,-5],l:[0,1.6,-2],f:52}, a3:{seat:[17,0],f:64}, a4:{in:1,p:eye.capt.toArray(),q:eye.capt.toArray(),l:[.1,-.13,-1],f:60}, a5:{p:[6,3,-46],q:[-8,2,-44],l:[0,3.5,0],f:34},
     l1:{w:1,p:()=>[AL.TDX+20,1.9,RZ()+34],l:'ac',f:0}, l2:{p:[13,1.0,9],q:[12,1.2,7],l:[2.5,1.7,-1],f:52}, l3:{p:[17,7.5,15],q:[15,6,13],l:[6,2.4,0],f:44}, l4:{p:[-10,2.6,6.5],q:[-12,2.8,5],l:[-5,2,-3],f:50}, l5:{in:1,p:eye.capt.toArray(),q:eye.capt.toArray(),l:[.12,-.16,-1],f:64}, l6:{p:[-22,2.4,-30],q:[-26,3,-26],l:[0,4,-3],f:38}};
   Object.assign(SH,AL.PREPSHOTS); let hT=0,tick=0;
   const cyc0=(a,d)=>a[Math.floor(hT/d)%a.length];
@@ -203,6 +203,8 @@ const boot=async()=>{
   /* ----- per frame ----- */
   const q1=new T.Quaternion(),eu=new T.Euler(0,0,0,'YXZ'),tgt=V(0,0,0),pos=V(0,0,0),up3=V(0,1,0),m4=new T.Matrix4(),hy=new T.Quaternion();let hYaw=0,near=0;
   const lookQ=(p,t,u=up3)=>q1.setFromRotationMatrix(m4.lookAt(p,t,u));
+  /* seen from above: leave out everything higher than y (upper floors, roofs), by tilting the near plane of the camera to lie flat at that height */
+  const ob=new T.Vector4(),oq=new T.Vector4(),nm=new T.Matrix4();const obliq=y=>{if(cam.position.y<y+.3)return;ob.set(0,-1,0,y).applyMatrix4(nm.copy(cam.matrixWorld).transpose());const e=cam.projectionMatrix.elements;oq.set((Math.sign(ob.x)+e[8])/e[0],(Math.sign(ob.y)+e[9])/e[5],-1,(1+e[10])/e[14]);ob.multiplyScalar(2/ob.dot(oq));e[2]=ob.x;e[6]=ob.y;e[10]=ob.z+1;e[14]=ob.w;cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();};
   const camera=dt=>{
     let fov=45,q=q1;hy.setFromAxisAngle(up3,root.rotation.y);const k=view.kind==='play'&&G.cine?'cine':view.kind;
     if(k==='play'){fov=G.camera(dt,pos,tgt,up3);lookQ(pos,tgt,up3);up3.set(0,1,0);ease=1;}
@@ -223,13 +225,13 @@ const boot=async()=>{
     /* touchdown and roll shake inside */
     if(inside()&&sim.speed&&!reduce&&S.ra===0&&S.gs>12){const a=.0016*clamp(S.gs/130);cam.position.y+=R3()*a;cam.position.x+=R3()*a*.6;}
     const inn=inside(),nn=k==='flat'?C.fd-60:inn?.035:k==='play'?(G.near||.09):k==='world'?clamp(A.cam.d*.03,.12,4):clamp(cam.position.distanceTo(root.position)*.012,.12,3),ff=k==='flat'?C.fd+120:15000;
-    cam.near=nn;cam.far=ff;cam.fov=fov;cam.updateProjectionMatrix();cam.updateMatrixWorld();
+    cam.near=nn;cam.far=ff;cam.fov=fov;cam.updateProjectionMatrix();cam.updateMatrixWorld();if(k==='play'&&G.clipY)obliq(G.clipY);
     return inn;
   };
   /* interior panels seen edge-on from outside must never win the depth test against the skin */
   const inMats=AL.acMats.filter(m=>m.userData.interior);let offs=null;
   let shS=0,lt=performance.now(),slow=0,frames=0,uiT=0;const cutBG=new T.Color();
-  const frame=dt=>{AL.cutting=view.kind==='flat';
+  const frame=dt=>{AL.cutting=view.kind==='flat';AL.camIn=inside();
     hT+=dt;A.sim(dt);const sd=dt*Math.min(2,sim.speed);{const p=sim.hero.plane;F.x=root.position.x;F.v=p?p.v:0;F.ph=p?(p.mode==='stand'?'gate':p.mode==='push'?'push':p.mode==='taxi'?'taxi':p.out?(p.y>3?'climb':'takeoff'):p.y>.4?'approach':'landing'):'gate';if(p&&p.touch!==undefined&&!p.puffed){p.puffed=1;if(sim.t-p.touch<2)puff('tyre');}}root.updateMatrixWorld(true);if(view.kind==='play')G.update(dt);const inn=camera(dt),isCut=view.kind==='flat',clip=view.g==='cut',d=cam.position.distanceTo(root.position);
     ex.update(sd||.00001,S);const near=inn||clip||d<27;cab.detail.visible=near;cab.group.visible=near||d<320||inn;cab.update(dt,S);
     if(offs!==!inn){offs=!inn;for(const m of inMats){m.polygonOffset=offs&&!clip;m.polygonOffsetFactor=1.5;m.polygonOffsetUnits=30;}}
