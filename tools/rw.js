@@ -1,0 +1,4 @@
+const l=console.log;console.log=()=>{};const M=+process.argv[2]||12;process.argv[2]=100;process.argv[3]=1;const s=require('./ap.js');console.log=l;const rw=s.rw;let pl={},prevT=null,ev=[];let c={T:0,cross:0,lineNoT:0,none:0},n=0;let L0=null,X0=0;
+for(let i=0;i<M*600;i++){s.step();if(s.t<840)continue;n++;if(rw.T)c.T++;else if(rw.crossing)c.cross++;else if(rw.line)c.lineNoT++;else c.none++;
+ if(rw.T!==prevT){ev.push((s.t|0)+(rw.T?' GO':' clear'));prevT=rw.T;}if(rw.line!==L0){ev.push((s.t|0)+(rw.line?' LINE':' lineclr'));L0=rw.line;}if(!!rw.crossing!==!!X0){ev.push((s.t|0)+(rw.crossing?' X':' x.'));X0=rw.crossing;}}
+for(const p of s.planes)if(p.mode!=='stand')l(p.mode,p.x|0,p.z|0,'v',p.v.toFixed(1),p.xq?'XQ':'',p.lock?'lock':'',p.fl?p.fl.dir+' '+AL.L.gateName(p.fl.gate)+' '+p.fl.status:'');l(c,n);l(ev.slice(0,70).join(' | '));

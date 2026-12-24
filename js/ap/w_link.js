@@ -1,0 +1,62 @@
+/* Harbour Link (elevated loop outside) and Harbour Junction, where metro, Coast Line and coaches meet it. Positions: L.lk, L.jn. Runs after w_gate.js and wraps the same hooks. */
+{
+const T=THREE,M=AL.M,W=AL.W,L=AL.L.LAND,H=L.H,F1=L.F1,PI=Math.PI,P=W.props,K=L.lk,J=L.jn,Y=K.y,Z=K.z;
+const FR=0xf1f4f4,DK=0x39464f,OR=0xf2742b,NV=0x1b2a49,CR=0xf4efe4,TL=0x1b8c8a,GL=0xbfe3e6,WD=0xb98553,YE=0xffc93d,WH=0xe9e8e1,BR=0xb0573c;
+const old={...W.land}, DRV=[-560,-412,-372,-300,-240,-112,L.garage.ent,L.garage.exit,61,335,L.rental.ent,L.rental.exit,482,546,578,652,718,864,-668];
+/* piers: x and the z of the columns. in front of the car park they straddle its first aisle */
+const PIER=[]; for(let x=-738;x<632;x+=28){ if(K.stops.some(s=>Math.abs(s.x-x)<27))continue; let q=x; const d=DRV.find(d=>Math.abs(d-x)<6.5); if(d!==undefined)q=d+(x>=d?7:-7); PIER.push([q,q>H-140&&q<H+140?[-162.8,-176]:[Z]]); }
+K.piers=PIER;
+W.land.clear.push([-905,-262,-648,-166],[650,-206,692,-164],[-172-8,-186,-168,-164]);
+W.land.pave=k=>{ old.pave(k); const {asph,conc,marks,C}=k,Wt=C.white,b=J.plat; conc.rect(-812,-219,-650,-192,C.conc2); conc.rect(-704,-216,-650,-178,C.walk); asph.rect(-672,-204,-652,-161,C.road); asph.rect(-690,-204,-652,-192,C.road);
+  for(let i=0;i<4;i++) marks.line([[-688+i*4.4,-203],[-685+i*4.4,-193]],.14,Wt); conc.rect(605,-182,621,-172,C.walk); conc.rect(-181,-182,-171,-172,C.walk); };
+W.land.build=k=>{ old.build(k); const {group,lamp}=k,b=new W.Batch(),B=new W.Belts();
+  const c=(k,w,h,bg,fg,t,s=.6)=>W.cell(k,w,h,W.txt(bg,fg,t,{s})); c('lkN',512,56,'#f2742b','#fff','Harbour Link',.7); K.stops.forEach((s,i)=>c('lk'+i,512,56,'#1b2a49','#fff',s.n,.66)); c('lkA',384,48,'#f2742b','#fff','↑  Harbour Link',.62); c('lkJ',512,48,'#1b2a49','#fff','←  Metro   •   Coast Line',.56); c('jnM',256,48,'#6b3fa0','#ffc93d','Metro',.72); c('jnC',256,48,'#1b8c8a','#fff','Coast Line',.68); c('jnB',160,48,'#2c66b8','#fff','Coaches',.6); c('lkT',384,48,'#ffc93d','#15202a','Terminal  •  All flights',.56);
+  const sgn=(k,w,x,y,z,ry=0)=>{ const ce=W.cells[k],h=w/ce.ar; b.at(M(x,y,z,0,ry,0),()=>{ b.box('solid',0x20282e,w+.14,h+.14,.14,0,0,0); b.sign(ce,w,h,0,0,.076); b.sign(ce,w,h,0,0,-.076,PI); }); };
+  /* the two beams */
+  { const S=K.S,p=K.p; let i=0; while(i<p.length-1){ let j=i+1; const dir=(a,c)=>Math.atan2(p[c][1]-p[a][1],p[c][0]-p[a][0]),d0=dir(i,j); while(j<p.length-1&&Math.abs(dir(j,j+1)-d0)<1e-4&&S[j+1]-S[i]<=60) j++; const a=p[i],e=p[j],seg=(y,w,h,col,key='solid')=>b.beam(key,col,w,h,[a[0],Y+y,a[1]],[e[0],Y+y,e[1]]); seg(-1.55,.95,1.1,WH); seg(-1.2,1.0,.14,OR); seg(-.98,.5,.1,0x8b9396,'metal'); i=j; } }
+  for(const [x,zs] of PIER){ const t=Y-2.1; if(zs.length>1){ for(const z of zs) b.cyl('solid',WH,.42,t,x,t/2,z,0,0,12); b.box('solid',WH,1.1,.8,15.4,x,t-.1,-169.4); } else { b.cyl('solid',WH,.62,t-1,x,(t-1)/2,Z,0,0,14); for(const s of [-1,1]) b.beam('solid',WH,1,.8,[x,t-1.9,Z],[x,t+.05,Z+s*5.4]); b.box('solid',WH,1,.5,11.4,x,t+.15,Z); b.cyl('solid',TL,.66,.25,x,1.6,Z,0,0,14); } }
+  for(const [cx,s] of [[-762,-1],[674,1]]) for(const [dx,z] of [[s*14,-176],[s*8.5,-187.1],[-s*18,-184],[s*7,-163.9]]) { if(z>-165) continue; const x=cx+dx,t=Y-2.1; b.cyl('solid',WH,.5,t,x,t/2,z,0,0,14); b.cyl('solid',WH,1.1,1.2,x,t-.4,z,PI,0,14,.45); }
+
+  /* ================ a stop: mezzanine under, island platform over, white ribs and glass above */
+  K.stops.forEach((st,i)=>{ const X=st.x,hw=K.hw,x=v=>X+v,ter=i===2, y0=F1;
+    // mezzanine
+    if(ter){ for(const s of [-1,1]){ b.box('solid',CR,3.1,.34,7,x(s*5.05),F1-.18,Z); b.box('inner',0xb08a5e,3.1,.02,6.9,x(s*5.05),F1+.006,Z); for(const q of [-1,1]) b.box('glass',GL,3.1,2.6,.03,x(s*5.05),F1+1.3,Z+q*3.45); b.box('solid',FR,3.2,.12,7.1,x(s*5.05),F1+2.75,Z); } sgn('lkA',3,x(0),F1+2.55,-163.2); }
+    else { b.box('solid',CR,13.2,.34,7.2,X,F1-.18,Z); b.box('inner',0xb08a5e,13.1,.02,7.1,X,F1+.006,Z); for(const s of [-1,1]){ if(s>0){ b.box('glass',GL,13.1,1.15,.03,X,F1+.6,Z+3.55); b.box('metal',FR,13.1,.08,.08,X,F1+1.2,Z+3.55); } else { const g=i===0?3:2; for(const q of [-1,1]){ b.box('glass',GL,6.5-g,1.15,.03,x(q*(6.5+g)/2),F1+.6,Z-3.55); b.box('metal',FR,6.5-g,.08,.08,x(q*(6.5+g)/2),F1+1.2,Z-3.55); } } b.cyl('solid',WH,.55,F1-.3,x(s*4.8),(F1-.3)/2,Z,0,0,14); } P.planter(b,X,F1,Z+2.6,3,.8,i,CR); P.bench(b,x(-2.6),F1,Z+2.6,1.8,PI); sgn(i===0?'lkJ':'lkT',3,X,F1+2.6,Z+3.3); for(const s of [-1.3,1.3]) b.std('metal',DK,.08,2.7,.08,x(s),F1,Z+3.3); }
+    b.box('glow',0xffe9c4,8,.05,.3,X,Y-1.0,Z); lamp(X,Y-1.2,Z,0xffdca8,4,8);
+    for(const s of [-1,1]) P.esc(b,B,[x(s*6.5),F1,Z],[x(s*18),Y,Z],s>0?[[.62,1],[-.62,-1]]:[[-.62,1],[.62,-1]],.92);
+    // platform with two openings for the escalators
+    const slab=(a,e,z0,z1)=>{ b.box('solid',CR,e-a,.45,z1-z0,x((a+e)/2),Y-.23,Z+(z0+z1)/2); b.box('inner',0xd9d0bd,e-a,.02,z1-z0,x((a+e)/2),Y+.004,Z+(z0+z1)/2); }; for(const s of [-1,1]) slab(-hw,hw,s>0?1.4:-3.35,s>0?3.35:-1.4); slab(-6.4,6.4,-1.4,1.4); slab(-hw,-18,-1.4,1.4); slab(18,hw,-1.4,1.4);
+    for(const s of [-1,1]){ b.box('solid',OR,hw*2,.22,.08,X,Y-.2,Z+s*3.38); b.box('gloss',YE,hw*2,.024,.16,X,Y+.004,Z+s*2.95); b.box('glass',GL,.03,1.1,6.6,x(s*hw),Y+.6,Z); b.box('imetal',FR,.08,.07,6.7,x(s*hw),Y+1.15,Z); for(const q of [-1,1]){ b.box('glass',GL,11.4,1,.03,x(s*12.2),Y+.55,Z+q*1.42); b.box('imetal',FR,11.4,.06,.07,x(s*12.2),Y+1.08,Z+q*1.42); } b.box('glass',GL,.03,1,2.8,x(s*6.42),Y+.55,Z); }
+    // columns: straddling the aisle at the terminal, on the axis elsewhere
+    for(const v of ter?[-23,-12,12,23]:[-23,23]){ const t=Y-.45; if(ter){ for(const z of [-162.8,-176]) b.cyl('solid',WH,.45,t-.6,x(v),(t-.6)/2,z,0,0,14); b.box('solid',WH,1.1,.8,15,x(v),t-1.5,-169.4); for(const z of [-164.4,-169.6]) b.box('solid',WH,.7,1.1,.7,x(v),t-.6,z); } else { b.cyl('solid',WH,.62,t,x(v),t/2,Z,0,0,14); b.box('solid',WH,1.1,.7,11.2,x(v),t-1.75,Z); b.box('solid',WH,1.4,1.3,5,x(v),t-.7,Z); } }
+    // roof: a row of white ribs, open like wings over the trains
+    for(let q=-24;q<=24;q+=6){ b.cyl('metal',FR,.13,4.3,x(q),Y+2.15,Math.abs(q)>6&&Math.abs(q)<18?Z+1.62:Z,0,0,10); if(Math.abs(q)>6&&Math.abs(q)<18) b.cyl('metal',FR,.13,4.3,x(q),Y+2.15,Z-1.62,0,0,10); for(const s of [-1,1]) b.beam('metal',FR,.16,.3,[x(q),Y+4.2,Z],[x(q),Y+5.35,Z+s*7.4]); }
+    for(const s of [-1,1]){ const a=Math.atan2(1.15,7.4); b.add('glass',W.BOX,GL,M(X,Y+4.95,Z+s*3.75,-s*a,0,0,50.5,.05,7.5)); b.add('solid',W.BOX,CR,M(X,Y+4.42,Z+s*.9,-s*a,0,0,50.5,.14,1.8)); b.box('solid',OR,50.8,.32,.2,X,Y+5.5,Z+s*7.5); } for(let q=-21;q<=21;q+=6){ b.box('glow',0xffe9c4,3.4,.05,.2,x(q),Y+4.1,Z); } for(const q of [-18,-6,6,18]) lamp(x(q),Y+3.8,Z,0xffdca8,3.6,8);
+    for(const s of [-1,1]) for(const v of [-20.6,20.6]) sgn('lk'+i,4.4,x(v),Y+2.9,Z+s*2.2); for(const v of [-22,22]){ P.bench(b,x(v),Y,Z,2,0); P.plant(b,x(v*1.1),Y,Z,1.7,i); } P.bench(b,x(-2.5),Y,Z+.4,2,PI); P.bench(b,x(2.5),Y,Z-.4,2,0); P.bin(b,X,Y,Z);
+    { const zz=Z+7.7; b.box('solid',OR,10.6,1.35,.2,x(0),Y+6.4,zz); b.sign('lkN',9.6,1.05,x(0),Y+6.4,zz+.11); b.sign('lkN',9.6,1.05,x(0),Y+6.4,zz-.11,PI); for(const s of [-4,4]) b.std('metal',DK,.12,.5,.12,x(s),Y+5.5,zz); }
+    if(i===1||i===3){ P.esc(b,B,[X,0,Z-12],[X,F1,Z-3.6],[[-.62,1],[.62,-1]],.92); b.box('glass',GL,.04,.04,.04,X,1,Z-13); for(const s of [-1,1]){ b.std('metal',DK,.14,3.6,.14,x(s*2),0,Z-12.6); } b.box('solid',OR,4.6,.16,3.2,X,3.7,Z-12.9); sgn('lkA',3.4,X,3.2,Z-14.2); lamp(X,3.4,Z-13,0xffdca8,3,8); }
+  });
+  /* turning loop at the hotel end: a garden inside */
+  for(let i=0;i<9;i++) b.add('solid',P.leaf,[0x5f9a48,0xe78fa8,YE][i%3],M(668+(i%5)*4,.6,-174-(i%3)*4,0,i,0,1.6,.9,1.6));
+
+  /* ================ Harbour Junction */
+  { const p=J.plat,xm=(p.x0+p.x1)/2,zm=(p.z0+p.z1)/2,w=p.x1-p.x0,d=p.z1-p.z0,y=p.y; b.box('solid',0xa49d90,w,y-.04,d-.3,xm,(y-.04)/2,zm); b.box('inner',0xc9bda8,w,.03,d,xm,y-.01,zm); for(const s of [-1,1]){ b.box('solid',CR,w,.2,.5,xm,y-.09,zm+s*(d/2-.25)); b.box('gloss',YE,w,.024,.3,xm,y+.004,zm+s*(d/2-.85)); }
+    for(const [k,z] of J.tracks.entries()){ b.box('solid',0x8f877a,216,.1,4.4,-804,.03,z); for(const s of [-1,1]) b.box('metal',0xa7a29a,214,.16,.075,-804,.13,z+s*.7175); for(let x=-910;x<-698;x+=1.6) b.box('solid',0xb5b0a5,.5,.08,2.6,x,.08,z); b.box('solid',0xc9372b,.5,1.3,2.6,J.stop[k]+(k?44:33)+2.4,.75,z); b.box('glow',0xff5a3c,.56,.2,.2,J.stop[k]+(k?44:33)+2.4,1.6,z); b.box('metal',0x4a4038,194,.03,.03,-796,5.45,z); }
+    // train shed: glass barrel with white ribs
+    const R=13.6,zc=(J.tracks[0]+J.tracks[1])/2,N=12,pt=i=>{const a=PI*i/N;return [zc-Math.cos(a)*R,1.2+Math.pow(Math.sin(a),.8)*10.6];}; for(let x=p.x0+4;x<=p.x1-2;x+=10) for(let i=0;i<N;i++){ const a=pt(i),e=pt(i+1); b.beam('metal',FR,.28,.4,[x,a[1],a[0]],[x,e[1],e[0]]); }
+    for(let i=0;i<N;i++){ const a=pt(i),e=pt(i+1),l=Math.hypot(e[0]-a[0],e[1]-a[1]); if(i===0||i===N-1) continue; b.add('glass',W.BOX,GL,M(xm+1,(a[1]+e[1])/2,(a[0]+e[0])/2,-Math.atan2(e[1]-a[1],e[0]-a[0]),0,0,91,.04,l)); b.beam('metal',FR,.1,.12,[p.x0+4,a[1],a[0]],[p.x1-2,a[1],a[0]]); } for(const s of [-1,1]) b.box('solid',BR,92,1.6,.5,xm+1,.8,zc+s*(R+.1)); b.box('solid',OR,92,.24,.7,xm+1,12.0,zc);
+    for(let x=p.x0+10;x<p.x1-10;x+=11){ P.bench(b,x,y,zm+.5,2.2,PI); P.bench(b,x,y,zm-.5,2.2,0); b.box('glow',0xffe9c4,4,.06,.2,x+5,9.6,zm); lamp(x+5,9,zm,0xffdca8,4.5,8); } for(const x of [-780,-748,-724]){ b.std('metal',DK,.1,3.3,.1,x,y,zm); sgn('jnM',2.4,x,y+3.4,zm+2.6,0); sgn('jnC',2.4,x,y+3.4,zm-2.6,0); b.box('metal',DK,.08,.08,6,x,y+3.9,zm); P.vending(b,x+3,y,zm,0,0x2f6f8f); P.bin(b,x+5,y,zm); }
+    P.esc(b,B,J.esc.foot,J.esc.top,[[.62,1],[-.62,-1]],.92);
+    // footbridge to the Harbour Link, clear of the buffers
+    { const X=J.brX,za=-206.8,zb=Z-3.6,l=zb-za,zz=(za+zb)/2; b.box('solid',CR,5.2,.34,l,X,F1-.18,zz); b.box('inner',0xb08a5e,5,.02,l,X,F1+.006,zz); for(const s of [-1,1]){ const a=s<0?-202.6:za; b.box('glass',GL,.03,2.7,zb-a,X+s*2.5,F1+1.35,(a+zb)/2); b.box('metal',FR,.12,.12,l,X+s*2.5,F1+2.75,zz); } for(let z=za;z<=zb;z+=4.5) for(const s of [-1,1]) b.box('metal',FR,.12,2.75,.12,X+s*2.5,F1+1.38,z); b.box('solid',FR,5.6,.16,l+.4,X,F1+2.9,zz); b.box('glow',0xffe9c4,.2,.05,l-2,X,F1+2.8,zz); for(const z of [-190,-178]) for(const s of [-1,1]) b.cyl('solid',WH,.34,F1-.3,X+s*1.9,(F1-.3)/2,z,0,0,12); lamp(X,F1+2.6,-188,0xffdca8,4,8); }
+    // brick hall with a clock tower at the head of the tracks
+    { const X=-690.5,z=-213; b.box('solid',BR,12,9,12,X,4.5,z); b.box('solid',CR,12.6,.6,12.6,X,9.1,z); for(const s of [-1,1]) for(const q of [-3.4,0,3.4]){ b.box('solid',CR,.2,5,2.2,X+s*6.02,3.3,z+q); b.box('glass',GL,.24,4.6,1.8,X+s*6.03,3.2,z+q); b.box('solid',0xffe0a8,.22,4.6,1.8,X+s*5.98,3.2,z+q); b.box('solid',CR,2.2,5,.2,X+q,3.3,z+s*6.02); b.box('solid',0x3a5560,1.8,4.6,.24,X+q,3.2,z+s*6.03); }
+      b.box('solid',BR,5,24,5,X,12,z); b.box('solid',CR,5.6,.6,5.6,X,18.6,z); b.box('solid',CR,5.8,.7,5.8,X,24,z); b.add('solid',W.CYL(4),0x3f7f78,M(X,26.8,z,0,PI/4,0,4,5,4)); { const g=new T.ConeGeometry(4.2,6,4); b.add('solid',g,0x3f7f78,M(X,27.3,z,0,PI/4,0)); } for(const [ry,dx,dz] of [[0,0,1],[PI,0,-1],[PI/2,1,0],[-PI/2,-1,0]]) b.at(M(X+dx*2.52,21.4,z+dz*2.52,0,ry,0),()=>{ b.cyl('solid',NV,1.9,.12,0,0,0,PI/2,0,24); b.cyl('glow',0xfff4dc,1.65,.12,0,0,.05,PI/2,0,24); b.box('solid',NV,.16,1.3,.06,0,.55,.14); b.box('solid',NV,.9,.16,.06,.4,0,.14); }); lamp(X,21.4,z+3,0xfff0d0,5,8); }
+    sgn('lk0',9,-683.8,7.4,-213,PI/2);
+    // coaches and their shelter
+    b.box('solid',FR,16,.2,4,-681,3.6,-188.6); for(const q of [-7,0,7]) b.std('metal',DK,.14,3.5,.14,-681+q,0,-188); b.box('glass',GL,15,2.2,.04,-681,1.6,-187); for(const q of [-4,2]) P.bench(b,-681+q,0,-187.8,2,0); sgn('jnB',2.6,-681,4.2,-188.6); for(const [x,q] of [[-684,0x2a6f8e],[-679.6,OR]]){ b.rbox('solid',q,2.5,2.7,11,x,1.8,-198,.2); b.box('solid',0x141d26,2.54,1,9.4,x,2.3,-197.6); b.box('solid',0x141d26,2.2,1.4,.1,x,2.1,-203.52); for(const s of [-3.4,3.2]) b.cyl('solid',0x17181a,.5,2.54,x,.5,-198+s,0,PI/2,12); } }
+  /* tunnel mouth in the motorway bank */
+  { const x0=-936,x1=-892,h=6.9,z0=-219,z1=-191; b.box('solid',0x7d9a4e,x1-x0-1,h,z1-z0,(x0+x1)/2-.5,h/2,(z0+z1)/2); b.box('solid',0xcfc8b8,1,h+.8,z1-z0+1,x1,(h+.8)/2,(z0+z1)/2); b.box('solid',OR,1.1,.3,z1-z0+1.2,x1+.02,h+.9,(z0+z1)/2); for(const z of J.tracks){ b.box('solid',0x0b0c0e,.2,5.9,5,x1+.52,2.95,z); for(const s of [-1,1]) b.box('solid',CR,.4,6,.5,x1+.6,3,z+s*2.7); lamp(x1+1,5.6,z+2.6,0x3aff7a,2,1); } }
+  b.build(null,group,{chunk:330,x0:-920,name:'link'}); B.build(group);
+};
+}

@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Puffin Bay Airport</title>
+<meta name="claude:search" content="A living 3D airport you can watch like an ant farm. About two thousand passengers arrive by train, car, taxi and bus, check in, clear security, eat, shop, board and fly. Follow anyone with their ticket and itinerary, track their suitcase through the baggage hall, watch the flight board, listen to air traffic control, and play a detailed airliner through pre-flight, pushback, take-off and landing.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:light;--teal:#0c4a5b;--deep:#07313d;--cream:#fbf6ea;--hot:#ff7a1f;--ink:#10272f}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;background:#8fc3e6;color:var(--ink);font:500 16px/1.4 Overpass,"Trebuchet MS",sans-serif}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;min-height:40px;padding:4px 14px;border-radius:9px;white-space:nowrap}
+button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+[hidden]{display:none!important}
+#top{position:fixed;top:12px;left:12px;right:12px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;pointer-events:none}
+#top>*{pointer-events:auto;max-width:100%}
+.bar{display:flex;gap:4px;padding:4px;background:var(--cream);border-radius:13px;overflow-x:auto;scrollbar-width:none;box-shadow:0 2px 0 rgba(7,49,61,.35)}
+.bar::-webkit-scrollbar{display:none}
+.bar button{flex:none;font-weight:700}
+.bar button[aria-pressed=true]{background:var(--teal);color:#fff}
+#subs{background:rgba(7,49,61,.86);color:#fff;box-shadow:none}
+#subs:empty{display:none}
+#subs button{font-size:15px;min-height:36px;font-weight:500}
+#subs button[aria-pressed=true]{background:#fff;color:var(--deep)}
+#subs .hot{background:var(--hot);color:#231002;font-weight:700}
+#right{position:fixed;top:12px;right:12px;display:flex;gap:6px;z-index:3}
+#right button,.pill{background:var(--cream);font-weight:700;box-shadow:0 2px 0 rgba(7,49,61,.35);min-height:48px;border-radius:13px}
+#drawer{position:fixed;top:68px;right:12px;width:290px;max-height:calc(100% - 270px);overflow:auto;background:var(--cream);border-radius:16px;padding:14px;display:none;z-index:4;box-shadow:0 3px 0 rgba(7,49,61,.35)}
+.open #drawer{display:block}
+fieldset{border:0;margin:0 0 12px;padding:0;display:flex;gap:3px;background:#e8e0cc;border-radius:10px;padding:3px;flex-wrap:wrap}
+legend{float:left;width:100%;font-weight:700;font-size:15px;padding:4px 8px 2px}
+fieldset button{flex:1;padding:4px 7px;font-size:15px;min-height:38px}
+fieldset button[aria-pressed=true]{background:var(--teal);color:#fff;font-weight:700}
+#toggles button{display:flex;width:100%;justify-content:space-between;align-items:center;padding:4px 8px;min-height:42px}
+#toggles i{width:42px;height:24px;border-radius:12px;background:#cbc2ab;position:relative;flex:none}
+#toggles i::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .15s}
+#toggles [aria-checked=true] i{background:var(--hot)}#toggles [aria-checked=true] i::after{left:21px}
+#foot{position:fixed;left:12px;right:12px;bottom:12px;display:grid;gap:8px;pointer-events:none}
+#foot>*{pointer-events:auto}
+#cap{justify-self:center;text-align:center;color:#fff;max-width:620px;padding:9px 20px 10px;background:rgba(7,49,61,.88);border-radius:14px;transition:opacity .4s}
+#cap.off{opacity:0;pointer-events:none}
+#capt{font-weight:800;font-size:23px;line-height:1.15;margin:0}
+#capd{margin:2px 0 0;font-size:16px}
+#dock{background:var(--teal);color:#fff;border-radius:18px;padding:10px;display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:10px;align-items:center;max-width:1240px;width:100%;justify-self:center;box-shadow:0 3px 0 var(--deep)}
+#play{background:var(--hot);color:#231002;font-weight:800;font-size:18px;min-height:58px;padding:6px 20px;border-radius:12px;display:flex;gap:10px;align-items:center}
+#play svg{width:20px;height:20px;flex:none}
+#steps{display:flex;overflow-x:auto;scrollbar-width:none}
+#steps::-webkit-scrollbar{display:none}
+#steps button{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;flex:1 0 auto;padding:4px 8px;min-height:58px;position:relative;font-size:15px;border-radius:8px}
+#steps i{display:block;width:16px;height:16px;border-radius:50%;margin:4px auto 5px;flex:none;background:#3d7787;position:relative;z-index:1;box-shadow:0 0 0 4px var(--teal)}
+#steps button::before{content:"";position:absolute;top:10px;left:0;width:100%;height:4px;background:#3d7787}
+#steps button:first-child::before{left:50%;width:50%}#steps button:last-child::before{width:50%}
+#steps .done i,#steps .done::before{background:#8fd0d6}
+#steps .on i{background:var(--hot);transform:scale(1.25)}#steps .on{font-weight:800}
+#steps .next i{background:#fff}
+#steps button:hover{background:rgba(255,255,255,.1)}
+#rate{display:flex;gap:4px}#rate button{background:var(--deep);min-width:52px;font-weight:700;padding:4px 10px}
+#info{display:flex;justify-content:space-between;align-items:end;gap:10px}
+#rd{display:flex;gap:2px;background:rgba(7,49,61,.86);color:#fff;border-radius:12px;padding:6px 6px}
+#rd div{padding:0 9px;min-width:62px}#rd span{display:block;font-size:13px;color:#a9d5dc;line-height:1.2}#rd b{font-size:17px;line-height:1.2;font-variant-numeric:tabular-nums;white-space:nowrap}
+#hint{color:#fff;background:rgba(7,49,61,.6);border-radius:9px;padding:5px 11px;font-size:14px;margin:0}
+#tip{position:fixed;top:0;left:0;background:var(--ink);color:#fff;font-weight:700;font-size:15px;padding:4px 11px;border-radius:8px;pointer-events:none;white-space:nowrap;z-index:5}
+#labels button{position:fixed;top:0;left:0;background:var(--cream);font-weight:700;font-size:14px;min-height:30px;padding:2px 10px;transition:opacity .4s;box-shadow:0 2px 0 rgba(7,49,61,.4)}
+#pad{position:fixed;right:16px;bottom:190px;display:grid;gap:6px}
+#fade{position:fixed;inset:0;background:#06232c;opacity:0;pointer-events:none;transition:opacity .45s;z-index:6}#fade.on{opacity:1}
+#load{position:fixed;inset:0;background:var(--teal);color:#fff;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;padding:24px;z-index:9;transition:opacity .6s}
+#load.gone{opacity:0;pointer-events:none}
+#load h1{font-size:clamp(34px,7vw,52px);line-height:1.05;font-weight:800;margin:0}
+#load p{margin:0;max-width:46ch}
+#load div{width:min(320px,70vw);height:10px;border-radius:5px;background:var(--deep);overflow:hidden}#lbar{display:block;height:100%;width:2%;background:var(--hot);transition:width .3s}
+dialog{border:0;border-radius:18px;padding:18px;background:var(--cream);color:var(--ink);max-width:min(1060px,calc(100vw - 24px));max-height:calc(100% - 24px)}
+dialog::backdrop{background:rgba(7,49,61,.55)}
+dialog h2{margin:0 0 4px;font-size:26px;line-height:1.1;font-weight:800}dialog p{margin:0 0 12px}
+.x{float:right;background:var(--teal);color:#fff;font-weight:700}
+#seatwrap{overflow-x:auto;padding:6px 60px 10px 90px;background:#fff;border-radius:60px 14px 14px 60px}
+#seats{width:max-content}.r{display:flex;gap:4px;margin:4px 0;align-items:center}.r b{width:18px}
+.r button{width:30px;min-height:32px;padding:0;font-size:13px;background:var(--teal);color:#fff;border-radius:7px 7px 4px 4px;font-weight:700}.r button:hover{background:var(--hot);color:#231002}
+.r button:nth-child(11),.r button:nth-child(13){background:#a33a16}
+.aisle{font-size:13px;color:#4b6067;padding:3px 24px}
+#card ol{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+#card li{background:#fff;border-radius:12px;padding:12px;font-size:15px}#card svg{width:100%;height:110px;display:block;margin-bottom:8px}
+.clean #dock,.clean #info,.clean #top,.clean #ctl,.clean #snd,.clean #drawer{display:none}
+@media(min-width:1500px){#cap,#info{grid-area:1/1}#cap{max-width:580px;align-self:end}}
+[data-g=ck] #info{display:none}
+@media(max-width:1120px){#steps button{padding:4px 4px;font-size:14px}#play{padding:6px 14px;font-size:17px}}
+@media(max-width:900px){
+ #top{right:12px;top:66px}#dock{padding:8px;gap:6px}#play{min-height:46px;font-size:16px;padding:4px 14px}
+ #steps button{flex:1 1 30px;min-width:26px;min-height:46px;padding:2px 0;font-size:14px}#steps button span{display:none}#steps i{margin:4px auto 3px}#steps button::before{top:8px}#steps .on{flex:0 0 auto;padding:2px 5px}#steps .on span{display:inline}
+ .fly #play span{display:none}#rate button{min-width:44px;padding:4px 8px}#drawer{max-height:calc(100% - 300px)}
+ #hint{display:none}#rd{width:100%;justify-content:space-between}#rd div{padding:0 4px;min-width:0}#pad{bottom:270px}}
+@media(max-width:480px){#rd span{font-size:13px}#rd b{font-size:15px}#capt{font-size:20px}#capd{font-size:15px}#right button{padding:4px 11px}#dock{grid-template-columns:auto minmax(0,1fr)}#steps{grid-column:1/-1;grid-row:1}#play span,.fly #play span{display:inline}#rate{justify-self:end}.bar button{padding:4px 8px;font-size:14.5px}#subs button{font-size:14px}#seatwrap{padding-left:44px}}
+@media(max-height:560px){#info{display:none}#capd{display:none}#drawer{max-height:calc(100% - 90px)}}
+#layers{background:rgba(7,49,61,.86);color:#fff;box-shadow:none;display:none}[data-g=sim] #layers{display:flex}#layers button{font-size:14px;min-height:36px;font-weight:500}#layers button[aria-pressed=true]{background:var(--hot);color:#231002;font-weight:700}
+#simdock{display:none;background:var(--teal);color:#fff;border-radius:18px;padding:10px 12px;gap:10px 16px;align-items:center;justify-self:center;box-shadow:0 3px 0 var(--deep);max-width:1240px}
+[data-g=sim] #simdock{display:flex}[data-g=sim] #dock,[data-g=sim] #rd{display:none}
+#sclock{font-weight:800;font-size:30px;line-height:1;font-variant-numeric:tabular-nums}
+#sstat{display:flex;gap:14px;font-size:14px;color:#c4e3e8}#sstat b{color:#fff;font-size:16px;font-variant-numeric:tabular-nums}
+#sspeed{display:flex;gap:2px;background:var(--deep);border-radius:11px;padding:3px}#sspeed button{padding:4px 10px;font-weight:700}#sspeed button[aria-pressed=true]{background:#fff;color:var(--deep)}
+#sbtn{display:flex;gap:6px}#sbtn button{background:var(--deep);font-weight:700;min-height:44px}#sbtn button[aria-expanded=true]{background:#fff;color:var(--deep)}#sbtn #b-prep{background:var(--hot);color:#231002}
+#skip{background:var(--deep);font-weight:700;min-height:46px}
+.sheet{position:fixed;right:12px;top:72px;width:min(400px,calc(100vw - 24px));max-height:calc(100% - 200px);overflow:auto;background:var(--cream);border-radius:18px;padding:16px;z-index:4;box-shadow:0 3px 0 rgba(7,49,61,.35);overscroll-behavior:contain}
+#dock:has(#skip[hidden]){grid-template-columns:auto minmax(0,1fr) auto}.sheet .x+h2{padding-right:84px}.sheet>div,.sheet>p{clear:both}.sheet h2{margin:4px 0 8px;font-size:24px;line-height:1.1;font-weight:800}.sheet h3{font-size:15px;margin:14px 0 4px}.sheet p{margin:0 0 10px;font-size:15px}.sheet .do{font-weight:700;font-size:17px}
+#board{width:min(560px,calc(100vw - 24px))}
+.ticket{background:#fff;border-radius:12px;overflow:hidden;margin:0 0 10px}.th{background:var(--a);color:#fff;padding:7px 12px;font-weight:800;display:flex;justify-content:space-between;border-bottom:5px solid var(--b)}.th b{font-weight:500;font-size:14px}
+.tc{display:grid;grid-template-columns:repeat(4,auto);gap:8px 12px;padding:10px 12px}.tc div:nth-child(-n+2){grid-column:span 2}.tc span{display:block;font-size:13px;color:#4b6067;line-height:1.2}.tc b{font-size:16px;line-height:1.2;font-weight:800}
+.need{display:grid;grid-template-columns:84px 1fr;align-items:center;gap:8px;font-size:14px;margin:3px 0}.need i{height:9px;border-radius:5px;background:#ddd4bd;overflow:hidden}.need b{display:block;height:100%;background:var(--teal);border-radius:5px}.need b.bad{background:#cf4a14}
+.log,#rlog{list-style:none;margin:0;padding:0;font-size:15px}.log li{display:grid;grid-template-columns:52px 1fr;padding:4px 0;border-top:1px solid #e4dbc4}time{font-variant-numeric:tabular-nums;color:#4b6067}
+.bag button{background:var(--teal);color:#fff;font-weight:700;min-height:36px;margin-top:6px;display:block}
+.seg{display:flex;gap:3px;background:#e8e0cc;border-radius:10px;padding:3px;margin-bottom:8px}.seg button{flex:1}.seg button[aria-pressed=true]{background:var(--teal);color:#fff;font-weight:700}
+#board table{width:100%;border-collapse:collapse;background:#0b1a22;color:#fff;border-radius:12px;overflow:hidden;font-variant-numeric:tabular-nums}#board th{text-align:left;font-size:13px;color:#a9d5dc;padding:8px 8px 4px;font-weight:500}#board td{padding:6px 8px;font-size:15px;border-top:1px solid #1b3440;line-height:1.2}#board tr{cursor:pointer}#board tbody tr:hover{background:#15303c}#board small{display:block;font-size:12.5px;color:#a9bdc4;font-weight:500}.go{color:#7fe0a0}.warn{color:#ff9c74}.dim{color:#a9bdc4}
+#rf{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:10px}#rf button{background:#e8e0cc;padding:5px 4px;font-size:13px;line-height:1.25;white-space:normal}#rf b{display:block;font-size:15px;font-variant-numeric:tabular-nums}#rf button[aria-pressed=true]{background:var(--teal);color:#fff}
+#rl{display:flex;gap:10px;align-items:center}#rlisten{background:var(--hot);color:#231002;font-weight:800;min-height:44px}#rlog li{padding:7px 10px;border-radius:10px;margin:5px 0;background:#fff}#rlog .at{background:#dcebee}#rlog time{font-size:13px}
+.clean #simdock,.clean .sheet{display:none!important}
+@media(max-width:1120px){#simdock{flex-wrap:wrap;justify-content:center}}
+@media(max-width:760px){.sheet,#board{left:8px;right:8px;width:auto;top:auto;bottom:8px;max-height:52%}.panel #foot{display:none}.panel #subs,.panel #layers{display:none}
+ #simdock{gap:8px;padding:9px}#sclock{font-size:25px}#sstat{gap:9px;font-size:13px;flex:1}#sstat b{display:block;font-size:15px;line-height:1.1}#sstat span{line-height:1.15}#sspeed{width:100%}#sspeed button{flex:1;padding:4px 2px}#sbtn{width:100%;gap:4px}#sbtn button{flex:1 1 auto;padding:4px 6px;font-size:14px}}
+@media(max-width:480px){#dock:has(#skip[hidden]){grid-template-columns:auto minmax(0,1fr) auto}#dock:has(#skip[hidden]) #rate{grid-column:3}#skip{font-size:14px;padding:4px 10px;white-space:normal;line-height:1.15}#play{padding:4px 10px;font-size:15px}#dock{grid-template-columns:auto minmax(0,1fr) auto}#steps{grid-column:1/-1}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="3D model of an airliner at a small airport"></canvas>
+<div id="labels" hidden></div>
+<div id="top"><nav class="bar" id="groups" aria-label="Views"></nav><div class="bar" id="subs"></div><div class="bar" id="layers" role="group" aria-label="What to show"></div></div>
+<div id="right"><button id="ctl" aria-expanded="false" aria-controls="drawer">Controls</button><button id="snd">Sound on</button><button id="hide">Hide panels</button></div>
+<div id="drawer"><div id="segs"></div><div id="toggles"></div></div>
+<div id="pad" hidden><button class="pill" id="fwd">Forward</button><button class="pill" id="bck">Back</button></div>
+<div id="foot">
+ <div id="cap" class="off" role="status"><p id="capt"></p><p id="capd"></p></div>
+ <div id="info"><div id="rd"></div><p id="hint"></p></div>
+ <div id="simdock"><div id="sclock">07:50</div><div id="sstat"></div><div id="sspeed" role="group" aria-label="Speed"></div><div id="sbtn"><button id="b-board" aria-expanded="false">Flights</button><button id="b-radio" aria-expanded="false">Radio</button><button id="b-follow">Follow someone</button><button id="b-prep">Start pre-flight</button></div></div>
+ <div id="dock"><button id="play"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2l14 8-14 8z" fill="currentColor"/></svg><span>Start pre-flight</span></button><button id="skip">Skip to pushback</button><div id="steps" role="group" aria-label="Flight steps"></div><div id="rate"><button id="pause" aria-pressed="false">Pause</button><button id="spd" aria-label="Playback speed">1×</button></div></div>
+</div>
+<section class="sheet" id="pax" hidden aria-labelledby="paxh"><button class="x">Close</button><h2 id="paxh"></h2><div id="paxb"></div></section>
+<section class="sheet" id="board" hidden aria-labelledby="bdh"><button class="x">Close</button><h2 id="bdh">Flights</h2><div id="bdir" class="seg"><button data-d="D">Departures</button><button data-d="A">Arrivals</button></div><div class="tw"><table><thead><tr><th>Time</th><th>City</th><th>Flight</th><th>Gate</th><th>Status</th></tr></thead><tbody id="brows"></tbody></table></div></section>
+<section class="sheet" id="radio" hidden aria-labelledby="rdh"><button class="x">Close</button><h2 id="rdh">Radio</h2><div id="rf"></div><p id="rl"><button id="rlisten" aria-pressed="false">Listen out loud</button><span id="ronair" role="status"></span></p><ol id="rlog"></ol></section>
+<div id="tip" hidden></div><div id="fade"></div>
+<dialog id="seatdlg" aria-labelledby="sdh"><button class="x">Close</button><h2 id="sdh">Choose a seat</h2><p>Nose is on the left. Rows 10 and 12 (in rust) are nearest the overwing exits. Rows 8 to 18 look out over the wing.</p><div id="seatwrap"><div id="seats"></div></div></dialog>
+<dialog id="card" aria-labelledby="cdh"><button class="x">Close</button><h2 id="cdh">Puffin PB-320 safety card</h2><p>From the pocket in front of you.</p><ol>
+<li><svg viewBox="0 0 200 110"><rect x="16" y="46" width="70" height="20" rx="4" fill="#0c4a5b"/><rect x="82" y="36" width="42" height="40" rx="6" fill="#c3c8ca"/><rect x="92" y="46" width="22" height="20" rx="3" fill="#ff7a1f"/><rect x="138" y="46" width="48" height="20" rx="4" fill="#0c4a5b"/><path d="M126 56h12" stroke="#10272f" stroke-width="6"/></svg>Slide the buckle together, pull the strap tight. Lift the flap to release.</li>
+<li><svg viewBox="0 0 200 110"><path d="M30 55c0-16 10-22 30-22h100c18 0 26 12 26 22s-8 22-26 22H60c-20 0-30-6-30-22z" fill="#fff" stroke="#0c4a5b" stroke-width="4"/><path d="M84 34l22-30h12l-8 30zM84 76l22 30h12l-8-30z" fill="#8fd0d6"/><g fill="#ff7a1f"><rect x="46" y="28" width="10" height="9"/><rect x="46" y="73" width="10" height="9"/><rect x="90" y="28" width="6" height="9"/><rect x="100" y="28" width="6" height="9"/><rect x="90" y="73" width="6" height="9"/><rect x="100" y="73" width="6" height="9"/><rect x="158" y="28" width="10" height="9"/><rect x="158" y="73" width="10" height="9"/></g></svg>Eight exits: two doors at the front, two at the back, two over each wing.</li>
+<li><svg viewBox="0 0 200 110"><path d="M20 90V30h12v44h46v16z" fill="#0c4a5b"/><path d="M118 34l6 46" stroke="#8e979b" stroke-width="10"/><path d="M62 52h58" stroke="#c3cbcd" stroke-width="8"/><path d="M96 46c-16-22-34-14-34 0" stroke="#ff7a1f" stroke-width="5" fill="none"/><path d="M90 36l8 14-15-2z" fill="#ff7a1f"/></svg>For take-off and landing: tray stowed, seat upright, blind open.</li>
+<li><svg viewBox="0 0 200 110"><path d="M24 20h62v70H24z" fill="#0c4a5b"/><path d="M86 86l94 14v-10L86 62z" fill="#ffc23d"/><circle cx="120" cy="62" r="9" fill="#ff7a1f"/><path d="M118 72l22 10 18 4" stroke="#ff7a1f" stroke-width="8" fill="none" stroke-linecap="round"/></svg>Leave everything behind. Jump onto the slide, arms crossed.</li></ol></dialog>
+<div id="load"><h1>Puffin Bay Airport</h1><p>14 gates, two runways, two trains and about two thousand people with somewhere to be.</p><div><span id="lbar"></span></div><p id="ltext">Loading</p></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="js/core.js"></script>
+<script src="js/skin.js"></script>
+<script src="js/exterior.js"></script>
+<script src="js/cabin.js"></script>
+<script src="js/cockpit.js"></script>
+<script src="js/cutaway.js"></script>
+<script src="js/ap/layout.js"></script>
+<script src="js/ap/jetpath.js"></script>
+<script src="js/ap/simcore.js"></script>
+<script src="js/ap/simpeople.js"></script>
+<script src="js/ap/simland.js"></script>
+<script src="js/ap/simvillage.js"></script>
+<script src="js/ap/simedges.js"></script>
+<script src="js/ap/sim.js"></script>
+<script src="js/ap/w_core.js"></script>
+<script src="js/ap/w_props.js"></script>
+<script src="js/ap/w_land.js"></script>
+<script src="js/ap/w_gate.js"></script>
+<script src="js/ap/w_link.js"></script>
+<script src="js/ap/w_village.js"></script>
+<script src="js/ap/w_slide.js"></script>
+<script src="js/ap/w_edges.js"></script>
+<script src="js/ap/w_hall.js"></script>
+<script src="js/ap/w_jets.js"></script>
+<script src="js/airport.js"></script>
+<script src="js/ap/shops.js"></script>
+<script src="js/ap/shops2.js"></script>
+<script src="js/ap/shops3.js"></script>
+<script src="js/ap/shops4.js"></script>
+<script src="js/ap/islands.js"></script>
+<script src="js/ap/terminal.js"></script>
+<script src="js/ap/m_kit.js"></script>
+<script src="js/ap/people.js"></script>
+<script src="js/ap/m_vehicles.js"></script>
+<script src="js/ap/m_planes.js"></script>
+<script src="js/ap/m_trains.js"></script>
+<script src="js/ap/movers.js"></script>
+<script src="js/ap/radio.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/flight.js"></script>
+<script src="js/ap/app.js"></script>
+<script src="js/ap/traveller.js"></script>
+<script src="js/ap/puffin.js"></script>
+<script src="js/ap/m_floor.js"></script>
+<script src="js/ap/m_burrow.js"></script>
+<script src="js/ap/m_wrongbag.js"></script>
+<script src="js/ap/m_iso.js"></script>
+<script src="js/ap/m_hub.js"></script>
+<script src="js/ap/m_open.js"></script>
+<script src="js/ap/m_tower.js"></script>
+<script src="js/ap/m_tug.js"></script>
+<script src="js/ap/m_crew.js"></script>
+<script src="js/ap/play.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,3 @@
+const l=console.log;console.log=()=>{};process.argv[2]=94;process.argv[3]=+process.env.T||400;const s=require('./ap.js');console.log=l;const H=198;
+const h={};let n=0;for(let i=0;i<600;i++){s.step();if(i%20)continue;n++;for(const v of s.veh)if(v.on&&/^(car|taxi|van2|bus|coach|police)$/.test(v.type)&&v.path){const k=[v.lvl,Math.round((v.x-H)/30)*30,Math.round(v.z/6)*6].join();const o=h[k]=h[k]||[0,0,0];o[0]++;const sp=Math.hypot(v.x-v.px,v.z-v.pz)*10;o[1]+=sp;if(sp<1)o[2]++;}}
+for(const [k,o] of Object.entries(h).sort((a,b)=>b[1][2]-a[1][2]).slice(0,16))l(k,'avg cars',(o[0]/n).toFixed(1),'speed',(o[1]/o[0]).toFixed(1),'stopped',(o[2]/n).toFixed(1));

@@ -1,0 +1,3 @@
+const l=console.log;console.log=()=>{};const M=+process.argv[2]||16,F=process.argv[3]||'./ap.js',px=+process.argv[4]||104;process.argv[2]=px;process.argv[3]=1;const s=require(F);console.log=l;const st=new Map(),D=[];let row=[];
+for(let i=0;i<M*600;i++){s.step();for(const f of s.flights)if(f.dir==='D'){const q=st.get(f.id);if(q!==f.status){if(f.status==='Taxiing')f._t=s.t;if(f.status==='Departed'&&f._t)D.push([s.t|0,s.t-f._t|0,f._t-f.tDep|0]);st.set(f.id,f.status);}}
+ if(i%1200===1199){const c={};for(const p of s.planes)c[p.mode]=(c[p.mode]||0)+1;l(s.t|0,JSON.stringify(c),'taking off so far',D.length,'last taxi times',D.slice(-5).map(d=>d[1]).join(),'gate late',D.slice(-5).map(d=>d[2]).join(),'boarded',s.stats.board,'missed',s.stats.missed);}}
