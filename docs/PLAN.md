@@ -27,14 +27,20 @@ Hired on 24 December: seven helpers, briefs follow `docs/WORKERS.md`, each owns 
 - [x] F Manager and campaign (`m_mgr*.js`, `m_iso.js`): schedule, contracts, staff, money, modules switched on chapter by chapter
 - [x] G Traveller (`m_trav*.js`, story parts of `play.js`, `traveller.js`): repair One Flight Home on a real flight, six or more journeys in and out; moments 45/55 80 114
 
-## Second round (helpers running)
-Manager: second round done (one morning a day, quick calls, reasons page, chapters 2 to 6 and the ending run for real). Cabin: second round done (crowded aisle about 1.7 million triangles with shadows, before 3.7; medical emergency, seat puzzle, captions under the view buttons). Ground crew: driving feel, drivable service trucks. Airport team: done (days with grades, mistakes explained, cleaning team, police dog, camera in crowds, bag claim in the arrival story, Open All Hours retuned). Still in the first round: pilot, tower and maintenance, traveller.
+## State on 24 December, 22:35 UTC
+All helpers finished. Everything was played to its end by the autopilot from a clean copy, without errors: every job, the eight journeys and the four kinds of Story of a Flight (`tools/all.sh JOB...`, `jr.js`, `storytest.js`).
+Live page: version 1798151635-89a6, uploaded from commit f924835 (patch mode; upload every js file that differs, plus index.html; test from a clean `git worktree`).
 
-Live page: checkpoint uploaded 24 December 17:11 UTC from commit 27711bf, version 1798132311-7304 (patch mode; upload every js file that differs, plus index.html; test from a clean `git worktree`, not from the shared folder).
+Known weak spots:
+- Nobody has played it on a real phone, and the sound has not been heard.
+- Difficulty is tuned on an autopilot and simulated thumbs.
+- Manager: with about 56 flights a third leave late; no unbroken campaign run yet.
+- Trucks (fuel, food, water) can still be awkward for a clumsy driver near stands. Bag carts can briefly overlap in traffic.
+- The older games Quick shift, On Time, Open All Hours and Burrow were kept as they were (Open All Hours retuned).
 
 ## Finish
-- [ ] Everything played by autopilot, old games included
-- [ ] Upload, documentation brought up to date, report to the owner
+- [x] Everything played by autopilot, old games included
+- [x] Upload, documentation brought up to date, report to the owner
 
 ## Later
 Station rework (owner is thinking).
