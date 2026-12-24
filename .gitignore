@@ -2,3 +2,4 @@ node_modules/
 tools/out/
 *.new
 .DS_Store
+tools/*.txt
