@@ -119,6 +119,6 @@ TR.flow=J=>{ const K=()=>J.k,sim=()=>J.sim,TT=()=>J.T,me=()=>J.me;
  J.visit=function*(a,t,s,lines,o={}){ const q=a.front||[a.x,a.z]; K().aim(t,s,[q[0],q[1],me().y,1.1,a.name]); yield* K().prompt('Talk to '+a.name,[q[0],q[1]],{r:2}); K().setGoal(null); return yield* J.meet(a,lines,o); };
  J.unit=(kind)=>{const M=me();return sim().units.filter(u=>u.kind===kind&&!u.shut&&u.x>-160).sort((a,b)=>Math.abs(a.x-M.x)-Math.abs(b.x-M.x))[0];};
  /* buy something at the nearest real counter of that kind */
- J.buy=function*(kind,label,sub,cost=3.2){ const k=K(),M=me(),u=J.unit(kind); if(!u)return 0; const pt=[u.x,-57.4]; k.aim(label,(sub?sub+'. ':'')+u.name,[...pt,F1,1.4,u.name]); yield* k.prompt(label,pt,{r:3}); M.mode='still'; yield* k.glide(M.x,Math.max(-59.4,M.z-1.2),PI-PI,1.3); M.yaw=PI; yield* k.turnTo(Math.atan2(-(u.x-M.x),-(-62-M.z))); M.pose='hold';k.tr.pass.visible=false;AL.play('coin'); k.stat.spent=(k.stat.spent||0)+cost; k.say(u.name,'Here you go. '+cost.toFixed(2)+'.',2); yield 1.3; M.pose=M.hold||'idle';M.mode='free'; return 1; };
+ J.buy=function*(kind,label,sub,cost=3.2){ const k=K(),M=me(),u=J.unit(kind); if(!u)return 0; const pt=[u.x,-57.4]; k.aim(label,(sub?sub+'. ':'')+u.name,[...pt,F1,1.4,u.name]); yield* k.prompt(label,pt,{r:3}); M.mode='still'; yield* k.turnTo(Math.atan2(-(u.x-M.x),-(-63-M.z))); M.pose='hold';k.tr.pass.visible=false;AL.play('coin'); k.stat.spent=(k.stat.spent||0)+cost; k.say(u.name,'Here you go. '+cost.toFixed(2)+'.',2); yield 1.3; M.pose=M.hold||'idle';M.mode='free'; return 1; };
 };
 }

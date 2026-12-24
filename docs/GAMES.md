@@ -68,6 +68,14 @@ Older games: One Flight Home (`play.js`), The Floor, Burrow, Wrong Bag, On Time 
 | Airport manager, campaign (`mgr_camp`) | mgr | m_mgr_data.js, m_mgr_core.js, m_mgr_ui.js, m_mgr.js | six chapters from three gates to thirty; saved in the browser |
 | Airport manager, run it as it is (`mgr_free`) | mgr | same files | everything open, a loan, stars when you close the books |
 | Story of a Flight | story | m_story.js | works, waits for more moments |
+| One Flight Home (`home`) | trav | play.js, m_trav.js, m_travh.js | the first story, now on a real flight from whatever A gate suits |
+| The Long Evening (`tdelay`) | trav | m_travo.js | a real flight, really delayed three times; four people to help, one queue to sort; 4 endings |
+| Two Tiers (`tcake`) | trav | m_travo.js | carry a birthday cake level through an airport; 5 endings |
+| First Time (`tfirst`) | trav | m_travo.js | afraid of flying; every noise is a real phase of the flight; 5 endings |
+| Last on the List (`tstandby`) | trav | m_travo.js | standby between real flights with real empty seats; 4 endings |
+| Pip and the Window (`tchild`) | trav | m_travi.js | flying in with a small child; 4 endings |
+| The Other Yellow Suitcase (`tcase`) | trav | m_travi.js | flying in, wrong bag, clues inside; 4 endings |
+| Tight Connection (`tconnect`) | trav | m_travi.js | land at pier B, leave from pier C by air train; 4 endings |
 | First landing (`firstland`) | flight | m_pilot2.js | short final to runway exit |
 | Captain: arrival to gate (`caparr`) | flight | m_pilot2.js | descent, landing, taxi, marshaller |
 | Captain: full departure (`capdep`) | flight | m_pilot3.js | cold cockpit, clearance, engine start, taxi, take-off, climb |
@@ -78,6 +86,15 @@ Older games: One Flight Home (`play.js`), The Floor, Burrow, Wrong Bag, On Time 
 - Scenes in `m_cabin.js` (cab_greet 80, cab_bins 82, cab_doors 87), `m_cabin2.js` (cab_demo 94.5, cab_secure 95, cab_land 15, cab_bye 45), `m_cabin3.js` (cab_trolley 110, cab_bumps 112, cab_talk 113, cab_puffin 114, cab_bell 13, cab_purser). Jobs in `m_crew.js`.
 - The aircraft waits at the runway for the cabin check: `flight.holdFor={line:1}` until it is done. Cruise scenes need `plane.stay=1`; every job clears it in its `finally`.
 - Test one scene: `node moment.js "cab_trolley" "4,12" name [portrait]`, then `python3 sheet.py name`.
+
+### Traveller journeys: how they are built
+- `AL.TR.journey({id,name,line,pitch,order,ends:{key:[title,text,stars,picture]},keep,script:function*(J){...return 'key'}})` in `m_trav.js` registers the job, the menu stamps and the end card. Endings found are kept in `localStorage.pf_passport`; the menu page has a Passport button.
+- `J` is the stage. `J.k` is the usual kit, `J.T` (`kit.trav`) the real passenger: `J.T.p` person, `J.T.fl` flight. A journey is always played by a person the simulation knows, with a real seat.
+- Legs: `J.depart({t,at:'kerb'|'hall'|'gate',seat,city,fl})`, `J.kioskNow()`, `J.security()`, `J.toGate()`, `J.settle({item,coat})` (queue, scan, bridge, aisle, locker, seat, belt; false when the gate has shut), `J.fly(text,{on:phase=>{}})`, `J.arrive({seat,free,isl})`, `J.land()`, `J.leave()`, `J.down()`, `J.claim()`, `J.exitTo()`. `J.delay(seconds)` really moves the departure.
+- People: `J.actor(name or look,{s,cab})` has bones, `at`, `go`, `follow`, `pose`, `hold`; `J.seatAct` puts them in a real gate seat; `J.meet(actor,[[1,'they say'],[0,'you say'],{ask:[...]}])` is a filmed conversation and returns the choice; `J.ask` does it by phone; `J.choice` is a card.
+- By hand (`AL.TR.hands`, `m_travh.js`): `bin`, `unbin`, `belt`, `blind`, `tray`, `aisle`, `drink`, `lap`, `breathe`, `carousel`, `hug`, `search`. While one runs, `J.st` owns the camera and the finger: `J.on({cam,down,move,up,update,pose,hands,bot})`. `J.carry(mesh,{lim,rate})` is anything that must stay level while walking.
+- Moments tr_seat 80, tr_belt 55, tr_cup 114 (`m_travm.js`) use the same pieces for a real passenger of the story's flight.
+- Tools: `node jr.js tcake,tcase 900` plays journeys on autopilot and prints every step; `node hands.js bin 0.5,2,4 name [portrait] '{"bot":0}'` pictures one hands-on scene.
 
 ### Airport manager: how it is built
 - `m_mgr_data.js` (`AL.MD`): all words and numbers: airlines and their bosses, departments, modules, upgrades, policies, events, chapters. Change balance here first.
