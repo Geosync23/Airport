@@ -67,7 +67,7 @@ A.buildSim=(opt={})=>{
     const cl=run((function*(){while(p.flap>0||p.spoiler>0){p.flap=Math.max(0,p.flap-DT*.09);p.spoiler=Math.max(0,p.spoiler-DT);yield 0;}})());
     if(one){ yield* taxi(p,[[900,0,ZL],[900,0,ZL-80]],{r:34,v:12,free:1}); if(rw.R===p)rw.R=null; yield* dock(p,fl); return; } yield* taxi(p,[[880,0,ZR-14],[900,0,ZR-58],[900,0,ZL+64]],{r:45,v:13}); if(rw.R===p)rw.R=null;
     rw.xq++;p.xq=1; yield ()=>may('cross',p,fl)&&!rw.L&&!sim.planes.some(q=>q!==p&&q.on&&q.y<5&&q.v<1&&q.x>870&&q.x<930&&q.z<ZL-20&&q.z>ZL-135); rw.xq--;p.xq=0; rw.turnX=0; rw.crossing++; run((function*(){yield ()=>p.z<ZL+12||!p.on;rw.crossing--;})()); atc('twr',p,`${cs}, cross runway 09L, ground 121.7`,`${cy}, cross runway zero niner left, contact ground point seven on the other side`); plt('twr',fl,`Crossing 09L, ${cs}`,`Crossing zero niner left, ground point seven, ${cy}`);
-    let off=false; yield* taxi(p,[[900,0,ZL-80]],{v:13,roll:1,free:1}); plt('gnd',fl,`Ground, ${cs}, clear of 09L, for gate ${L.gateName(g)}`,`Ground, ${cy}, clear of zero niner left, gate ${gsay(g)}`); p.wantIn=1; yield ()=>may('taxiin',p,fl); p.wantIn=0;
+    let off=false; yield* taxi(p,[[900,0,ZL-80]],{v:13,roll:1,free:1}); plt('gnd',fl,`Ground, ${cs}, clear of 09L, for gate ${L.gateName(g)}`,`Ground, ${cy}, clear of zero niner left, gate ${gsay(g)}`); p.wantIn=1; yield ()=>may('taxiin',p,fl)&&!(sim.tow&&fl.gate<=sim.tow.g); p.wantIn=0;
     atc('gnd',p,`${cs}, taxi to gate ${L.gateName(g)} via Alpha`,`${cy}, Puffin Bay Ground, taxi to gate ${gsay(g)} via Alpha`); plt('gnd',fl,`Alpha to gate ${L.gateName(g)}, ${cs}`,`Alpha to gate ${gsay(g)}, ${cy}`); fl.status='Taxiing in';
     yield* dock(p,fl); }
   /* a stand in the real world: X,Z where the aircraft stops, s which way it faces, zA the lane it arrives on, zD the lane it is pushed on to */
@@ -107,7 +107,7 @@ A.buildSim=(opt={})=>{
   const goHome=function*(v,g,xl){yield* drive(v,outTo(v,g,xl,v.home[0],v.home[1]),{v:8});rmVeh(v);};
 
   /* a ramp worker's job: orders are generators pushed by the gate */
-  const worker=(g,k)=>{ const gx=L.gx(g),hx=gx+17+k*1.3,hz=-25.6+(k%2)*1.1; const make=function*(p){ while(1){ if(p.jobs.length){const j=p.jobs.shift();p.busy=1;yield* j(p);p.busy=0;p.act(0);} else if(Math.hypot(p.x-hx,p.z-hz)>1.5&&!p.jobs.length){p.say('Walking back to the crew point');yield* walk(p,[out(p.x>gx+3?p.x:gx-1*(p.x<gx?20:0)+rr(0,1),Math.max(p.z,2)),out(gx+19.5,Math.max(-20,p.z*.5)),out(hx,hz)]);} else {p.act(p.id%3?0:2-2).say('Waiting for the next job');yield 1.5;} } }; const p=W.staff(5,hx,hz,0,3,null,'Ramp agent, gate '+L.gateName(g)); p.make=make;p.jobs=[];p.g=make(p); return p; };
+  const worker=(g,k)=>{ const gx=L.gx(g),hx=gx+16.5+k*.85,hz=-25.6+(k%2)*1.1; const make=function*(p){ while(1){ if(p.jobs.length){const j=p.jobs.shift();p.busy=1;yield* j(p);p.busy=0;p.act(0);} else if(Math.hypot(p.x-hx,p.z-hz)>1.5&&!p.jobs.length){p.say('Walking back to the crew point');yield* walk(p,[out(p.x>gx+3?p.x:gx-1*(p.x<gx?20:0)+rr(0,1),Math.max(p.z,2)),out(gx+19.5,Math.max(-20,p.z*.5)),out(hx,hz)]);} else {p.act(p.id%3?0:2-2).say('Waiting for the next job');yield 1.5;} } }; const p=W.staff(5,hx,hz,0,3,null,'Ramp agent, gate '+L.gateName(g)); p.make=make;p.jobs=[];p.g=make(p); return p; };
   const go=(p,x,z)=>walk(p,[out(x,z)],1.1);
 
   /* ---- loading and unloading the holds ---- */
@@ -147,12 +147,12 @@ A.buildSim=(opt={})=>{
   function* gateProc(G){ const g=G.g,gx=L.gx(g); let first=true;
     while(true){ const pr=G.next; const {arr,dep}=pr; G.flight=dep; G.arr=arr; dep.gq=G.q; let p=G.plane;
       if(!G.skipIn){ /* wait for the slot, then fly in */
-        yield ()=>sim.t>=arr.tArr-(arr.long?310:sim.vector?300:185); if(!arr.long)yield ()=>sim.vector?sim.vector.room():(!rw.R||rw.R.x>-950)&&!(sim.longR&&sim.longR.x>-9500); p=mkPlane(dep.airline,G.nextReg||reg()); G.nextReg=null; G.plane=p; arr.plane=dep.plane=p;p.arr=arr;p.dep=dep; if(arr.onSpawn)arr.onSpawn(p); yield* inbound(p,arr); }
+        yield ()=>G.tow?!!G.towed:sim.t>=arr.tArr-(arr.long?310:sim.vector?300:185); if(G.towed){ /* an empty aircraft that a tug has brought from the hangar (AL.coldFlight) */ p=G.plane=G.towed;G.towed=null;G.tow=0;arr.plane=dep.plane=p;p.arr=arr;p.dep=dep; } else { if(!arr.long)yield ()=>sim.vector?sim.vector.room():(!rw.R||rw.R.x>-950)&&!(sim.longR&&sim.longR.x>-9500); p=mkPlane(dep.airline,G.nextReg||reg()); G.nextReg=null; G.plane=p; arr.plane=dep.plane=p;p.arr=arr;p.dep=dep; if(arr.onSpawn)arr.onSpawn(p); yield* inbound(p,arr); } }
       else { p=G.plane;arr.plane=dep.plane=p;p.arr=arr;p.dep=dep; }
       G.skipIn=false; yield* turn(G,arr,dep,p,first); first=false; } }
   /* passengers already sitting in the detailed aircraft when it arrives */
   const seatAt=(p,q)=>{ const s=sim.seatPos(q.row,q.col); q.path=null;q.ride=null;q.jump(s.x,3.44,s.z,6,0);P.act[q.i]=[2,2,2,7,8,2][q.id%6];P.bag[q.i]=q.id%4===0?16:0;q.keep=1;q.g=null;p.cabin.push(q);q.say('In seat '+q.seatNo); };
-  const fillCabin=(p,arr,n=arr.npax||Math.round(NP*1.2))=>{ const s=[]; for(let r=1;r<=L.cab.rows;r++)for(let c=0;c<6;c++)s.push([r,c]); for(let i=s.length;i>1;){const j=ri(i--);[s[i],s[j]]=[s[j],s[i]];} for(let k=0;k<n;k++){const q=sim.newArr(arr,s[k]);if(!q)break;q.note('Flying in from '+arr.city);seatAt(p,q);} seatCrew(p,arr); };
+  const fillCabin=(p,arr,n=arr.npax||Math.round(NP*1.2))=>{ if(arr.npax===0)return; const s=[]; for(let r=1;r<=L.cab.rows;r++)for(let c=0;c<6;c++)s.push([r,c]); for(let i=s.length;i>1;){const j=ri(i--);[s[i],s[j]]=[s[j],s[i]];} for(let k=0;k<n;k++){const q=sim.newArr(arr,s[k]);if(!q)break;q.note('Flying in from '+arr.city);seatAt(p,q);} seatCrew(p,arr); };
   const seatCrew=(p,fl)=>{ const cap=['Captain','First officer','Purser','Cabin crew','Cabin crew','Cabin crew'],z=[0,0,-12.2,-11.8,11.6,12.2]; for(let k=0;k<6;k++){const q=new Person(k<2?1:2,0,3.44,0,6);if(!q.ok)return;W.ident(q);q.kind='staff';q.need=null;q.title=cap[k]+', '+fl.no;q.keep=1;if(k<2){q.jump(k?.55:-.55,3.44,3.25-17.71+.12,6,0);q.act(2).say('Flying the aircraft');}else{q.jump(k%2?.35:-.35,3.44,z[k],6,k<4?PI:0);q.say('Looking after the cabin');}p.crew.push(q);} };
   /* THE DETAILED AIRCRAFT. There is one detailed model (cabin, cockpit, working parts). sim.focus(plane) dresses any aircraft of the simulation in it,
      seats the people who are really on board, and turns the previous one back into an ordinary aircraft. Nothing else in the simulation changes. */
@@ -173,7 +173,7 @@ A.buildSim=(opt={})=>{
       run(duty('chocks',G,function*(){ G.crew[0].jobs.push(function*(w){yield* walk(w,[out(gx+3,-24),out(gx+1.2,-14.4)],1.2);w.face(PI).act(5).say('Putting chocks at the nose wheel');yield 3;}); G.crew[1].jobs.push(function*(w){yield* walk(w,[out(gx+20,-14),out(gx+18.6,2)],1.2);w.act(5).say('Setting out cones');yield 2;}); }));
       run(duty('gpu',G,()=>spotJob(G,'gpu','gpu',()=>dep.shut,'w'))); yield* duty('bridge',G,function*(){G.jetWant=1;}); yield ()=>G.jet>.985; G.want.L1=1;G.want.CF=G.want.CA=1; run(duty('loaderF',G,()=>loaderJob(G,0,'F')));run(duty('loaderA',G,()=>loaderJob(G,1,'A'))); say(`Bridge on, gate ${L.gateName(g)}`,`Bridge is on, gate ${gsay(g)}`);
       /* make the arriving passengers and their bags */
-      const inHero=!!(p.hero&&p.cabin.length); const list=[]; const n=inHero?p.cabin.length:arr.npax||Math.round(NP*rr(.75,1.05)); arr.bags=[];
+      const inHero=!!(p.hero&&p.cabin.length); const list=[]; const n=inHero?p.cabin.length:arr.npax===0?0:arr.npax||Math.round(NP*rr(.75,1.05)); arr.bags=[];
       const conns=sim.flights.filter(f=>f.dir==='D'&&!f.board&&f.tDep-sim.t>(L.frOf(f.gate).k?270:190)&&f.tDep-sim.t<(L.frOf(f.gate).k?560:330)&&f.booked>4&&f.pax.length<L.cab.rows*6), isl0=conns.filter(f=>L.frOf(f.gate).k);
       const doBag=q=>{const c=chance(.5)&&!q.conn;if(c){const look=(R()*4294967295)>>>0;const o={look,p:q,tag:arr.code+' '+(100000+ri(899999))};arr.bags.push(o);q.bagIn={ready:0};}};
       yield 2.5; arr.status='Deplaning';arr.tOn=sim.t;

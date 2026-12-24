@@ -34,7 +34,7 @@ AL.host=(k,def)=>{ const {G,me,$}=k; let cur=null,ctx=null,res=[],t0=0;
   *title(role,name,line,t=2.6){ const e=document.createElement('div');e.className='mrole';e.innerHTML=`<small>${k.esc(role)}</small><b>${k.esc(name)}</b><span>${k.esc(line||'')}</span>`;k.pg.append(e);AL.play('pop');yield t;e.remove(); },
   scene:null, /* what the host shows while nothing is being played, e.g. {cine:()=>1} */
   /* watch the real aircraft until something happens; time runs fast after a few seconds */
-  *idle(until,text){ if(!until||until())return; cur=H.scene; k.cls('film',1); if(text)k.say('',text,3); const t0=k.time; yield ()=>until()||k.time-t0>5; if(!until()){k.G.fast=1;k.speed(6);const s0=k.sim.t;yield ()=>until()||k.sim.t-s0>700;k.speed(1);k.G.fast=0;} k.cls('film',0); cur=null; },
+  *idle(until,text,lim=700){ /* true when it happened, false when it took too long */ if(!until||until())return true; cur=H.scene; k.cls('film',1); if(text)k.say('',text,3); const t0=k.time; yield ()=>until()||k.time-t0>5; if(!until()){k.G.fast=1;k.speed(6);const s0=k.sim.t;yield ()=>until()||k.sim.t-s0>lim;k.speed(1);k.G.fast=0;} k.cls('film',0); cur=null; return !!until(); },
   total(){return res.length?res.reduce((a,r)=>a+r.score,0)/res.length:0;},
   finish(o={}){ const s=o.score===undefined?H.total():o.score,stars=o.stars===undefined?(s>=.82?3:s>=.6?2:s>=.35?1:0):o.stars; k.fade(()=>{H.clear();k.card({id:def.id,stars,title:o.title||['Not your day','Got through it','Good work','Faultless'][stars],text:o.text||'',rows:o.rows||res.slice(-7).map(r=>[r.name||r.id,Math.round(r.score*100)+'%']),art:o.art||def.art||AL.artCard(def.game)});}); } };
  H.mg=AL.MG(k,H);
