@@ -27,6 +27,11 @@ Hired on 24 December: seven helpers, briefs follow `docs/WORKERS.md`, each owns 
 - [x] F Manager and campaign (`m_mgr*.js`, `m_iso.js`): schedule, contracts, staff, money, modules switched on chapter by chapter
 - [ ] G Traveller (`m_trav*.js`, story parts of `play.js`, `traveller.js`): repair One Flight Home on a real flight, six or more journeys in and out; moments 45/55 80 114
 
+## Second round (helpers running)
+Manager: shorter days, chapters 2 to 6 tested. Cabin: fewer triangles, medical emergency, seat dispute. Ground crew: driving feel, drivable service trucks. Airport team: difficulty over shifts, cleaning team, dog handler. Still in the first round: pilot, tower and maintenance, traveller.
+
+Live page: checkpoint uploaded 24 December 17:11 UTC from commit 27711bf, version 1798132311-7304 (patch mode; upload every js file that differs, plus index.html; test from a clean `git worktree`, not from the shared folder).
+
 ## Finish
 - [ ] Everything played by autopilot, old games included
 - [ ] Upload, documentation brought up to date, report to the owner
