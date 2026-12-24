@@ -53,7 +53,7 @@ All neutral by default; `W.stop()` puts everything back.
 `core.js` (geometry and material helpers), `skin.js`, `exterior.js`, `cabin.js`, `cockpit.js`, `cutaway.js` = the detailed aircraft. `airport.js`, `shops*.js`, `islands.js`, `terminal.js`, `w_*.js` = buildings. `people.js`, `m_vehicles.js`, `m_planes.js`, `m_trains.js`, `movers.js` = everything that moves, instanced. `app.js` = airport views, tapping, cards, boards, radio, link between simulation and detailed aircraft (`heroSync`). `main.js` = start-up, sky, cameras, input, frame loop.
 
 ## Games
-`play.js` holds the player character, controls, camera, phone, story engine and menu. `m_*.js` are games registered in `AL.MODES`. See `GAMES.md`.
+`play.js` holds the player character, controls, camera, phone, story engine and menu. One Flight Home and the journeys (`m_trav*.js`) put the player in the place of a real passenger of a real flight (`kit.trav.adopt`), so queues, doors and the clock are the simulation's own. `m_*.js` are games registered in `AL.MODES`. See `GAMES.md`.
 
 ## Budget
 Wide view about 2.7 to 2.9 million triangles and 550 draw calls. Do not add much to it. Merge static geometry, instance anything repeated, allocate nothing per frame.
