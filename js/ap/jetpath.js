@@ -7,12 +7,12 @@ const A = typeof window==='undefined' ? (globalThis.AL=globalThis.AL||{}) : AL, 
 const J=Array.from({length:L.NG},(_,i)=>L.jet(i)), SILL=[-1.95,3.44,-12.76];
 A.jetPose=(i,v)=>{
   const j=J[i], k=v<0?0:v>1?1:v, l=(a,b)=>a+(b-a)*k;
-  const cab=[l(j.park[0],j.cab[0]),l(j.park[1],j.cab[1]),l(j.park[2],j.cab[2])];
+  const hd=A.jetHand&&A.jetHand.i===i?A.jetHand:null, cab=hd?hd.cab:[l(j.park[0],j.cab[0]),l(j.park[1],j.cab[1]),l(j.park[2],j.cab[2])];  // jetHand: somebody is driving this bridge by hand
   const dx=cab[0]-j.rot[0], dz=cab[2]-j.rot[2], len=Math.hypot(dx,dz);
   const mx=l(cab[0]+1.6,L.gx(i)+SILL[0]);                    // cab mouth, always 1.6 m beyond the cab centre towards the aircraft
   return {door:j.door,rot:j.rot,cab,mouth:[mx,l(cab[1],SILL[1]),cab[2]],yaw:Math.atan2(-dx,-dz),len,pitch:Math.atan2(cab[1]-j.rot[1],len)};
 };
-const cache=[], pts=(i,v)=>{ const c=cache[i]; if(c&&c.v===v) return c; const p=A.jetPose(i,v), P=[p.door,p.rot,p.cab,p.mouth], d=[0,0,0]; let n=0;
+const cache=[], pts=(i,v)=>{ const c=cache[i]; if(c&&c.v===v&&!(A.jetHand&&A.jetHand.i===i)) return c; const p=A.jetPose(i,v), P=[p.door,p.rot,p.cab,p.mouth], d=[0,0,0]; let n=0;
   for(let k=0;k<3;k++) n+=d[k]=Math.hypot(P[k+1][0]-P[k][0],P[k+1][2]-P[k][2]); return cache[i]={v,P,d,n}; };
 A.jetLen=(i,v)=>pts(i,v).n;
 A.jetPoint=(i,v,t,out={})=>{
