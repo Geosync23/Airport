@@ -25,7 +25,7 @@ Hired on 24 December: seven helpers, briefs follow `docs/WORKERS.md`, each owns 
 - [x] D Ground crew (`m_ramp*.js`, `m_baghall.js`, `m_tug.js`, `m_hub.js`, `m_vehicles.js`): driving, marshalling, loading puzzle, fuel, bridge, pushback, bag hall machines, Turnaround boss; moments 35-62, 68, 70, 84-90
 - [x] E Airport team (`m_team*.js`, `m_floor.js`, `m_open.js`, `m_wrongbag.js`): check-in, security, gate, coffee, lost and found, duty manager; moments 55 72 74 76
 - [x] F Manager and campaign (`m_mgr*.js`, `m_iso.js`): schedule, contracts, staff, money, modules switched on chapter by chapter
-- [ ] G Traveller (`m_trav*.js`, story parts of `play.js`, `traveller.js`): repair One Flight Home on a real flight, six or more journeys in and out; moments 45/55 80 114
+- [x] G Traveller (`m_trav*.js`, story parts of `play.js`, `traveller.js`): repair One Flight Home on a real flight, six or more journeys in and out; moments 45/55 80 114
 
 ## Second round (helpers running)
 Manager: second round done (one morning a day, quick calls, reasons page, chapters 2 to 6 and the ending run for real). Cabin: second round done (crowded aisle about 1.7 million triangles with shadows, before 3.7; medical emergency, seat puzzle, captions under the view buttons). Ground crew: driving feel, drivable service trucks. Airport team: difficulty over shifts, cleaning team, dog handler. Still in the first round: pilot, tower and maintenance, traveller.
