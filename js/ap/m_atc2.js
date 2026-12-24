@@ -2,7 +2,7 @@
 {
 const T=THREE,{clamp}=AL,L=AL.L,PI=Math.PI,ZL=L.rwL.z,ZR=L.rwR.z;
 const RANK=[
- {id:'del',n:'Delivery',pos:['del'],t:'Clearances',d:'Every departure needs a way out, a level and a code. Then listen to what they read back.',go:4,goal:'Give clearances that are right'},
+ {id:'del',n:'Delivery',pos:['del'],t:'Clearances and pushback',d:'Every departure needs a way out, a level and a code. Then you push it back.',goal:'Get them out of the gates'},
  {id:'gnd',n:'Ground',pos:['gnd'],t:'Pushback and taxiways',d:'Push them back, send them round and keep them from meeting nose to nose.',goal:'Keep the taxiways moving'},
  {id:'twr',n:'Tower',pos:['twr'],t:'Two runways',d:'Line up, take off, land and cross. One aircraft on a runway at a time.',goal:'One at a time on each runway'},
  {id:'app',n:'Approach',pos:['app'],t:'Radar',d:'Turn arrivals on to the final approach, three kilometres apart.',goal:'Three kilometres apart on final'},
@@ -10,24 +10,26 @@ const RANK=[
 const LV=[['Trainee','No mistakes from the pilots'],['Controller','They mishear now and then'],['Old hand','Busy, and full of surprises']];
 let rank=0; try{rank=+localStorage.getItem('pb_atc_rank')||0;}catch(e){} const cfgF={pos:{del:0,gnd:1,twr:1,app:0},lv:1};
 const setRank=r=>{rank=r;try{localStorage.setItem('pb_atc_rank',r);}catch(e){}};
-const HINT={del:[['Tap a strip. The chart shows where the city is.',6],['Odd levels for bearings 000 to 179. Even levels for the rest.',7],['Then listen. If they read back something else, tap it.',7]],
+const HINT={del:[['Every aircraft needs three things: a way out, a level and a code.',7],['Tap the first strip. I will sit next to you for two of them.',7]],
  gnd:[['Tap an aircraft, then a button. Or drag a line from it along the way you want.',7],['An amber ring means two of them will meet there. Hold one back.',7]],
  twr:[['Line up, then clear for take-off. Aircraft that land must cross 09L to get home.',7],['Two in a row going the same way need a gap. The letter on the strip says which way.',7]],
  app:[['Drag from an aircraft to turn it. Then tap Cleared approach.',7],['Leave three kilometres between them. Slow one down if you need to.',7]]};
 
 /* a mode with a desk in it. o: {id,pos,level,goal,after(stars,api)} */
-const shift=(k,o)=>{ let d=null,pend=null,ended=0; const {$}=k;
+const WAKE=400, shift=(k,o)=>{ let climb=null,dead=0,d=null,pend=null,ended=0; const {$}=k;
  const finish=()=>{ if(ended)return; ended=1; const st=d.st,s=st.safe*.6+st.flow*.4,del=o().pos.length===1&&o().pos[0]==='del'; const stars=st.safe<=0?0:s>=84&&st.near===0?3:s>=66?2:s>=40?1:0; const q=o(),nx=q.career!==undefined&&stars>0&&q.career===rank&&rank<RANK.length-1; k.fade(()=>{ d.stop(); if(nx)setRank(rank+1);
   const title=nx?'You are now on '+RANK[rank].n:st.safe<=0?'Please unplug the headset':['We do not talk about it','Everybody is still here','Good shift','Not a raised voice all shift'][stars];
-  k.card({id:q.id,stars,title,text:nx?'The supervisor puts a doughnut on your desk and moves your name one line up the board.':stars===3?'The supervisor puts a doughnut on your desk and says nothing. That is the highest honour in this room.':stars===2?'A pilot said thank you on the radio. It was on the wrong frequency, but still.':stars?'There will be a short chat about spacing.':'There will be a meeting. There will be slides at the meeting.',rows:[del?['Clearances given',st.clrs]:['Aircraft handled',st.moves],...(q.pos.includes('twr')?[['Take-offs',st.out],['Landings',st.inn]]:[]),['Scares',st.near],['Wrong readbacks caught',st.caught+(st.missed?', missed '+st.missed:'')],['Safety',Math.round(st.safe)+' of 100'],['Flow',Math.round(st.flow)+' of 100']],art:AL.artCard('atc')}); }); };
+  k.card({id:q.id,stars,title,text:nx?'The supervisor puts a doughnut on your desk and moves your name one line up the board.':stars===3?'The supervisor puts a doughnut on your desk and says nothing. That is the highest honour in this room.':stars===2?'A pilot said thank you on the radio. It was on the wrong frequency, but still.':stars?'There will be a short chat about spacing.':'There will be a meeting. There will be slides at the meeting.',rows:[...(del?[['Clearances given',st.clrs],['Pushed back',st.moves-st.clrs],['Slots made',(st.slots||0)+(st.lost?', missed '+st.lost:'')]]:[['Aircraft handled',st.moves]]),...(q.pos.includes('twr')?[['Take-offs',st.out],['Landings',st.inn]]:[]),['Scares',st.near],['Wrong readbacks caught',st.caught+(st.missed?', missed '+st.missed:'')],['Safety',Math.round(st.safe)+' of 100'],['Flow',Math.round(st.flow)+' of 100']],art:AL.artCard('atc')}); }); };
  const M={ownCam:1,noAbove:1,cast:{look:AL.atcLook,pack:0,at:{x:L.H-1.1,z:-243,yaw:.5}},preview(){k.tr.bag.visible=false;},
  view:()=>d?d.view():'Window',toggle(){if(d)d.toggle();},
- start(){ ended=0; const q=o(); d=AL.ATC(k,{pos:q.pos,level:q.lv,secs:q.secs||(q.pos.length===1&&q.pos[0]==='del'?210:q.pos.length>2?380:300)}); k.stat.bag=1; k.aim(q.goal||'Keep them moving',''); Object.assign(k.me,{x:-120,y:31.5,z:-76.5,yaw:PI,mode:'still',lvl:3}); d.start(); if(q.pos.includes('twr')&&q.pos.length===1){d.win=1;}
+ /* early in the morning nothing moves yet: let the airport wake up while you climb the stairs */
+ start(){ ended=0;dead=0; Object.assign(k.me,{x:-120,y:31.5,z:-76.5,yaw:PI,mode:'still',lvl:3}); if(k.sim.t<WAKE-20){climb={t0:k.sim.t,u:0,a:2.4};k.stat.bag=1;k.aim('Climbing the tower','214 steps. No lift.');return;} M.go(); },
+ go(){ if(dead)return; const q=o(); d=AL.ATC(k,{pos:q.pos,level:q.lv,odd:q.pos.includes('del')?1:0,push:q.pos.length===1&&q.pos[0]==='del'?1:0,secs:q.secs||(q.pos.length===1&&q.pos[0]==='del'?175:q.pos.length>2?380:300)}); k.stat.bag=1; k.aim(q.goal||'Keep them moving',''); Object.assign(k.me,{x:-120,y:31.5,z:-76.5,yaw:PI,mode:'still',lvl:3}); d.start(); if(q.pos.includes('twr')&&q.pos.length===1){d.win=1;}
   k.run((function*(){ d.say('Supervisor',['You have the frequency. Try not to break anything.','The last shift left you a sandwich and a queue.','Good morning. They are all yours.'][Math.floor(Math.random()*3)]); yield 5; for(const p of q.pos)if(q.pos.length<3||p==='app')for(const [t,s] of HINT[p]){ if(ended)return; d.say('Supervisor',t); yield s; } if(q.pos.length>2)d.say('Supervisor','The tabs at the top change frequency. The number is how many are waiting.'); })()); },
- end(){ if(d)d.stop(); d=null; $('pmode').innerHTML=''; },
+ end(){ climb=null;dead=1; if(d)d.stop(); d=null; $('pmode').innerHTML=''; },
  clock:()=>d?[Math.floor(Math.max(0,d.st.t)/60)+':'+String(Math.floor(Math.max(0,d.st.t)%60)).padStart(2,'0'),(d.cfg.pos.length===1&&d.cfg.pos[0]==='del'?d.st.clrs+' cleared':d.st.moves+' handled'),d.st.t/d.st.T,d.st.t<30]:['','',1,0],
- update(dt){ if(!d||ended)return; d.update(dt); if(d.st.t<=0||d.st.safe<=0)finish(); },
- camera(dt,...a){return d?d.camera(dt,...a):50;},drag(x,y){d&&d.drag(x,y);},zoom(f){d&&d.zoom(f);},tap(){d&&d.tap();},focus(q){q.set(-120,32,-78);},pose:()=>'idle',bot(dt,b){d&&d.bot(dt,b);},
+ update(dt){ if(climb){ const t0=performance.now(); do k.sim.skip(.5); while(performance.now()-t0<20&&k.sim.t<WAKE); k.aim('Climbing the tower','Step '+Math.min(214,Math.round((k.sim.t-climb.t0)/(WAKE-climb.t0)*214))+' of 214'); if(k.sim.t>=WAKE){climb=null;k.fade(()=>M.go());} return; } if(!d||ended)return; d.update(dt); if(d.st.t<=0||d.st.safe<=0)finish(); },
+ camera(dt,...a){ if(climb){const c=climb,[pos,tgt]=a;c.u+=(clamp((k.sim.t-c.t0)/(WAKE-c.t0))-c.u)*Math.min(1,dt*3);c.a+=dt*.22;const y=5+c.u*27;pos.set(-120+Math.sin(c.a)*34,y+3,-78+Math.cos(c.a)*34);tgt.set(-120,y,-78);return 52;} return d?d.camera(dt,...a):50;},drag(x,y){d&&d.drag(x,y);},zoom(f){d&&d.zoom(f);},tap(){d&&d.tap();},focus(q){q.set(-120,32,-78);},pose:()=>'idle',bot(dt,b){d&&d.bot(dt,b);},
  get state(){return d?d.state():{};},ref:()=>d}; return M; };
 
 /* ---- career: one rung at a time */
