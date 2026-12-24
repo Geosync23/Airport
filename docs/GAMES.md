@@ -147,6 +147,8 @@ Older games: One Flight Home (`play.js`), The Floor, Burrow, Wrong Bag, On Time 
 ### Ground crew: how it is built
 - `AL.RAMP(k)` (`m_ramp.js`) is the shared kit. `R.rig(vehicle)` drives any real vehicle, with carts and suitcases; `R.wheel(moment, ()=>rig)` adds stick, camera and view button. Every moment calls `R.wipe()` in `end`.
 - Driving: stick up is speed, sideways is steering. The rig brakes by itself for corners, vehicles, people and aircraft, and helps along the guide line or the lane while the thumb is near the middle. People standing in the way step aside. Two vehicles nose to nose: `sim.yieldTo.wait` lets the other one go first.
+- Stuck: the rig backs out by itself, then `Q.stuck` shows the button "Get me out" (`Q.rescue()`); moving about for 12 s without getting anywhere counts too. Test driving with `tools/thumb.js` (a clumsy thumb through real touches, prints lane error, stops, clips and a trace of drives that never arrive).
+- `m_ramp5.js`: `ROUND` is the engine behind Fueller, Caterer, Water and toilets and Pushback: orders of real flights, choice from above, drive, moment, refill at the depot.
 - `R.take(ctx,H,kind)` claims a job of the turnaround (`R.JOB[kind]` in `m_ramp2.js` is what the vehicle does); `h.ready`, then `h.finish()`. `R.leg(ctx,H,'inF')` takes a stretch of road with a loaded train.
 - `R.place` (drag real things to where they belong), `R.valve` (hold in the green), `R.cord` (hose or cable), `R.spray`, `R.see` (scene from a fixed camera).
 - Moments: marshal 35, chocks 38, bridge 40, unload 50, haul 55, service 58, fuel 60, cater 62, sorter 68, load 70, latebags 84, doors 86, push 90. `AL.RAMP_DRIVE(k,mg,H,{get})` makes a moment out of any drive, `AL.BAGHALL(k,mg,H,options)` out of any minute in the bag hall.
