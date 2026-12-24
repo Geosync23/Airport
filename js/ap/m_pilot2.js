@@ -8,10 +8,10 @@ const board=function*(k,ctx,o={}){ const sim=k.sim; let p=null; yield ()=>!!(p=c
 const fast=(k,on,n=4)=>{ if(k.G.fast!==(on?1:0)){k.G.fast=on?1:0;k.speed(on?n:1);} };
 const flown=f=>f.log.n?f.log.in/f.log.n:0;
 /* shared shape of a flying moment: the host asks the current controls for everything */
-const wrap=run=>(k,mg,H)=>{ let c=null; const m={ownCam:1,noAbove:1,*run(ctx){ return yield* run(ctx,{k,mg,H,sim:k.sim,set c(v){c=v;},get c(){return c;}}); },
+const wrap=run=>(k,mg,H)=>{ let c=null,W=null; const m={ownCam:1,noAbove:1,*run(ctx){ W={k,mg,H,sim:k.sim,fin:null,set c(v){c=v;},get c(){return c;}}; return yield* run(ctx,W); },
  update(dt){if(c)c.update(dt);},camera(...a){return c?c.camera(...a):60;},focus(v){if(c)c.focus(v);},drag(x,y){if(c)c.drag(x,y);},zoom(q){if(c)c.zoom(q);},view(){return c?c.view():'';},toggle(){if(c)c.toggle();},tap(){return 0;},bot(dt,b){if(c)c.bot(dt,b);},clock(){return c&&c.clock?c.clock():[k.sim.hm(k.sim.clock),'On time',1,0];},
  get state(){const f=c&&c.f;return f?{ph:f.phase,x:f.p.x|0,y:+f.p.y.toFixed(1),z:+f.p.z.toFixed(1),v:+f.p.v.toFixed(1),mode:f.p.mode,A:f.A,dev:f.dev,rem:f.rem,coffee:f.coffee}:1;},
- end(){ if(c)c.end();c=null;fast(k,0); }}; Object.defineProperty(m,'view',{get:()=>c?()=>c.view():undefined}); return m; };
+ end(){ if(W&&W.fin)W.fin(); if(c)c.end();c=null;fast(k,0); }}; Object.defineProperty(m,'view',{get:()=>c?()=>c.view():undefined}); return m; };
 AL.pilotKit={board,wrap,fast,planeOf,HAT};
 
 /* the co-pilot does what you forget, and says so */
@@ -102,7 +102,7 @@ AL.moment({id:'p_medic',game:'flight',role:'Captain',name:'Is there a doctor?',l
   H.mg.flash(good?'Right call':'Hmm',good?'#b9f5cf':'#ffb9a4'); c.say(good?q.why:'They got worse. We are turning back after all, twenty minutes late.',4.4); yield 3.4; return {score:good?1:.1,note:good?q.why:'Should have turned back'}; })});
 
 /* ================================================================ jobs */
-const spawnArr=function*(H,ctx,o={}){ const k=H.k,sim=k.sim; const a=yield* AL.getFlight(k,{dir:'A',min:o.long?325:190,max:900,test:(f,G)=>f.gate<14&&(!G.plane||!G.plane.on||G.plane.out||o.any)}); if(o.long)a.long=1; ctx.arr=a;ctx.fl=null;ctx.G=sim.gates[a.gate]; const have=()=>planeOf(sim,a)&&planeOf(sim,a).mode==='air'&&planeOf(sim,a).arr===a; yield* AL.hurry(k,have,`${a.no} from ${a.city} is on its way in`,o.speed||10); const p=planeOf(sim,a); p.keepFocus=0; return {arr:a,plane:p,G:ctx.G,fl:null}; };
+const spawnArr=function*(H,ctx,o={}){ const k=H.k,sim=k.sim; const a=yield* AL.getFlight(k,{dir:'A',min:o.long?325:190,max:900,test:(f,G)=>f.gate<14&&(!G.plane||!G.plane.on||G.plane.out||o.any)}); if(o.long)a.long=1; ctx.arr=a;ctx.fl=null;ctx.G=sim.gates[a.gate]; const have=()=>planeOf(sim,a)&&planeOf(sim,a).mode==='air'&&planeOf(sim,a).arr===a; k.G.cine=true; yield* AL.hurry(k,have,`${a.no} from ${a.city} is on its way in`,o.speed||10); k.G.cine=false; const p=planeOf(sim,a); p.keepFocus=0; return {arr:a,plane:p,G:ctx.G,fl:null}; };
 const best=()=>{try{const b=+localStorage.getItem('pf_fpm');return b?[['Softest ever',b+' ft a minute']]:[];}catch(e){return [];}};
 AL.job({id:'firstland',game:'flight',name:'First landing',line:'One minute, one runway',pitch:'You are on final approach with Juno in the right-hand seat. Keep the bird on the diamond, then pull back gently and let the wheels kiss the runway.',order:1,go:'I have control',cast:{look:HAT,pack:0},
  script:function*(H,ctx){ const k=H.k; yield* H.title('Captain','First landing','Runway 09 right, light wind'); const q=yield* spawnArr(H,ctx,{any:1}); const r=yield* H.play('p_land',{...q,first:1,title:'Your first landing'}); const g=r.gr; H.finish({score:r.score,title:g?g.name:'Down, at least',text:r.score>.8?'Somebody in row twelve started clapping. For once they were right.':r.score>.55?'Everybody walked off. That is the job.':'Juno says every landing you can write about is a good one.',rows:[...(g?g.rows:[]),...best()]}); }});

@@ -164,6 +164,17 @@ const lipS=x=>2.47+.09*AL.smooth(.6,1.15,Math.abs(x)), lipY=x=>4.558-.095*Math.p
 const K={list:[],W:1024,H:1024,cw:64,ch:42}; K.cv=document.createElement('canvas'); K.cv.width=K.W; K.cv.height=K.H; K.ctx=K.cv.getContext('2d'); K.ctx.fillStyle='#0c0e0f'; K.ctx.fillRect(0,0,K.W,K.H);
 K.tex=new T.CanvasTexture(K.cv); K.tex.colorSpace=T.SRGBColorSpace; K.tex.anisotropy=8;
 const kFaces=[], AMB='#ffab2e',WH='#f3f6f4',GR='#3df07a',BL='#4cc8ff',RD='#ff3b2a';
+/* AL.CK: the cockpit as a working machine, for games. While CK.on is set the batteries, external power, APU, generators, inertial reference and pumps decide what lights up.
+   CK.btn[name] = pushbutton state (name, then name#2 ... in building order), CK.tap[name] = mesh to press, CK.scr = screens, CK.pressed(name) is told about every press. */
+const CK=AL.CK={on:0,btn:{},tap:{},scr:{},ext:0,extAvail:1,apuM:0,ir:[1,1,1],irSel:[1,1,1],up:9,power:2,S:null,irRate:1/26,
+  reg(o,n,k){ let q=n,i=1; while(CK[o][q])q=n+'#'+(++i); CK[o][q]=k; return q; },
+  off(n){ return !!(CK.btn[n]&&CK.btn[n].on); },
+  /* everything dark, as after a night on the stand */
+  cold(S,extra=[]){ CK.on=1;CK.ext=0;CK.extAvail=1;CK.apuM=0;CK.ir=[0,0,0];CK.irSel=[0,0,0];CK.up=0;CK.power=0;S.apu=S.apuBleed=0;S.nav=S.beacon=S.strobe=S.landing=S.taxi=0;S.seatbelt=0; for(const n of ['BAT 1','BAT 2','L TK 1','L TK 2','CTR 1','CTR 2','R TK 1','R TK 2',...extra])if(CK.btn[n])CK.btn[n].on=true; for(const q of CK.K.list)q.sig=null; },
+  /* back to a normal, powered cockpit */
+  normal(){ CK.on=0;CK.power=2;CK.up=9;CK.ir=[1,1,1];CK.irSel=[1,1,1]; for(const q of CK.K.list){q.on=!!q.o.on;q.sig=null;} CK.pressed=null;CK.mc=null; },
+  step(dt,S){ if(!CK.on)return; const bat=!CK.off('BAT 1')||!CK.off('BAT 2'); if(CK.apuM&&bat&&CK.apuS)S.apu=Math.min(1,S.apu+dt/11);else if(!CK.apuM){S.apu=Math.max(0,S.apu-dt/5);CK.apuS=0;} const gen=S.apu>.95||S.n2[0]>50||S.n2[1]>50; if(gen&&CK.ext&&CK.drop)CK.ext=0; const pw=CK.ext||gen?2:bat?1:0; if(pw!==CK.power){if(pw===2)CK.up=0;CK.power=pw;for(const q of CK.K.list)q.sig=null;} if(pw===2)CK.up+=dt; if(pw<2)S.apuBleed=0; for(let i=0;i<3;i++)CK.ir[i]=CK.irSel[i]&&pw?Math.min(1,CK.ir[i]+dt*CK.irRate):0; } };
+CK.K=K;
 /* o: {t:(S,on)=>[text,colour]|null, b:same, on, tap, w, h} ; frame = matrix of the panel plane */
 const korry=(bag,frame,parent,x,y,z,o={})=>{
   const w=o.w||.0205,h=o.h||.0185,i=K.list.length,col=i%16,row=Math.floor(i/16);
@@ -171,9 +182,9 @@ const korry=(bag,frame,parent,x,y,z,o={})=>{
   const g=new T.PlaneGeometry(w,h),uv=g.attributes.uv; for(let k=0;k<4;k++) uv.setXY(k,(col+.03+.94*uv.getX(k))*K.cw/K.W,1-(row+1-.03-.94*uv.getY(k))*K.ch/K.H);
   kFaces.push([g,frame.clone().multiply(M(x,y,z+.0088))]);
   const st={o,on:!!o.on,sig:null,col,row}; K.list.push(st);
-  touch(parent,frame.clone().multiply(M(x,y,z+.008)),w+.004,h+.004,.016,o.label||'Pushbutton',()=>{ play('click'); if(o.tap) o.tap(S0,st); else st.on=!st.on; });
+  const nm=CK.reg('btn',o.label||'Pushbutton',st); CK.reg('tap',nm,touch(parent,frame.clone().multiply(M(x,y,z+.008)),w+.004,h+.004,.016,o.label||'Pushbutton',()=>{ play('click'); if(o.tap) o.tap(S0,st); else st.on=!st.on; if(CK.pressed)CK.pressed(nm,st); }));
   return st; };
-K.draw=S=>{ let ch=false; for(const k of K.list){ const a=k.o.t?k.o.t(S,k.on):null,b=k.o.b?k.o.b(S,k.on):null,sig=(a||'')+'|'+(b||''); if(sig===k.sig) continue; k.sig=sig; ch=true;
+K.draw=S=>{ let ch=false; const dk=CK.on&&!CK.power; for(const k of K.list){ const a=!dk&&k.o.t?k.o.t(S,k.on):null,b=!dk&&k.o.b?k.o.b(S,k.on):null,sig=(a||'')+'|'+(b||''); if(sig===k.sig) continue; k.sig=sig; ch=true;
     const c=K.ctx,x=k.col*K.cw,y=k.row*K.ch; c.fillStyle='#0e1112'; c.fillRect(x,y,K.cw,K.ch); c.textAlign='center'; c.textBaseline='middle'; c.strokeStyle='#23282b'; c.lineWidth=1; c.strokeRect(x+2,y+2,K.cw-4,K.ch-4);
     [[a,.29],[b,.73]].forEach(([q,f])=>{ if(!q) { c.fillStyle='#1a1e20'; c.fillRect(x+9,y+K.ch*f-1,K.cw-18,2); return; } c.fillStyle=q[1]; c.font=`700 ${q[0].length>5?13:16}px Arial`; c.fillText(q[0],x+K.cw/2,y+K.ch*f+1,K.cw-8); if(q[2]){ c.strokeStyle=q[1]; c.strokeRect(x+5,y+K.ch*f-9,K.cw-10,18); } }); }
   if(ch) K.tex.needsUpdate=true; };
@@ -203,7 +214,7 @@ const gearLever=new T.Group(); const gearLts=[];
   mp.box('panel',DK,2.1,.4,.03,0,-.02,-.02);
   const du=(x,y,s,d,label,fn)=>{ const f=s/2+.014; for(const [w,h,a,b] of [[2*f,.016,0,f-.006],[2*f,.016,0,-f+.006],[.016,2*f,f-.006,0],[.016,2*f,-f+.006,0]]) mp.rbox('panel',0x33383b,w,h,.02,x+a,y+b,.008,.005); mp.box('panel',0x050607,s,s,.004,x,y,.001);
     for(const a of [-1,1]) for(const b of [-1,1]) mp.screw(x+a*(f-.006),y+b*(f-.006),.018,.003);
-    const m=add(new T.PlaneGeometry(s,s),d.m,main); m.position.set(x,y,.0045); AL.tap(m,label,fn||(()=>play('click'))); return m; };
+    const m=add(new T.PlaneGeometry(s,s),d.m,main); m.position.set(x,y,.0045); AL.tap(m,label,fn||(()=>play('click'))); if(x<=0)CK.scr[d===D.pfd?'pfd':d===D.nd?'nd':d===D.ew?'ew':'sd']=m; return m; };
   for(const k of [-1,1]){ du(k*.80,.15,.207,D.pfd,'Primary flight display'); du(k*.565,.15,.207,D.nd,'Navigation display: change range',()=>{ ndR=(ndR+1)%5; play('click'); });
     for(const [x,c] of [[.955,0],[.80,.3],[.66,-.4],[.59,.6],[.47,.9]]) mp.knob(k*x,-.042,.001,.0115,.017,0x23272a,c);
     for(let i=0;i<6;i++) mp.cyl('panel',0x15181a,.003,.002,k*1.02+(i%3-1)*.011,.16+(i<3?.006:-.006),.001,Math.PI/2,0,6); mp.rbox('panel',0x54666f,.11,.15,.01,k*1.035,.15,.0,.004); for(let i=0;i<6;i++) for(let j=0;j<5;j++) mp.cyl('panel',0x15181a,.0032,.002,k*1.035+(j-2)*.016,.1+i*.02,.006,Math.PI/2,0,6);
@@ -289,9 +300,9 @@ const levers={};
   lev('flap',.15,3.38,q=>{ q.box('metal',0xaab1b3,.008,.018,.1,0,0,.12); q.rbox('panel',0xe4e7e4,.052,.02,.022,0,0,.182,.007,0,0,0,2); q.rbox('panel',0xe4e7e4,.02,.016,.03,0,0,.168,.005); },'Flap lever',()=>{ S0.flapLever=(S0.flapLever+1)%5; play('latch'); });
   lev('spd',-.15,3.38,q=>{ q.box('metal',0xaab1b3,.008,.018,.1,0,0,.12); q.rbox('panel',0xe4e7e4,.04,.018,.024,0,0,.178,.006,0,0,0,2); q.rbox('panel',0x3a4044,.014,.02,.02,0,0,.19,.004); },'Speed brake lever: arm',()=>{ if(S0.spoiler<.05) S0.spoilerArmed=S0.spoilerArmed?0:1; play('latch'); });
   const pk=lev('park',0,3.465,q=>{ q.cyl('panel',0x23272a,.02,.014,0,0,.128,Math.PI/2,0,24); q.rbox('panel',0xe4e7e4,.012,.046,.016,0,0,.142,.005); },'Parking brake',()=>{ S0.parkBrake=S0.parkBrake?0:1; play('latch'); });
-  for(const k of [-1,1]){ const i=k<0?0:1; const g=new T.Group(); g.position.set(k*.062,pv(3.23),.002); ped.add(g); const q=new Bag(); q.bar('metal',0xb9c0c2,.0038,[0,0,0],[0,0,.024]); q.rbox('metal',0xd8dbd8,.013,.009,.014,0,0,.028,.003); q.build(mats,g).forEach(m=>AL.tap(m,'Engine master switch '+(i+1),()=>{ S0.engMaster[i]=S0.engMaster[i]?0:1; play('latch'); })); levers['m'+i]=g; const gu=new Bag(); for(const s of [-1,1]) gu.box('panel',0xc9423a,.003,.034,.022,k*.062+s*.014,pv(3.23),.011); gu.build(mats,ped);
+  for(const k of [-1,1]){ const i=k<0?0:1; const g=new T.Group(); g.position.set(k*.062,pv(3.23),.002); ped.add(g); const q=new Bag(); q.bar('metal',0xb9c0c2,.0038,[0,0,0],[0,0,.024]); q.rbox('metal',0xd8dbd8,.013,.009,.014,0,0,.028,.003); q.build(mats,g).forEach(m=>AL.tap(m,'Engine master switch '+(i+1),()=>{ if(CK.master){CK.master(i);play('latch');return;} S0.engMaster[i]=S0.engMaster[i]?0:1; play('latch'); }));CK.tap['master '+(i+1)]=g; levers['m'+i]=g; const gu=new Bag(); for(const s of [-1,1]) gu.box('panel',0xc9423a,.003,.034,.022,k*.062+s*.014,pv(3.23),.011); gu.build(mats,ped);
     korry(kBag,pedF,root,k*.062,pv(3.283),.001,{w:.026,h:.014,label:'Engine '+(i+1)+' status',t:()=>K.test?['FIRE',RD]:null,b:()=>null,tap(){}}); }
-  { const g=new T.Group(); g.position.set(0,pv(3.232),.001); ped.add(g); const q=new Bag(); q.knob(0,0,0,.0145,.02,0x23272a,0); q.rbox('panel',0x3a4044,.007,.03,.01,0,0,.022,.002); q.build(mats,g).forEach(m=>AL.tap(m,'Engine mode selector',()=>{ S0.engMode=S0.engMode?0:1; play('click'); })); levers.mode=g; }
+  { const g=new T.Group(); g.position.set(0,pv(3.232),.001); ped.add(g); const q=new Bag(); q.knob(0,0,0,.0145,.02,0x23272a,0); q.rbox('panel',0x3a4044,.007,.03,.01,0,0,.022,.002); q.build(mats,g).forEach(m=>AL.tap(m,'Engine mode selector',()=>{ S0.engMode=S0.engMode?0:1; play('click'); if(CK.pressed)CK.pressed('mode'); })); levers.mode=g; CK.tap.mode=g; }
 }
 let trim=0;
 
@@ -299,6 +310,7 @@ let trim=0;
 const ovL=1.0, ovA=Math.atan2(.95,.345), ovF=M(0,5.285,3.41,ovA);   // local x right, y aft and up, z towards the pilots
 {
   const W=.86, b=new Bag(), lb=[]; const mods=[], text=[]; const mod=(t,x,y,w,h)=>mods.push([t,x,y,w,h]);
+  const irK=[]; levers.ir=irK;
   const KB=(x,y,label,o={})=>{ text.push([label,x,y+.0165]); korry(b,ovF,root,x,y,.001,{label,...o}); };
   const row=(names,x,y,dx,f=()=>({}))=>names.forEach((n,i)=>KB(x+i*dx,y,n,f(n,i)));
   const fault=(S,on)=>on?['FAULT',AMB]:null, gen=i=>({t:S=>S.n2[i]<50?['FAULT',AMB]:null,b:offB}), pk=i=>({t:S=>null,b:offB}), pump=i=>({t:null,b:offB});
@@ -309,19 +321,19 @@ const ovL=1.0, ovA=Math.atan2(.95,.345), ovF=M(0,5.285,3.41,ovA);   // local x r
   // side columns
   mod('WIPER',-.34,-.445,.16,.085); mod('CALLS',-.34,-.352,.16,.085); mod('OXYGEN',-.34,-.265,.16,.075); mod('RCDR',-.34,-.18,.16,.08); mod('GPWS',-.34,-.095,.16,.075); mod('EMER ELEC PWR',-.34,.0,.16,.1); mod('EVAC',-.34,.1,.16,.085); mod('FLT CTL',-.34,.19,.16,.08); mod('ADIRS',-.34,.35,.16,.225);
   mod('WIPER',.34,-.445,.16,.085); mod('INT LT',.34,-.35,.16,.09); mod('CARGO HEAT',.34,-.255,.16,.085); mod('CARGO SMOKE',.34,-.16,.16,.09); mod('VENTILATION',.34,-.06,.16,.09); mod('ENG MAN START',.34,.035,.16,.085); mod('FLT CTL',.34,.13,.16,.09); mod('VOICE RCDR',.34,.225,.16,.085); mod('AUDIO 3 / RMP 3',.34,.365,.16,.18);
-  const sw=(x,y,label,key,fn)=>{ text.push([label,x,y+.023]); const g=new T.Group(); g.position.set(x,y,.001); const q=new Bag(); q.toggle(0,0,0,1,0xe4e7e4); q.build(mats,g); ov.add(g); lb.push([g,key]); touch(ov,M(x,y,.012),.022,.036,.024,label+' lights',()=>{ fn(S0); play('click'); }); };
+  const sw=(x,y,label,key,fn)=>{ text.push([label,x,y+.023]); const g=new T.Group(); g.position.set(x,y,.001); const q=new Bag(); q.toggle(0,0,0,1,0xe4e7e4); q.build(mats,g); ov.add(g); lb.push([g,key]); CK.reg('tap','sw '+label,touch(ov,M(x,y,.012),.022,.036,.024,label+' lights',()=>{ fn(S0); play('click'); if(CK.pressed)CK.pressed('sw '+label); })); };
   const ov=new T.Group(); ov.applyMatrix4(ovF); root.add(ov);
   sw(-.225,-.452,'STROBE',S=>S.strobe,S=>S.strobe=S.strobe?0:1); sw(-.185,-.452,'BEACON',S=>S.beacon,S=>S.beacon=S.beacon?0:1); sw(-.145,-.452,'NAV',S=>S.nav,S=>S.nav=S.nav?0:1); sw(-.095,-.452,'LAND',S=>S.landing,S=>S.landing=S.landing?0:1); sw(-.055,-.452,'TAXI',S=>S.taxi,S=>S.taxi=S.taxi?0:1); sw(-.025,-.452,'RWY',S=>S.taxi,S=>S.taxi=S.taxi?0:1);
-  KB(.027,-.452,'MASTER',{t:null,b:S=>S.apu>.02?['ON',BL]:null,tap(S){S.apu=S.apu>.02?0:1;}}); KB(.063,-.452,'START',{t:S=>S.apu>.95?['AVAIL',GR]:null,b:S=>S.apu>.02&&S.apu<.95?['ON',BL]:null});
+  KB(.027,-.452,'MASTER',{t:null,b:S=>(CK.on?CK.apuM:S.apu>.02)?['ON',BL]:null,tap(S){if(CK.on)CK.apuM=CK.apuM?0:1;else S.apu=S.apu>.02?0:1;}}); KB(.063,-.452,'START',{t:S=>S.apu>.95?['AVAIL',GR]:null,b:S=>(CK.on?CK.apuS&&S.apu<.95:S.apu>.02&&S.apu<.95)?['ON',BL]:null,tap(){if(CK.on&&CK.apuM&&CK.power)CK.apuS=1;}});
   sw(.115,-.452,'SEATBELT',S=>S.seatbelt,S=>{S.seatbelt=S.seatbelt?0:1; play('chime');}); sw(.155,-.452,'NO SMKG',()=>1,()=>{}); sw(.195,-.452,'EMER EXIT',()=>1,()=>{}); sw(.255,-.452,'CABIN',S=>S.cabin,S=>S.cabin=((S.cabin|0)+1)%3);
   row(['WING','ENG 1','ENG 2'],-.2,-.36,.045,()=>({b:onB})); row(['PROBE','L WSHLD','R WSHLD'],-.04,-.36,.04,()=>({b:onB})); KB(.27,-.36,'DITCHING',{b:onB}); KB(.232,-.36,'MODE SEL',{t:fault}); 
-  row(['PACK 1','ENG1 BLEED','APU BLEED','ENG2 BLEED','PACK 2'],-.17,-.258,.085,(n,i)=>i===2?{t:null,b:S=>S.apuBleed>.05?['ON',BL]:null,tap(S){S.apuBleed=S.apuBleed>.05?0:1;}}:pk(i)); KB(.0,-.292,'RAM AIR',{b:onB}); KB(-.225,-.292,'HOT AIR',pump());
-  row(['BAT 1','BAT 2','AC ESS','BUS TIE','GALY & CAB'],-.17,-.035,.085,()=>({b:offB})); row(['IDG 1','GEN 1','APU GEN','GEN 2','IDG 2'],-.17,-.083,.085,(n,i)=>i===1?gen(0):i===3?gen(1):{b:offB}); row(['COMMERC','EXT PWR'],-.09,-.128,.09,(n,i)=>i?{t:S=>S.phase==='gate'&&S.apu<.9?['AVAIL',GR]:null,b:S=>null}:{b:offB});
+  row(['PACK 1','ENG1 BLEED','APU BLEED','ENG2 BLEED','PACK 2'],-.17,-.258,.085,(n,i)=>i===2?{t:null,b:S=>S.apuBleed>.05?['ON',BL]:null,tap(S){if(CK.on&&S.apu<.95)return;S.apuBleed=S.apuBleed>.05?0:1;}}:pk(i)); KB(.0,-.292,'RAM AIR',{b:onB}); KB(-.225,-.292,'HOT AIR',pump());
+  row(['BAT 1','BAT 2','AC ESS','BUS TIE','GALY & CAB'],-.17,-.035,.085,()=>({b:offB})); row(['IDG 1','GEN 1','APU GEN','GEN 2','IDG 2'],-.17,-.083,.085,(n,i)=>i===1?gen(0):i===3?gen(1):{b:offB}); row(['COMMERC','EXT PWR'],-.09,-.128,.09,(n,i)=>i?{t:S=>CK.on?(CK.extAvail&&!CK.ext?['AVAIL',GR]:null):S.phase==='gate'&&S.apu<.9?['AVAIL',GR]:null,b:S=>CK.on&&CK.ext?['ON',BL]:null,tap(){if(CK.on&&CK.extAvail)CK.ext=CK.ext?0:1;}}:{b:offB});
   row(['L TK 1','L TK 2','CTR 1','MODE','CTR 2','R TK 1','R TK 2'],-.195,.043,.065,pump); row(['ENG 1','RAT','ELEC B','PTU','ELEC Y','ENG 2'],-.2,.137,.08,(n,i)=>i===0||i===5?{t:S=>S.n2[i?1:0]<50?['FAULT',AMB]:null,b:offB}:{b:i===4?onB:offB});
   row(['ON ALTN','ON BYP','DMC'],-.18,.39,.08,()=>({b:onB})); row(['ATT HDG','AIR DATA','ECAM/ND'],.05,.39,.075,()=>({b:onB}));
   // left column
   KB(-.29,-.36,'EMER',{b:onB}); row(['MECH','FWD','AFT'],-.4,-.36,.036,()=>({b:onB})); row(['MASK MAN','CREW SUP'],-.37,-.275,.055,()=>({b:offB})); row(['GND CTL','CVR TEST'],-.37,-.188,.055,()=>({b:onB})); row(['TERR','SYS','G/S','FLAP'],-.398,-.103,.0385,()=>({b:offB})); KB(-.37,-.01,'RAT & EMER',{t:fault}); KB(-.31,-.01,'GEN 1 LINE',{b:offB}); KB(-.38,.09,'COMMAND',{b:(S,on)=>on?['EVAC',RD]:null}); KB(-.32,.09,'HORN OFF',{}); row(['ELAC 1','SEC 1','FAC 1'],-.39,.18,.05,()=>({b:offB}));
-  row(['IR 1','IR 3','IR 2'],-.39,.4,.05,()=>({t:fault,b:S=>S.phase==='gate'&&S.elapsed<4?['ALIGN',WH]:null})); row(['ADR 1','ADR 3','ADR 2'],-.39,.285,.05,()=>({b:offB}));
+  row(['IR 1','IR 3','IR 2'],-.39,.4,.05,(n,i)=>({t:fault,b:S=>CK.on?(CK.irSel[i]&&CK.ir[i]<1?['ALIGN',WH]:null):S.phase==='gate'&&S.elapsed<4?['ALIGN',WH]:null})); row(['ADR 1','ADR 3','ADR 2'],-.39,.285,.05,()=>({b:offB}));
   // right column
   row(['AFT ISOL','HOT AIR'],.31,-.265,.06,()=>({b:offB})); row(['DISCH 1','TEST','DISCH 2'],.29,-.172,.05,()=>({t:null,b:null})); row(['BLOWER','EXTRACT','CAB FANS'],.29,-.07,.05,()=>({b:offB})); row(['ENG 1','ENG 2'],.31,.027,.06,()=>({b:onB})); row(['ELAC 2','SEC 2','SEC 3','FAC 2'],.283,.118,.0385,()=>({b:offB})); row(['ERASE','TEST'],.31,.215,.06);
   const tex=panelTex(W,ovL,1150,q=>{ q.fill('#4e616c',0,0,W,ovL); q.grain(20000,.04); for(const a of mods) q.mod(...a);
@@ -333,7 +345,8 @@ const ovL=1.0, ovA=Math.atan2(.95,.345), ovF=M(0,5.285,3.41,ovA);   // local x r
     ['ENG 1','APU','ENG 2'].forEach((t,i)=>{ q.txt(t,-.16+i*.16,.299,.0078); q.fill('#8d1f18',-.16+i*.16,.255,.062,.056,.004); }); q.txt('AGENT 1  AGENT 2',0,.212,.0052); });
   const m=cm(0xffffff,.66,0,{map:tex,emissiveMap:tex,emissive:0xffffff,emissiveIntensity:0}); mats.panelTex.push(m); add(new T.PlaneGeometry(W,ovL),m,ov).position.z=.0008;
   b.rbox('panel',0x42515a,W+.03,ovL+.03,.05,0,0,-.026,.012); for(const k of [-1,1]) b.rbox('soft',0x2c3235,.022,ovL+.03,.06,k*(W/2+.012),0,-.02,.01);
-  for(const [x,y] of [[-.375,-.455],[.31,-.455],[.31,-.362],[.37,-.362],[-.15,-.208],[0,-.208],[.15,-.208],[.11,-.36],[.16,-.36],[-.39,.342],[-.34,.342],[-.29,.342],[-.165,.445],[-.05,.445],[.1,.445],[.2,.445],[.3,.42],[.35,.42],[.4,.42],[.3,.36],[.35,.36],[.4,.36]]) b.knob(x,y,.001,.0115,.016,0x23272a,(x*37+y*11)%1.6-.8);
+  for(const [x,y] of [[-.375,-.455],[.31,-.455],[.31,-.362],[.37,-.362],[-.15,-.208],[0,-.208],[.15,-.208],[.11,-.36],[.16,-.36],[-.165,.445],[-.05,.445],[.1,.445],[.2,.445],[.3,.42],[.35,.42],[.4,.42],[.3,.36],[.35,.36],[.4,.36]]) b.knob(x,y,.001,.0115,.016,0x23272a,(x*37+y*11)%1.6-.8);
+  [-.39,-.34,-.29].forEach((x,i)=>{ const g=new T.Group(); g.position.set(x,.342,.001); const q=new Bag(); q.knob(0,0,0,.0115,.016,0x23272a,0); q.rbox('panel',0xe4e7e4,.0035,.02,.004,0,0,.0175,.001); q.build(mats,g); ov.add(g); irK.push(g); const n='IR knob '+(i+1); CK.reg('tap',n,touch(ov,M(x,.342,.012),.03,.03,.024,'Inertial reference '+(i+1),()=>{ CK.irSel[i]=CK.irSel[i]?0:1; play('latch'); if(CK.pressed)CK.pressed(n); })); });
   // fire handles: guarded red pushbuttons with discharge buttons and test switches
   [-.16,0,.16].forEach((x,i)=>{ korry(b,ovF,root,x,.255,.004,{w:.044,h:.036,label:'Fire pushbutton '+['engine 1','APU','engine 2'][i],t:()=>K.test?['FIRE',RD]:['PUSH','#8b3a34'],b:()=>K.test?['————',RD]:null}); for(const s of [-1,1]) b.box('panel',0xc92a22,.004,.05,.022,x+s*.03,.255,.011); b.box('panel',0xc92a22,.064,.004,.022,x,.282,.011);
     for(const s of [-1,1]) korry(b,ovF,root,x+s*.048,.24,.001,{w:.02,h:.016,label:'Fire agent',t:()=>K.test?['SQUIB',WH]:null,b:(S,on)=>on?['DISCH',AMB]:null}); korry(b,ovF,root,x+.048,.272,.001,{w:.018,h:.015,label:'Fire test',t:()=>['TEST','#cfd6d6'],tap(){ K.test=K.test?0:1; if(K.test) play('chime'); }}); });
@@ -406,7 +419,7 @@ const pfd=(S)=>{ const {c}=D.pfd; c.fillStyle='#04060a'; c.fillRect(0,0,512,512)
   // bank scale
   c.save(); c.translate(cx,cy); for(const a of [-45,-30,-20,-10,10,20,30,45]){ const r=a*Math.PI/180; ln(c,W_,2.4,[Math.sin(r)*(R+8),-Math.cos(r)*(R+8)],[Math.sin(r)*(R+(a%30?16:22)),-Math.cos(r)*(R+(a%30?16:22))]); } c.fillStyle=Y_; c.beginPath(); c.moveTo(0,-R-6); c.lineTo(-10,-R-22); c.lineTo(10,-R-22); c.fill(); c.rotate(-S.roll*Math.PI/180); ln(c,Y_,3,[0,-R-3],[-9,-R+12],[9,-R+12],[0,-R-3]); c.restore();
   // flight director and aeroplane symbol
-  if(S.engMaster[0]||airborne(S)){ const fdp=/roll|rotate|climb/.test(S.phase)?15:S.phase==='approach'?3.5:S.pitch,o=AL.clamp((S.pitch-fdp)*ppd,-90,90); ln(c,G_,4,[cx-62,cy+o],[cx+62,cy+o]); ln(c,G_,4,[cx-AL.clamp(S.roll*2,-50,50),cy-62],[cx-AL.clamp(S.roll*2,-50,50),cy+62]); }
+  if(S.engMaster[0]||airborne(S)){ const fdp=/roll|rotate|climb/.test(S.phase)?15:S.phase==='approach'?3.5:S.pitch,gd=S.guide,o=gd?-gd.y*70:AL.clamp((S.pitch-fdp)*ppd,-90,90),ox=gd?gd.x*60:-AL.clamp(S.roll*2,-50,50); ln(c,G_,4,[cx-62,cy+o],[cx+62,cy+o]); ln(c,G_,4,[cx+ox,cy-62],[cx+ox,cy+62]); }
   for(const s of [-1,1]){ ln(c,'#000',10,[cx+s*92,cy],[cx+s*44,cy],[cx+s*44,cy+14]); ln(c,Y_,5,[cx+s*92,cy],[cx+s*44,cy],[cx+s*44,cy+14]); } c.fillStyle='#000'; c.fillRect(cx-6,cy-6,12,12); c.strokeStyle=Y_; c.lineWidth=3; c.strokeRect(cx-5,cy-5,10,10);
   if(S.ra<2500&&airborne(S)) tx(c,String(S.ra<50?Math.round(S.ra):Math.round(S.ra/10)*10),cx,cy+R*.86,26,S.ra<400?A_:G_,'center');
   // speed tape
@@ -424,7 +437,7 @@ const pfd=(S)=>{ const {c}=D.pfd; c.fillStyle='#04060a'; c.fillRect(0,0,512,512)
   // heading tape
   c.save(); c.beginPath(); c.rect(cx-116,434,232,40); c.clip(); c.fillStyle='#3b4450'; c.fillRect(cx-116,434,232,40); const h=S.hdg; for(let q=Math.floor((h-30)/5)*5;q<h+30;q+=5){ const x=cx+(q-h)*5.6; ln(c,W_,2.4,[x,434],[x,q%10?441:447]); if(q%10===0) tx(c,String(hd(q)/10),x,460,q%30?16:21,W_,'center'); } c.restore(); ln(c,W_,2.4,[cx-116,474],[cx-116,434],[cx+116,434],[cx+116,474]); ln(c,Y_,5,[cx,424],[cx,446]);
   // ILS deviation on approach
-  if(/approach|flare/.test(S.phase)){ for(const i of [-2,-1,1,2]){ c.strokeStyle=W_; c.lineWidth=2; c.beginPath(); c.arc(cx+i*36,412,4,0,TAU); c.stroke(); c.beginPath(); c.arc(360,cy+i*36,4,0,TAU); c.stroke(); } ln(c,M_,3,[cx-11,412],[cx,406],[cx+11,412],[cx,418],[cx-11,412]); ln(c,M_,3,[354,cy],[360,cy-11],[366,cy],[360,cy+11],[354,cy]); tx(c,'IPBY  109.5',18,470,17,M_); }
+  if(/approach|flare/.test(S.phase)){ for(const i of [-2,-1,1,2]){ c.strokeStyle=W_; c.lineWidth=2; c.beginPath(); c.arc(cx+i*36,412,4,0,TAU); c.stroke(); c.beginPath(); c.arc(360,cy+i*36,4,0,TAU); c.stroke(); } const lx=S.guide?AL.clamp(S.guide.ez*1.2,-78,78):0,gy=S.guide?AL.clamp(-S.guide.ey*2.4,-78,78):0; ln(c,M_,3,[cx+lx-11,412],[cx+lx,406],[cx+lx+11,412],[cx+lx,418],[cx+lx-11,412]); ln(c,M_,3,[354,cy+gy],[360,cy+gy-11],[366,cy+gy],[360,cy+gy+11],[354,cy+gy]); tx(c,'IPBY  109.5',18,470,17,M_); }
   // FMA
   const ph=S.phase, t=S.thr[0]; for(const x of [104,206,308,410]) ln(c,'#8d9598',2,[x,8],[x,78]);
   const col=(x,a,b,d)=>{ if(a) tx(c,a[0],x,18,17,a[1],'center'); if(b) tx(c,b[0],x,42,17,b[1],'center'); if(d) tx(c,d[0],x,66,16,d[1],'center'); };
@@ -479,7 +492,10 @@ const small=(S)=>{ // FCU, standby, clock, baro
   c=D.clk.c; c.fillStyle='#0a0c0d'; c.fillRect(0,0,160,96); const e=Math.floor(S.elapsed); tx(c,'09:'+pad((14+Math.floor(e/60))%60,2)+':'+pad(e%60,2),80,30,28,'#e8efe6','center'); tx(c,'ET '+pad(Math.floor(e/3600),2)+':'+pad(Math.floor(e/60)%60,2),80,70,24,'#e8efe6','center'); D.clk.t.needsUpdate=true;
 };
 { const c=D.baro.c; c.fillStyle='#0a0c0d'; c.fillRect(0,0,128,48); tx(c,'1013',64,26,38,'#ffb648','center'); D.baro.t.needsUpdate=true; }
-let mcPhase=null; const mcdu=S=>{ if(S.phase===mcPhase) return; mcPhase=S.phase; const {c}=D.mcdu; c.fillStyle='#04060a'; c.fillRect(0,0,320,256); const L=(y,a,b,ca=C_,cb=G_)=>{ tx(c,a,8,y,17,ca); tx(c,b,312,y,17,cb,'right'); }, s=(y,a,b)=>{ tx(c,a,16,y,12,W_); tx(c,b,304,y,12,W_,'right'); };
+/* a screen without power, warming up, or without a position */
+const blank=d=>{ const {c,w,h}=d; c.fillStyle='#020304'; c.fillRect(0,0,w,h); if(CK.power===2&&w===512){ if(CK.up>.5&&CK.up<.75){c.fillStyle='#dfe8e8';c.fillRect(0,0,w,h);} else if(CK.up>1.1){ tx(c,'SELF TEST IN PROGRESS',256,240,24,G_,'center'); tx(c,'(MAX 40 SECONDS)',256,274,20,G_,'center'); } } d.t.needsUpdate=true; };
+const noIR=(d,l)=>{ const {c}=d; c.fillStyle='#04060a'; c.fillRect(0,96,512,416); if(l.length>1){ tx(c,l[0],222,258,34,'#ff3b2a','center'); tx(c,l[1],44,258,22,'#ff3b2a','center'); tx(c,l[2],410,258,22,'#ff3b2a','center'); tx(c,l[3],222,454,22,'#ff3b2a','center'); } else tx(c,l[0],256,250,28,A_,'center'); const a=CK.irSel[0]?Math.ceil((1-CK.ir[0])*7)+' MIN TO ALIGN':'IR OFF'; tx(c,a,l.length>1?222:256,330,22,CK.irSel[0]?W_:A_,'center'); d.t.needsUpdate=true; };
+let mcPhase=null; const mcdu=S=>{ if(CK.mc){ const {c}=D.mcdu; c.fillStyle='#04060a'; c.fillRect(0,0,320,256); if(!(CK.on&&CK.power<2))CK.mc.forEach((r,i)=>{ tx(c,r[0],8,18+i*33,18,i?r[2]||G_:W_); if(r[1])tx(c,r[1],312,18+i*33,17,r[2]||M_,'right'); }); D.mcdu.t.needsUpdate=true; mcPhase=0; return; } if(CK.on&&CK.power<2){ if(mcPhase!==-1){mcPhase=-1;const {c}=D.mcdu;c.fillStyle='#020304';c.fillRect(0,0,320,256);D.mcdu.t.needsUpdate=true;} return; } if(S.phase===mcPhase) return; mcPhase=S.phase; const {c}=D.mcdu; c.fillStyle='#04060a'; c.fillRect(0,0,320,256); const L=(y,a,b,ca=C_,cb=G_)=>{ tx(c,a,8,y,17,ca); tx(c,b,312,y,17,cb,'right'); }, s=(y,a,b)=>{ tx(c,a,16,y,12,W_); tx(c,b,304,y,12,W_,'right'); };
   if(/gate|push|start|taxi|lineup/.test(S.phase)){ tx(c,'TAKE OFF RWY',120,16,18,W_,'center'); tx(c,'09',222,16,18,G_); s(36,'V1','FLP RETR'); L(53,'141','F=148'); s(70,'VR','SLT RETR'); L(87,'145','S=192'); s(104,'V2','CLEAN'); L(121,'149','O=214'); s(138,'TRANS ALT','FLAPS/THS'); L(155,'5000','1/UP1.2',C_,C_); s(172,'THR RED/ACC','FLX TO TEMP'); L(189,'1500/1500','52°',C_,C_); L(224,'<TO DATA','NEXT PHASE>',W_,W_); }
   else { tx(c,'FROM  PB204',60,16,17,W_); [['PBY09','0914','152/ 50'],['SKUA','0917','250/ 3000'],['TERNO','0921','"/ 7000'],['GANET','0926','"/FL110'],['AUKLE','0933','.78/FL250']].forEach((r,i)=>{ const y=48+i*36; tx(c,r[0],8,y,18,i?G_:W_); tx(c,r[1],140,y,17,i?G_:W_); tx(c,r[2],312,y,17,i?M_:W_,'right'); }); tx(c,'TNH09  1032   412  6.4',8,234,16,W_); }
   D.mcdu.t.needsUpdate=true; };
@@ -488,15 +504,17 @@ let mcPhase=null; const mcdu=S=>{ if(S.phase===mcPhase) return; mcPhase=S.phase;
 const eyes={capt:new T.Vector3(-.53,4.86,3.25-AL.S0),fo:new T.Vector3(.53,4.86,3.25-AL.S0),jump:new T.Vector3(0,4.98,3.92-AL.S0)};
 let acc=0,tick=0;
 /* finer flight phases for the displays, worked out from the broad phase and the numbers */
-const view={}, shown=S=>{ Object.assign(view,S); const p=S.phase; view.phase=p==='takeoff'?(S.ra>5?'rotate':S.thr[0]>.25?'roll':'lineup'):p==='landing'||p==='landed'||p==='end'||p==='done'?(S.ra>45?'approach':S.ra>0?'flare':'landed'):p; return view; };
+const FPH={descent:'clean',app:'approach',flare:'flare',roll:'landed',exit:'landed',line:'lineup',run:'roll',up:'rotate',climb:'climb',cruise:'clean',ga:'rotate',circuit:'clean'};
+const view={}, shown=S=>{ Object.assign(view,S); const p=S.phase; view.phase=p==='stand'?'gate':p==='air'||p==='roll'?(S.fp&&FPH[S.fp]||(S.ra<=0?(S.thr[0]>.25?'roll':'landed'):S.vs>200?(S.ra>900?'climb':'rotate'):S.ra>4000?'clean':S.ra>40?'approach':'flare')):p==='takeoff'?(S.ra>5?'rotate':S.thr[0]>.25?'roll':'lineup'):p==='landing'||p==='landed'||p==='end'||p==='done'?(S.ra>45?'approach':S.ra>0?'flare':'landed'):p; return view; };
 const sm=(o,k,t,dt,r=9)=>{ o[k]+=(t-o[k])*Math.min(1,dt*r); };
 const thrAng=(S,i)=>AL.lerp(.2,-.45,S.thr[i])+S.rev[i]*.24*(S.thr[i]<.1?1:0);
 const update=(dt,S)=>{
-  if(!group.visible) return;
+  CK.step(dt,S); if(!group.visible) return;
   root.updateWorldMatrix(true,false); LU.uInv.value.copy(root.matrixWorld).invert(); const n=S.night||0, dome=S.cabin?1:.35;
   LU.uDay.value.setRGB(1.0,1.04,1.1).multiplyScalar(AL.lerp(1,.03,n)); LU.uDome.value.setRGB(1,.88,.7).multiplyScalar(AL.lerp(.1,.13,n)*dome); LU.uFld.value.setRGB(1,.74,.45).multiplyScalar(.03+.05*n);
   for(const m of mats.panelTex) m.emissiveIntensity=.03+.09*n; mats.glow.color.setScalar(AL.lerp(.9,1.1,n));
   for(const i of [0,1]){ sm(levers['t'+i].rotation,'x',thrAng(S,i),dt); sm(levers['m'+i].rotation,'x',S.engMaster[i]?-.42:.42,dt,16); }
+  levers.ir.forEach((g,i)=>sm(g.rotation,'z',CK.irSel[i]?.7:-.7,dt,14));
   sm(levers.mode.rotation,'z',S.engMode?-.75:0,dt,12); sm(levers.flap.rotation,'x',-.42+S.flapLever*.21,dt,8); sm(levers.spd.rotation,'x',-.42+AL.clamp(S.spoiler)*.84,dt,8); sm(levers.spd.position,'z',S.spoilerArmed&&S.spoiler<.05?-.108:-.12,dt,8);
   sm(levers.park.rotation,'z',S.parkBrake?-1.57:0,dt,10);
   for(const k of [-1,1]){ levers['w'+k].rotation.x+=((trim+S.pitch*.12)-levers['w'+k].rotation.x)*Math.min(1,dt*2); sm(levers['till'+k].rotation,'y',S.gs<40&&!airborne(S)?-S.rudder*.9:0,dt,5); }
@@ -506,7 +524,7 @@ const update=(dt,S)=>{
   for(const v of visors) { v.v=AL.toward(v.v,v.t,dt*2.4); v.g.rotation.x=AL.lerp(-1.95,.1,AL.smooth(0,1,v.v)); }
   if(door.v!==door.t){ door.v=AL.toward(door.v,door.t,dt*.9); door.g.rotation.y=-AL.smooth(0,1,door.v)*1.42; }
   acc+=dt; if(acc<.05) return; acc=0; tick++; S=shown(S); mcdu(S);                 // 20 ticks a second, two canvases each
-  switch(tick%4){ case 0: case 2: pfd(S); if(tick%8===0) sdd(S); break; case 1: ewd(S); if(tick%8===1) K.draw(S); break; case 3: nd(S); if(tick%8===3) small(S); }
+  const off=CK.on&&(CK.power<2||CK.up<3.2); switch(tick%4){ case 0: case 2: off?blank(D.pfd):pfd(S); if(!off&&CK.on&&CK.ir[0]<1)noIR(D.pfd,['ATT','SPD','ALT','HDG']); if(tick%8===0) off?blank(D.sd):sdd(S); break; case 1: off?blank(D.ew):ewd(S); if(tick%8===1) K.draw(S); break; case 3: off?blank(D.nd):nd(S); if(!off&&CK.on&&CK.ir[0]<1)noIR(D.nd,['MAP NOT AVAIL']); if(tick%8===3) CK.on&&!CK.power?(blank(D.isis),blank(D.fcu),blank(D.clk)):small(S); }
 };
 pfd(S0); nd(S0); ewd(S0); sdd(S0); small(S0); mcdu(S0); K.draw(S0); update(.001,S0);
 return {group,update,eyes,door,setSD(p){ sdSel=p?SDP.indexOf(p)+1:0; }};
