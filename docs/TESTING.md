@@ -1,0 +1,24 @@
+# Testing
+
+Run from `tools/`. `npm install` once.
+
+| Tool | What it does |
+|---|---|
+| `node ap.js [passengers] [seconds]` | simulation only, prints counts each minute |
+| `node focus.js [seconds]` | swaps the detailed aircraft around at random while the airport runs |
+| `node focus2.js [seconds before departure]` | follows one departure with the detailed aircraft |
+| `node late.js`, `lead.js`, `dep.js`, `rw.js`, `cross.js` | missed flights, busyness, departures, runway use, aircraft separation |
+| `node jam.js`, `seam2.js`, `secx.js`, `air.js` | road traffic, people jumping at doors, security queues, air train |
+| `node views.js name "view\|js" ...` | pictures of named views into `out/`, prints [triangles, draw calls, class] |
+| `python3 montage.py name` | puts those pictures in one sheet, `out/nameg.png` |
+| `node gm.js game '{}' seconds` | plays a game with its autopilot, no pictures |
+| `node pl.js '{}' 680` | plays the One Flight Home story with the autopilot |
+
+- `browser.js` is the shared browser harness. It sets `window.TEST=1`, so the page does not run by itself: call `AL.app.frame(dt)`. No more than 3 browsers run at once; others wait for a slot.
+- Camera in a picture: `AL.air.cam` = `{t, d, yaw, pitch, goal}`; set `goal=null` first.
+- Every game must have an autopilot (`bot`) so it can be tested without hands.
+- Expect one warning about `three.min.js` being deprecated. It is harmless.
+
+**Cannot be tested here:** a real phone, real graphics speed (this machine draws in software), and how anything sounds.
+
+Healthy numbers: missed flights about 4 to 5 % of passengers, no errors, about 5,000 to 6,500 people.

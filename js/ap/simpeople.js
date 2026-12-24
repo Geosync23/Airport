@@ -156,7 +156,7 @@ A.simPeople=(X,opt)=>{
   /* t0 -> t1 along the glass bridge */
   function* jetWalk(p,g,a,b){ const o=rr(-.35,.35),pts=[]; const G=sim.gates[g]; for(let k=0;k<=8;k++){const t=a+(b-a)*k/8,q=A.jetPoint(g,G.jet,t);pts.push([q.x+Math.cos(q.yaw)*o,q.y,q.z-Math.sin(q.yaw)*o,5]);} p.say('Walking through the glass bridge'); yield* walk(p,pts); }
   const seatPos=(r,c)=>({x:[-1.5375,-1.0325,-.5275,.5275,1.0325,1.5375][c],z:7.2+(r-1)*.775-17.71-.13});
-  function* aboard(p,fl){ const pl=fl.plane; p.note('On board, seat '+p.seatNo); fl.onboard++; if(!pl||!pl.hero){p.done=1;return;}
+  function* aboard(p,fl){ const pl=fl.plane; p.note('On board, seat '+p.seatNo); fl.onboard++; p.sat=1;p.lk=P.look[p.i]; if(!pl||!pl.hero){p.done=1;return;}
     /* the detailed aircraft: go down the aisle in aircraft coordinates and sit down */
     const F=L.cab.floor,s=seatPos(p.row,p.col); p.jump(-1.5,F,-12.76,6,-PI/2); p.v*=.85; p.say('Finding seat '+p.seatNo); const k=(x,z)=>[x,F,z,6];
     yield* walk(p,[k(-.1,-12.76),k(0,s.z-.32)]); p.act(5).say('Lifting a bag into the locker'); yield rr(1.2,3.5); p.drop(2|1|32); p.jump(s.x,F,s.z,6,0); P.act[p.i]=2; p.say('In seat '+p.seatNo); pl.cabin.push(p); if(chance(.3))p.carry(16); p.keep=1; }
