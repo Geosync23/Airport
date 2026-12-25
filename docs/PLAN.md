@@ -29,7 +29,7 @@ Hired on 24 December: seven helpers, briefs follow `docs/WORKERS.md`, each owns 
 
 ## State on 24 December, 22:35 UTC
 All helpers finished. Everything was played to its end by the autopilot from a clean copy, without errors: every job, the eight journeys and the four kinds of Story of a Flight (`tools/all.sh JOB...`, `jr.js`, `storytest.js`).
-Live page: version 1798196946-af42, uploaded from commit a81e572 (patch mode; upload every js file that differs, plus index.html; test from a clean `git worktree`).
+Live page: version 1798224881-e489, uploaded from commit 69de278 (patch mode; upload every js file that differs, plus index.html; test from a clean `git worktree`).
 
 Known weak spots:
 - Nobody has played it on a real phone, and the sound has not been heard.
