@@ -58,6 +58,12 @@ Look at `AL.SET.above`: the from-above view with tap or hold to walk works for a
 - Reuse geometries, dispose what you create, no per-frame allocation.
 - Test with the autopilot (`gm.js`, `storytest.js`) and look at pictures of every scene in both shapes.
 
+## The main menu
+`js/ap/menu.js` (pages) and `js/ap/guide.js` (all words, minutes, signs). Structure taken from the sister project, a train station: home (watch, play, once more, how it works, settings), then what one feels like doing (`moods`), then one page per game. Materials: a flight information screen for choosing, a boarding pass for reading about one game (three steps, choices, minutes, best stars, start button on the stub), an airline safety card in four pictures for "How it works", an overhead sign with the name. The living airport moves behind it; the camera flies to what one reads about.
+- **A new game needs an entry in `moods` (its id), `steps` ([minutes, where, three times [sign, sentence]]) and `icons`.** A job's `options()` and `who` appear on its boarding pass by themselves.
+- `AL.menu.show('home' | 'play' | 'watch' | 'mood:sky' | 'game:tug' | 'how:0')`. `G.title(1)` returns to the page of the last game, `G.launch(id)` starts one.
+- Pictures: `node menu.js name "home|play|game:tug" 412 840`. Test with real taps, every game started and left: `node menutest.js 0 4` (part, number of parts).
+
 ## What exists
 Older games: One Flight Home (`play.js`), The Floor, Burrow, Wrong Bag, On Time (`m_hub.js`), Open All Hours (`m_open.js`), Tower (`m_tower.js`), Tug Life (`m_tug.js`). New ones: add a line here when yours works.
 

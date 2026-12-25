@@ -19,7 +19,8 @@ Run from `tools/`. `npm install` once.
 | `node tris.js name "phase\|view\|js" ...` | triangles by part, picture and shadow pass, plus a picture. phase: `seated`, `land`, `air` or empty, a digit in front picks the airline. `UI=1` keeps the panels, `W` `H` size |
 | `node hitch.js` | length of the frames around a change of the detailed aircraft, `script+drawing(uploads)` in ms (software drawing, so only compare) |
 | `node cab.js` | pictures of the cabin from the aisle, seats and cutaway; a digit in front picks the airline |
-| `node menu.js [group] [w] [h] [name]` | picture of the menu |
+| `node menu.js name "home\|play\|mood:sky\|game:tug\|how:0" [w] [h]` | pictures of the main menu, one per page |
+| `node menutest.js part parts` | starts every game through the menu with real taps and leaves it again |
 | `node mgr.js fast 34 good camp` | manager money check in seconds, with a stand-in world (players: good, idle, greedy, stuck = greedy until day 6 and then listens to the advice; camp or free). The number is days |
 | `node mgr.js saves /folder` | plays the campaign quickly and keeps a saved game from the first morning of each chapter (ch1.json to ch6.json) |
 | `node mgrmods.js /folder/ch2.json` | opens every module live in the real simulation, counts who uses it, lists people left over at the end of the day |

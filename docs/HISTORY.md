@@ -10,6 +10,7 @@
 8. Lead-in: parking, village, Harbour Link, hangar and cargo edges; about 6,000 people.
 9. Main terminal 72 m deeper: garden hall, Terraces, Globe plaza. Version live on 24 December, first commit here.
 10. One simulation for everything (24 and 25 December). The separate flight is gone; any aircraft can be watched, entered, cut open. Jobs, moments and Story of a Flight; airport manager with campaign; eight journeys; pilot, cabin, tower, maintenance, ground crew and airport team games; settings with inverted look; view from above; roomier cabin with airline liveries; about half the drawing load.
+11. Main menu rebuilt on the pattern of the train station's (25 December).
 
 ## Bugs worth remembering
 - People jumped 72 m when leaving through doors: indoor and outdoor frames differ (`qz` in stepWalk).

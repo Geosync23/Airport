@@ -26,6 +26,7 @@ Loved: the garden hall, koi ponds, waterfalls, the Globe, the approach road and 
 Rejected: puffin statues as displays and a lighthouse inside the terminal ("I want this to be a realistic airport"), things that look bolted on, abrupt edges, empty terminals, oversized sky bridges between terminals, trains that warp, a hostage scenario.
 
 ## Decisions
+- Main menu follows the train station's, which the owner loves: first watch or play, then what one feels like doing, three steps per game, four pictures that explain that everything is real. Own look: black on yellow terminal signs, flight screen, boarding pass, safety card.
 - Terminals B and C are reached by an elevated air train. It never crosses a runway; it crosses the taxiways in one long span.
 - One central security hall and one baggage claim for everybody.
 - Station rework is ON HOLD until the owner picks an idea (`ideas/stations/index.html`).

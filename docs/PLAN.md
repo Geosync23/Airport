@@ -38,10 +38,10 @@ Known weak spots:
 - Trucks (fuel, food, water) can still be awkward for a clumsy driver near stands. Bag carts can briefly overlap in traffic.
 - The older games Quick shift, On Time, Open All Hours and Burrow were kept as they were (Open All Hours retuned).
 
-## Main menu (25 December, in progress)
+## Main menu (25 December)
 The owner loves the main menu of the sister project (train station, `src/play/menu.js` and `guide.js` there) and wants the same structure here with an airport look:
 home (watch, play, once more, how it works, settings) as a board over the living airport with a slow camera; Play asks what one feels like doing and leads to the games; every game has a printed sheet with three steps (pictogram and sentence), its choices, minutes and the start button; "How it works" is four pictures that explain that everything is real; Watch offers moments. Ours: `js/ap/guide.js` (words, pictograms), `js/ap/menu.js` (pages), hooked in from `play.js`.
-- [ ] words for every game  - [ ] pages  - [ ] pictures both shapes  - [ ] every game starts from it  - [ ] upload
+- [x] words for every game  - [x] pages  - [x] pictures both shapes  - [x] every game starts from it  - [x] upload
 
 ## Finish
 - [x] Everything played by autopilot, old games included

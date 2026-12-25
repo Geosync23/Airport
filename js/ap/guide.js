@@ -2,6 +2,8 @@
    the four pictures of "How it works", and the pictograms (black on yellow, like the signs in the terminal). The pages are in menu.js.
    A new game needs an entry in moods (its id) and in steps: [minutes, where, [pictogram, sentence] x 3]. */
 AL.GUIDE={
+/* somebody doing it right now, or else the aircraft that is next in line for it */
+film(k){AL.air.toPhase(k);setTimeout(()=>{if(!AL.menu.open&&AL.app.view.kind==='world')AL.app.setView('cine');},1000);},
 moods:[
  {id:'live',icon:'bag',name:'Be a traveller',line:'A ticket, a suitcase and a problem',ids:['home','tdelay','tcake','tfirst','tstandby','tchild','tcase','tconnect'],shot:['a_hall',44]},
  {id:'sky',icon:'plane',name:'Take to the air',line:'Fly it, or look after everybody inside',ids:['firstland','capdep','caparr','aloft','ladder','crew','redeye','purser'],shot:['a_rwy']},
@@ -64,8 +66,8 @@ icons:{home:'home',tdelay:'clock',tcake:'cake',tfirst:'heart',tstandby:'seat',tc
 moments:[
  {id:'now',icon:'look',name:'Right now',line:'Just let me look round',go:()=>AL.app.setView('a_over')},
  {id:'follow',icon:'walk',name:'Follow somebody',line:'One passenger, from the kerb to the clouds',go:()=>{AL.app.setView('a_land');document.getElementById('b-follow').click();}},
- {id:'land',icon:'down',name:'Next landing',line:'Somebody is on final approach',go:()=>AL.air.toPhase(0)},
- {id:'off',icon:'plane',name:'Next take-off',line:'Power, centreline, gone',go:()=>AL.air.toPhase(6)},
+ {id:'land',icon:'down',name:'Next landing',line:'Somebody is on final approach',go:()=>AL.GUIDE.film(0)},
+ {id:'off',icon:'plane',name:'Next take-off',line:'Power, centreline, gone',go:()=>AL.GUIDE.film(6)},
  {id:'cut',icon:'cut',name:'Inside an aircraft',line:'The wall is off and people find their seats',go:()=>{AL.air.toPhase(3);setTimeout(()=>AL.app.setView('cut3'),900);}},
  {id:'bags',icon:'bag',name:'Where bags go',line:'The machine below the shops',go:()=>AL.app.setView('a_bags')},
  {id:'gold',icon:'sun',name:'Golden hour',line:'Long shadows on the ramp',tod:'gold',go:()=>AL.app.setView('a_isl')},
