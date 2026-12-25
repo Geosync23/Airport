@@ -114,7 +114,7 @@ dialog h2{margin:0 0 4px;font-size:26px;line-height:1.1;font-weight:800}dialog p
 #rf{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:10px}#rf button{background:#e8e0cc;padding:5px 4px;font-size:13px;line-height:1.25;white-space:normal}#rf b{display:block;font-size:15px;font-variant-numeric:tabular-nums}#rf button[aria-pressed=true]{background:var(--teal);color:#fff}
 #rl{display:flex;gap:10px;align-items:center}#rlisten{background:var(--hot);color:#231002;font-weight:800;min-height:44px}#rlog li{padding:7px 10px;border-radius:10px;margin:5px 0;background:#fff}#rlog .at{background:#dcebee}#rlog time{font-size:13px}
 .clean #simdock,.clean .sheet{display:none!important}
-@media(max-width:1120px){#simdock{flex-wrap:wrap;justify-content:center}}
+@media(max-width:1120px){#simdock{flex-wrap:wrap;justify-content:center}}#simdock{min-width:0;max-width:min(1240px,100%)}.ac{display:inline-block}@media(max-width:560px){.lg{display:none}.ac::first-letter{text-transform:uppercase}}
 @media(max-width:760px){.sheet,#board{left:8px;right:8px;width:auto;top:auto;bottom:8px;max-height:52%}.panel #foot{display:none}.panel #subs,.panel #layers{display:none}
  #simdock{gap:8px;padding:9px}#sclock{font-size:25px}#sstat{gap:9px;font-size:13px;flex:1}#sstat b{display:block;font-size:15px;line-height:1.1}#sstat span{line-height:1.15}#sspeed{width:100%}#sspeed button{flex:1;padding:4px 2px}#sbtn{width:100%;gap:4px}#sbtn button{flex:1 1 auto;padding:4px 6px;font-size:14px}}
 @media(max-width:480px){#dock:has(#skip[hidden]){grid-template-columns:auto minmax(0,1fr) auto}#dock:has(#skip[hidden]) #rate{grid-column:3}#skip{font-size:14px;padding:4px 10px;white-space:normal;line-height:1.15}#play{padding:4px 10px;font-size:15px}#dock{grid-template-columns:auto minmax(0,1fr) auto}#steps{grid-column:1/-1}}
@@ -134,7 +134,7 @@ dialog h2{margin:0 0 4px;font-size:26px;line-height:1.1;font-weight:800}dialog p
 <div id="foot">
  <div id="cap" class="off" role="status"><p id="capt"></p><p id="capd"></p></div>
  <div id="acft"></div><div id="info"><div id="rd"></div><p id="hint"></p></div>
- <div id="simdock"><div id="sclock">07:50</div><div id="sstat"></div><div id="sspeed" role="group" aria-label="Speed"></div><div id="sbtn"><button id="b-board" aria-expanded="false">Flights</button><button id="b-radio" aria-expanded="false">Radio</button><button id="b-follow">Follow someone</button><button id="b-prep">Watch an aircraft</button></div></div>
+ <div id="simdock"><div id="sclock">07:50</div><div id="sstat"></div><div id="sspeed" role="group" aria-label="Speed"></div><div id="sbtn"><button id="b-board" aria-expanded="false">Flights</button><button id="b-radio" aria-expanded="false">Radio</button><button id="b-follow">Follow<span class="lg"> someone</span></button><button id="b-prep"><span class="lg">Watch an </span><span class="ac">aircraft</span></button></div></div>
  <div id="dock"><button id="play"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2l14 8-14 8z" fill="currentColor"/></svg><span>Film it</span></button><button id="skip">Next aircraft</button><div id="steps" role="group" aria-label="Flight steps"></div><div id="rate"><button id="pause" aria-pressed="false">Pause</button><button id="spd" aria-label="Playback speed">1×</button></div></div>
 </div>
 <section class="sheet" id="pax" hidden aria-labelledby="paxh"><button class="x">Close</button><h2 id="paxh"></h2><div id="paxb"></div></section>
@@ -173,6 +173,7 @@ dialog h2{margin:0 0 4px;font-size:26px;line-height:1.1;font-weight:800}dialog p
 <script src="js/ap/w_slide.js"></script>
 <script src="js/ap/w_edges.js"></script>
 <script src="js/ap/w_hall.js"></script>
+<script src="js/ap/w_claim.js"></script>
 <script src="js/ap/w_jets.js"></script>
 <script src="js/airport.js"></script>
 <script src="js/ap/shops.js"></script>

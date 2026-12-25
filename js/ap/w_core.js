@@ -9,7 +9,7 @@ W.TAU=TAU;
 const U=W.U={uFlood:{value:new T.Color(0,0,0)},uRoom:{value:new T.Color(0,0,0)},uGlow:{value:.62},uSign:{value:.12},uAtlas:{value:null},uTime:{value:0},uNight:{value:0}};
 
 /* ---------------------------------------------------------------- sign atlas with a simple shelf packer */
-const AT=2048, AV=2688, cv=document.createElement('canvas'); cv.width=AT; cv.height=AV; const cx=cv.getContext('2d');
+const AT=2048, AV=3072, cv=document.createElement('canvas'); cv.width=AT; cv.height=AV; const cx=cv.getContext('2d');
 const atlas=W.atlas=new T.CanvasTexture(cv); atlas.colorSpace=T.SRGBColorSpace; atlas.anisotropy=8; U.uAtlas.value=atlas;
 const cells=W.cells={}; let sx=0,sy=0,sh=0;
 W.cell=(name,w,h,draw)=>{ if(cells[name]) return cells[name]; if(sx+w>AT){ sx=0; sy+=sh; sh=0; } if(sy+h>AV) console.warn('sign atlas full at',name);

@@ -231,6 +231,8 @@ L.gh={z0:-172,z1:-141,z:-156.5,falls:7.2,ring:9.6,
   cols:[-46,-27,-13.5,13.5,27,46],                    // promenades from check-in to security (x from H). +-27 cross the ponds on little bridges
   pond:{x:27,rx:9.4,rz:9.6}, br:.62};
 L.lowLanes=[-86,-64,-43,-27.5,-14.4,14.4,27.5,43,64,86];   // ways through the arrivals hall, x from H
+/* baggage claim: aisle = main way from the escalators, lanes = ways past the carousels (x from H, two between each pair), gaps = gardens between them, pod = seats in front, wall = customs wall */
+L.clm={aisle:-93.5,north:-135.6,lanes:[-92,-68,-52,-28,-12,12,28,52,68,92],gaps:[-60,-20,20,60],gapZ:[-132.4,-105.6],pod:-102,wall:-145};
 L.plz={z0:-99,z1:-71,light:-86.5};
 /* places to pause. in, out: the way there and on, x and z from the promenade */
 L.gardenSeats=(()=>{ const o=[],X=x=>H+x, S=(x,z,yaw,o2)=>({x:X(x),z,yaw,...o2}); const G=L.gh, w=a=>a.map(q=>[X(q[0]),q[1]]);

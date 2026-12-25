@@ -22,7 +22,7 @@ A cute but realistic, ridiculously detailed airport that runs by itself. It shou
 - **Phone:** high-end phone, touch. As much activity as it can take.
 
 ## Taste
-Loved: the garden hall, koi ponds, waterfalls, the Globe, the approach road and village, detailed shops, cute and cool details, seeing everything happen.
+Loved: the variety of the main concourse (the ground floor should match it, with areas clearly separated and a ceiling when seen from inside), the garden hall, koi ponds, waterfalls, the Globe, the approach road and village, detailed shops, cute and cool details, seeing everything happen.
 Rejected: puffin statues as displays and a lighthouse inside the terminal ("I want this to be a realistic airport"), things that look bolted on, abrupt edges, empty terminals, oversized sky bridges between terminals, trains that warp, a hostage scenario.
 
 ## Decisions

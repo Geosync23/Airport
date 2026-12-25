@@ -34,6 +34,7 @@ const water=(geo,kind,tex=null,o={})=>{ const m=new T.ShaderMaterial({transparen
   void main(){ vec3 c; float a; float t=uTime;
     if(uK<.5){ float n=230., c0=floor(vU.x*n), f=abs(fract(vU.x*n)-.5)*2., r=h1(c0), y=vP.y, v=y*.35+t*(1.5+.25*r)+r*9.; float drop=smoothstep(.25,1.,fract(v))*step(.12,h2(vec2(c0,floor(v)))); float w=1.-smoothstep(.35,.9,f);
       float pic=texture2D(uTex,vec2(fract(vU.x*2.),fract(y*.105+t*.17))).r; float lo=smoothstep(2.2,.3,y)*.35; a=(drop*.30+.07)*w+pic*.72*(.55+.45*w)+lo; c=mix(vec3(.62,.85,.92),vec3(1.),pic*.8+drop*.4); c*=mix(1.,.8,uNight); a*=smoothstep(12.7,12.2,y); }
+    else if(uK>3.5){ /* a thin sheet of water on a dark wall */ float q=vU.x*150.,r=h1(floor(q)),r2=h1(floor(q*.31)+9.),v=vP.y*.55+t*(.55+.35*r)+r*5.,v2=vP.y*.23+t*.4+r2*3.; float d=smoothstep(.55,1.,fract(v))*(1.-smoothstep(.4,1.,abs(fract(q)-.5)*2.)),e=smoothstep(.3,.9,fract(v2)); c=mix(vec3(.10,.30,.36),vec3(.46,.74,.80),e*.45)+vec3(.75)*d; c*=mix(1.,.6,uNight); a=.62+.3*d; }
     else if(uK>2.5){ float q=vU.x*28.,r=h1(floor(q)),v=vU.y*7.+t*(1.1+.5*r)+r*5.; float d=smoothstep(.2,.9,fract(v)),e=1.-smoothstep(.5,1.,abs(fract(q)-.5)*2.); c=mix(vec3(.50,.78,.86),vec3(1.),d*.65+.2*e); c*=mix(1.,.7,uNight); a=(.62+.35*d)*smoothstep(0.,.12,vU.x)*smoothstep(1.,.88,vU.x); }
     else { float d=length(vP.xz)/uR; float w=uK<1.5?sin(d*34.-t*5.)*(1.-d)*.5+sin(vP.x*3.1+t*1.3)*sin(vP.z*2.7-t)*.2:sin(vP.x*1.9+t*.7+sin(vP.z*1.3+t*.4))*sin(vP.z*2.3-t*.5)*.45; float s=smoothstep(.30,.62,w); c=uC*(.82+.25*w)+vec3(.55)*s; float foam=uK<1.5?smoothstep(.16,.02,abs(d-.60)):0.; c=mix(c,vec3(1.),foam*.75); c*=mix(1.,.62,uNight); a=uK<1.5?.9:.78; }
     gl_FragColor=vec4(c,clamp(a,0.,1.));
@@ -42,6 +43,7 @@ const water=(geo,kind,tex=null,o={})=>{ const m=new T.ShaderMaterial({transparen
   }`}); const q=new T.Mesh(geo,m); q.renderOrder=26; return q; };
 const disc=(r,n=48)=>{ const g=new T.CircleGeometry(r,n); g.rotateX(-PI/2); return g; };
 
+W.hall={water,fern,tree,rock};
 AL.buildHalls=k=>{
 const {b1:b,b0:g,B1,sgn,board,G}=k,y=F1,Gz=L.gh.z,X=q=>H+q;
 const cell=(id,bg,fg,t)=>W.cell(id,256,48,W.txt(bg,fg,t,{s:.56}));

@@ -60,3 +60,10 @@ All neutral by default; `W.stop()` puts everything back.
 
 ## Budget
 Wide view about 2.7 to 2.9 million triangles and 550 draw calls. Do not add much to it. Merge static geometry, instance anything repeated, allocate nothing per frame.
+
+## Baggage claim (ground floor of the head house)
+- Built by `js/ap/w_claim.js` (`AL.buildClaim`, called by `terminal.js` after the halls). Positions in `L.clm` (`layout.js`): main aisle, lanes beside the carousels, gaps for the gardens, seats in front (`pod`), customs wall.
+- How people walk there (`low`, `leave`, `podSit` in `simpeople.js`): escalator, main aisle, a lane, north aisle, a portal in the customs wall (`L.lowLanes`). Keep those free. Everything else is walked round; the player's collision comes from the shapes.
+- Ceiling: `G.ceil`, visible only while the camera is below 3.9 and inside the building (floor `onBeforeRender` in `terminal.js`). From above one looks in. The buttons Departures and Ground floor also bring the point the camera looks at to that floor (`U.ty` in `app.js`), so that zooming in ends up inside.
+- Service rooms have no lid of their own, the ceiling closes them. Flat things on the floor need y .014 or more, or the lawn outside shines through at low angles.
+- Check: `node claim.js 500` (who is stuck, who stands inside something solid).
