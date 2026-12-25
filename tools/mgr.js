@@ -5,7 +5,7 @@
 const P=require('path'),fs=require('fs'),J=f=>require(P.join(__dirname,'../js/ap/',f+'.js'));
 let [,,kind='fast',len='20',who='good',mode='camp',seed='7',file]=process.argv; const dir=len; if(kind==='saves'){seed=who==='good'?'7':who;who='good';len=70;mode='camp';}
 let R=+seed;Math.random=()=>{R=(R*16807)%2147483647;return R/2147483647;};
-if(kind==='real')for(const f of ['layout','jetpath','simcore','simpeople','simland','simvillage','simedges','sim'])J(f); else J('layout');
+if(kind==='real')for(const f of ['layout','jetpath','simcore','simpeople','simcurb','simland','simvillage','simedges','sim'])J(f); else J('layout');
 J('m_mgr_data');J('m_mgr_core');
 const D=AL.MD,M=file?JSON.parse(fs.readFileSync(file)):AL.MGR.fresh(mode),DAY=AL.MGR.DAY; const log=[],rows=[];let calls=0,asks=0; const cb={say:(w,t,k)=>{if(k!=='log'&&k!=='reply')log.push(C.hm(M.abs)+' d'+M.day+' '+t);},ask:()=>{asks++;},call:()=>{calls++;},chapter:(c,n)=>{log.push('d'+M.day+' *** chapter done: '+c.n);M.seen=n;},finished:()=>log.push('d'+M.day+' *** FINISHED '+M.won),day:d=>rows.push(d)};
 if(!file)M.seen=0; let C;

@@ -101,7 +101,7 @@ const inp={x:0,y:0,run:0,keys:{}}; let en=1,enMax=1,time=0,stat={},bot=0,follow=
 /* ================================================================ walkable floor */
 const doorZ=z=>z>-205.4&&z<-202.8;
 const floor=(x,z)=>{ if(me.lvl===0)return z<-86.5&&z>-202.6&&Math.abs(x-H)<98; if(z>200){const X=Math.abs(x-(x<198?84:312));return X<95.4&&z>229.9&&z<288.1;} if(z<-218)return x>H-3.15&&x<H+3.15&&z>-349&&!(z<-344.8&&Math.abs(x-H)>2.75); if(z<-204.6)return Math.abs(x-H)<(z>-206.6?90:4)&&(z>-206.6||Math.abs(x-H)<4); if(z<-70.4)return x>98.6&&x<297.4; return x>-113.5&&x<509.5&&z<-36.6; };
-const open=(x,z)=>{ if(me.lvl===0||z>200)return true; if(me.roam)return z>-203.2; if(me.cross===0&&z>-218.6&&z<-206.9)return false; if(me.sec){return z>-100;} return z<-123.7; };
+const open=(x,z)=>{ if(me.lvl===0||z>200)return true; if(me.roam)return z>-203.2; if(me.cross===0&&z>-233.4&&z<-206.9)return false; if(me.sec){return z>-100;} return z<-123.7; };
 const cell=(m,x,z)=>{const i=Math.floor((x-m.x0)/CS),j=Math.floor((z-m.z0)/CS);return i<0||j<0||i>=m.w||j>=m.d?3:m.a[j*m.w+i];};
 const RAD=.24,OFF=Array.from({length:8},(_,i)=>[Math.cos(i*PI/4)*RAD,Math.sin(i*PI/4)*RAD]);
 const free=(x,z)=>{ if(me.where)return me.where(x,z); if(me.lvl===3){const q=L.rail.plat;if(x<q.x0+.4||x>q.x1-.4||z<q.z0+.5||z>q.z1-.5)return false;for(const o of OFF)if(cell(MAP.plat,x+o[0],z+o[1])&1)return false;return true;} if(!floor(x,z)||!open(x,z))return false; const rd=me.small?.6:1,mp=mapAt(me.lvl,z); for(const o of OFF)if(cell(mp,x+o[0]*rd,z+o[1]*rd)&1)return false; return true; };
@@ -179,9 +179,9 @@ function* story(){ const me0=me; const t=sim.rail[0], y=L.rail.plat.y;
   yield* prompt('Step off the train',null); yield* rail([[me.x,y,me.z],[me.x,y,-343.2],[me.x-.5,y,-345.6]],{min:1.3}); me.lvl=3; stat.off=1; t.hold=0; C.d=3.3;
   const ex=H-15.25,ez=-348.62; aim('Up to the sky bridge','Take the escalator to the terminal',[ex,ez,y,1.0,'Escalator']);
   yield ()=>Math.hypot(me.x-ex,me.z-ez)<.95; yield* rail([[me.x,y,me.z],[ex,y,ez],[H-14,y,ez],[H-3.6,F1,-347.5],[H-2.3,F1,-346.4],[H-1.2,F1,-344.2]],{min:.75}); me.lvl=1; me.y=F1;
-  me.cross=0; aim('Cross to the terminal','Straight along the glass bridge',[H,-219.1,F1,1.6,'Crossing']); hint('Hold Run to hurry. Tap the goal at the top and you walk there by yourself.');
-  run(bridgeTalk()); yield ()=>me.z>-221.5;
-  if(!sim.walkSig){ aim('Wait for the green light','Or press the button',[H+2.4,-219.4,F1,1.2,'Button']); const q={label:'Press the button',at:[H+2.4,-219.4],r:3.2,fn:()=>{sim.askCross();AL.play('click');q.done=1;reach(V(H+3.1,F1+1.1,-218.9),.8);prompts.splice(prompts.indexOf(q),1);}};prompts.push(q); yield ()=>sim.walkSig; const k=prompts.indexOf(q);if(k>=0)prompts.splice(k,1); }
+  me.cross=0; aim('Cross to the terminal','Straight along the glass bridge',[H,-233.9,F1,1.6,'Crossing']); hint('Hold Run to hurry. Tap the goal at the top and you walk there by yourself.');
+  run(bridgeTalk()); yield ()=>me.z>-236.4;
+  if(!sim.walkSig){ aim('Wait for the green light','Or press the button',[H+2.4,-234.2,F1,1.2,'Button']); const q={label:'Press the button',at:[H+2.4,-234.2],r:3.2,fn:()=>{sim.askCross();AL.play('click');q.done=1;reach(V(H+3.1,F1+1.1,-233.7),.8);prompts.splice(prompts.indexOf(q),1);}};prompts.push(q); yield ()=>sim.walkSig; const k=prompts.indexOf(q);if(k>=0)prompts.splice(k,1); }
   AL.play('beep'); me.cross=1; aim('Cross now','The cars have stopped',[H,-201.5,F1,2,'Departures']); yield ()=>me.z>-203.2; me.cross=1;
   yield* shot([H-20,F1+7.5,-203],[H-7,F1+5.6,-200.5],()=>[H-4,F1+3.6,-184],()=>[H,F1+4.6,-186],3.6,50); C.yaw=PI;
   /* kiosk */

@@ -67,3 +67,11 @@ Wide view about 2.7 to 2.9 million triangles and 550 draw calls. Do not add much
 - Ceiling: `G.ceil`, visible only while the camera is below 3.9 and inside the building (floor `onBeforeRender` in `terminal.js`). From above one looks in. The buttons Departures and Ground floor also bring the point the camera looks at to that floor (`U.ty` in `app.js`), so that zooming in ends up inside.
 - Service rooms have no lid of their own, the ceiling closes them. Flat things on the floor need y .014 or more, or the lawn outside shines through at low angles.
 - Check: `node claim.js 500` (who is stuck, who stands inside something solid).
+
+## Arrivals hall and kerbs
+- Arrivals hall north of the customs wall: `js/ap/w_arr.js` (`AL.buildArr`), positions and free ways in `L.arr`: south aisle, corridors in front of the doors, the way to the escalators, north aisle. People: `hallTo`, `toSpot`, `low` in `simpeople.js`.
+- Kerbs: positions in `L.curb`, drawn by `js/ap/w_curb.js` (wraps the `W.land` hooks after `w_link.js`), simulated by `js/ap/simcurb.js` (`sim.shut` shuttle lines, `sim.stalls` app-ride stalls, `sim.book(p)`, `sim.shutWait`).
+  Upstairs: inner drop-off road, planted median, outer drop-off road (`slotAt` in `sim.js`, slots 16 and up). Ground: taxis and friends, shuttle island (8 lines), main road, pickup centre with rows A to E in place of the two front rows of the car park.
+- Crossings: `L.zebras`. Vehicles give way when somebody is on one, for at most 9 seconds. The two at the glass bridge follow `sim.walkSig`.
+- Check: `node curb.js 600` (rides, shuttles, queues, vehicles that stand still), `node claim.js 500` (people on the ground floor; those counted near x +-46 are on the escalators).
+

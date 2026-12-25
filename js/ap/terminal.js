@@ -192,7 +192,7 @@ for(const x of L.exitX) P.esc(b0,B0,[x,0,-84],[x,F1,-72.5],[[0,-1]],1.1);
     b.std('imetal',DK,.3,2.9,.3,c.x-4.6,.86,c.z); for(const [ry,q] of [[PI,-1],[0,1]]){ b.sign('car'+(i+1),1.3,1.3,c.x-4.6,3.0,c.z+q*.17,ry); } b.box('gloss',0x20282e,1.5,1.5,.3,c.x-4.6,3.0,c.z); b.std('imetal',DK,.2,1.5,.2,c.x+2.2,.86,c.z); screen(b,S0,'c'+i,3.0,1.5,c.x+2.2,2.9,c.z-.08,PI); screen(b,S0,'c'+i,3.0,1.5,c.x+2.2,2.9,c.z+.08,0);
   });
   // customs arch line, meeters' rail, seats, service desks along the sides
-  for(const s of [-1,1]){ for(let i=0;i<4;i++){ const x=H+s*(33+i*2.7); if(i<2) continue; } for(let r=0;r<2;r++) for(let i=0;i<8;i++) P.gateSeat(b,H+s*(72+i*.72),0,-190-r*1.6,r?PI:0,i%5===2?OR:TL); P.beam(b,H+s*75-3.2,H+s*75+2.6,0,-190); P.beam(b,H+s*75-3.2,H+s*75+2.6,0,-191.6); P.plant(b,H+s*82,0,-190.8,2.4,1); P.plant(b,H+s*69.6,0,-202.6,2.2,1); P.plant(b,H+s*30.6,0,-202.6,2.2,0); P.planter(b,H+s*12,0,-202.6,9,1,s+4); board(b,'bag','f0',3.4,1.7,H+s*51,2.6,-98.6,PI); for(const q of [-1.5,1.5]) b.std('imetal',DK,.1,1.7,.1,H+s*51+q,0,-98.6); }
+  for(const s of [-1,1]){ for(let i=0;i<4;i++){ const x=H+s*(33+i*2.7); if(i<2) continue; }  P.plant(b,H+s*69.6,0,-202.6,2.2,1); P.plant(b,H+s*30.6,0,-202.6,2.2,0); P.planter(b,H+s*12,0,-202.6,9,1,s+4); board(b,'bag','f0',3.4,1.7,H+s*51,2.6,-98.6,PI); for(const q of [-1.5,1.5]) b.std('imetal',DK,.1,1.7,.1,H+s*51+q,0,-98.6); }
   const desk=(x,z,ry,k,c)=>b.at(M(x,0,z,0,ry),()=>{ P.counter(b,0,0,0,4.6,0,c); P.till(b,-1,1.03,0,PI); P.till(b,1,1.03,0,PI); b.std('inner',CR,5,2.9,.14,0,0,2.0); b.sign(k,3.8,3.8/cells[k].ar,0,2.4,1.92,PI); P.shelf(b,1.6,0,1.7,1.5,PI,PAL.shop,rnd,{h:1.7,levels:4,lit:false}); });
   desk(hh.x0+4,-184,-PI/2,'r1',0x2f7d4f); desk(hh.x0+4,-190,-PI/2,'r2',0xd9482b); desk(hh.x0+4,-196,-PI/2,'r6',0x3558c4); desk(hh.x1-4,-184,PI/2,'r3',NV); desk(hh.x1-4,-190,PI/2,'r4',0x8c6d3f); desk(hh.x1-4,-196,PI/2,'r5',0xc0486a);
   for(let i=0;i<22;i++){ const x=hh.x1-6.4+(i%4)*.5,z=-198.4+Math.floor(i/4)*.8; b.cyl('gloss',0x59707a,.14,.34,x,.17,z,0,0,8); for(let k=0;k<3;k++) b.add('inner',P.leaf,[0xf2a6c0,0xf6d04a,0xe2543d,0xf4f1ea][(i+k)%4],M(x+.07*Math.cos(k*2.1),.5,z+.07*Math.sin(k*2.1),0,k,0,.09,.12,.09)); }
@@ -296,7 +296,7 @@ let rooms=null; { let b=b0; const wall=(x0,z0,x1,z1,c=0xe8e0cf,h=2.9)=>{ const l
 }
 
 G.deep=new T.Group(); G.f0.add(G.deep);
-AL.buildHalls({b1,b0,B1,B0,sgn,screen,board,G,root,M,ctx}); AL.buildClaim({b0,sgn,screen,board,G,holes:holes1,fall:fallHole,ringFill});   // w_hall.js: garden hall, plaza, arrivals
+AL.buildHalls({b1,b0,B1,B0,sgn,screen,board,G,root,M,ctx}); AL.buildClaim({b0,sgn,screen,board,G,holes:holes1,fall:fallHole,ringFill}); AL.buildArr({b0,sgn,screen,board,G});   // w_hall.js: garden hall, plaza, arrivals
 /* ================================================================ BUILD */
    // the inside of the ground floor: skipped when nobody could see it
 { const v=new T.Vector3(),bF=new Batch(),keep=[]; for(const e of b0.list){ if(!e.geo.boundingSphere) e.geo.computeBoundingSphere(); v.copy(e.geo.boundingSphere.center).applyMatrix4(e.mat); (v.z>-36.9||v.z<-203.4?bF.list:keep).push(e); } b0.list=keep; bF.build(null,G.f0,{chunk:210,x0:-118,name:'f0f'}); }

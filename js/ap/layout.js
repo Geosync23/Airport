@@ -158,7 +158,7 @@ L.bagDoors = Array.from({length:14},(_,i)=>H-65+i*10);// openings in the south w
 /* ---- land side ---- */
 L.kerb = {z0:-146,z1:-134,x0:H-110,x1:H+110,ramp:90}; // elevated departures road (y F1) with ramps down at both ends; the arrivals road (y 0) runs underneath
 L.lot  = {x0:H-130,x1:H+130,z0:-250,z1:-168};         // surface car park: rows below
-L.rowsP= []; for(let r=0;r<4;r++) for(const s of [0,1]) for(let k=0;k<76;k++){ const x=H-128+k*3+(k>37?28:0); if(x>H+127) continue; L.rowsP.push({x:x+1.5,z:-176-r*20-s*5.4+2.7,yaw:s?Math.PI:0}); }
+L.rowsP= []; for(let r=2;r<4;r++) for(const s of [0,1]) for(let k=0;k<76;k++){ const x=H-128+k*3+(k>37?28:0); if(x>H+127||r===2&&s&&Math.abs(Math.abs(x+1.5-H)-61.5)<12) continue; L.rowsP.push({x:x+1.5,z:-176-r*20-s*5.4+2.7,yaw:s?Math.PI:0}); }
 L.lotAisle = r=>-166.5-r*20-(0);                      // z of the driving aisles, r 0..4 (aisle r serves the stalls beside it)
 L.bridge = {x:H,w:7,z0:-276,z1:-132,y:L.F1};          // glazed sky bridge at F1: kerb door -> lot stairs at z=-209 -> station
 L.lotStair = {x:H,z:-209,foot:H+12,top:H+3.2};            // escalator/stair from the car park: foot (foot,0,z) top (top,F1,z)
@@ -177,6 +177,12 @@ L.carPath = {
   arr:[[-900,0,-157.5],[H-160,0,-157.5],[H-128,0,-150],[H-112,0,-140.3],[H+112,0,-140.3],[H+128,0,-150],[H+160,0,-157.5],[1180,0,-157.5]],
   parkIn:[[-900,0,-157.5],[H-150,0,-157.5],[H-137,0,-163],[H-137,0,-170]], parkOut:[[H+137,0,-170],[H+137,0,-163],[H+150,0,-157.5],[1180,0,-157.5]] };
 
+/* THE KERBS, both levels (land-side z, x from H unless noted). Upstairs: drop-off road, planted median, outer drop-off road. Ground: taxis and friends, shuttle island, main road, and the pickup centre
+   (three roadways between islands, app-ride rows A to E) in front of the car park. zebras: [x, half width, z0, z1, level], everything on wheels gives way there. Simulation: simcurb.js, drawing: w_curb.js */
+L.curb={ med:[-149.6,-146], out:[-160.4,-149.6], outZ:-151.1, outLane:-154.8, outX:[-66,-52.8,-39.6,-26.4,-13.2,13.2,26.4,39.6,52.8,66].filter(x=>Math.abs(x)>9), up:[-52.8,0,52.8], x0:-92,x1:92,
+  isl:[-149.2,-144.4], islZ:-146.9, busZ:-150.7, low:[-62,-27,27], shut:[[-94,'Harbour hotels',0xc0486a],[-80,'Long stay P3',0x2c66b8],[-48,'Long stay P4',0x3a78b8],[-37,'Business park',0x5a4a86],[39,'Old Harbour',0xd07a35],[52,'University',0x2f7d4f],[66,'Ferry port',0x12868a],[80,'Airport staff',0x59656c]].map(([x,n,c],i)=>({x,n,c,i})),
+  rideZ:[-170.2,-181.8,-193.2], rideIsl:[[-178.2,-173.8],[-189.6,-185.4],[-203.4,-196.8]], rows:[{k:'A',z:-172.5,ai:0,isl:-175.2},{k:'B',z:-179.5,ai:1,isl:-176.9},{k:'C',z:-184.1,ai:1,isl:-186.6},{k:'D',z:-190.9,ai:2,isl:-188.4},{k:'E',z:-195.5,ai:2,isl:-198}], stalls:[-1,1].flatMap(s=>Array.from({length:10},(_,i)=>s*(36+i*8.7))).sort((a,b)=>a-b), rideX:[-27,27], col:[0x8b3b78,0x2f8f93,0xd07a35,0x3a4aa0,0x5b8f4c], deck:[72,130] };
+L.zebras=[...L.curb.up.flatMap(x=>[[x,3,-145.4,-135.4,4],[x,3,-160.4,-149.6,4]]),...L.curb.low.map(x=>[x,2.4,-144.4,-135.2,3]),...[-27,27].map(x=>[x,2.4,-162,-149.2,3]),...[-27,27].flatMap(x=>L.curb.rideZ.map(z=>[x,2.4,z-3.6,z+3.6,3]))].map(([x,w,z0,z1,lvl])=>({x:H+x,w,z0,z1,lvl,on:0}));
 /* garage P2 west of the car park and the car rental centre east of it. ent, exit: x of the drives. both are joined to the sky bridge by footbridges at z L.link.z on F1 */
 L.garage={x0:-62,x1:42,z0:-250,z1:-177,ent:-44,exit:26}; L.link={z:-186.5};
 L.rental={x0:354,x1:458,z0:-250,z1:-177,ent:372,exit:444,hall:-199,desk:i=>367+i*26};
@@ -233,6 +239,8 @@ L.gh={z0:-172,z1:-141,z:-156.5,falls:7.2,ring:9.6,
 L.lowLanes=[-86,-64,-43,-27.5,-14.4,14.4,27.5,43,64,86];   // ways through the arrivals hall, x from H
 /* baggage claim: aisle = main way from the escalators, lanes = ways past the carousels (x from H, two between each pair), gaps = gardens between them, pod = seats in front, wall = customs wall */
 L.clm={aisle:-93.5,north:-135.6,lanes:[-92,-68,-52,-28,-12,12,28,52,68,92],gaps:[-60,-20,20,60],gapZ:[-132.4,-105.6],pod:-102,wall:-145};
+/* arrivals hall north of the customs wall: free ways are the south aisle, a corridor in front of every door, the way to the escalators and the north aisle by the doors; spots = places to stand about, each beside a corridor */
+L.arr={south:-172.4,mid:-183.6,north:-200.6,cor:[-62,-24,24,62],spots:[-1,1].flatMap(s=>[[21,-192.5],[27.9,-190],[27.9,-195],[27.9,-178],[58.2,-190],[58.2,-195],[65.7,-179],[65.7,-187],[65.7,-195]].map(([x,z])=>[s*x,z]))};
 L.plz={z0:-99,z1:-71,light:-86.5};
 /* places to pause. in, out: the way there and on, x and z from the promenade */
 L.gardenSeats=(()=>{ const o=[],X=x=>H+x, S=(x,z,yaw,o2)=>({x:X(x),z,yaw,...o2}); const G=L.gh, w=a=>a.map(q=>[X(q[0]),q[1]]);

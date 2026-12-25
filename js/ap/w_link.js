@@ -20,7 +20,7 @@ W.land.build=k=>{ old.build(k); const {group,lamp}=k,b=new W.Batch(),B=new W.Bel
   /* ================ a stop: mezzanine under, island platform over, white ribs and glass above */
   K.stops.forEach((st,i)=>{ const X=st.x,hw=K.hw,x=v=>X+v,ter=i===2, y0=F1;
     // mezzanine
-    if(ter){ for(const s of [-1,1]){ b.box('solid',CR,3.1,.34,7,x(s*5.05),F1-.18,Z); b.box('inner',0xb08a5e,3.1,.02,6.9,x(s*5.05),F1+.006,Z); for(const q of [-1,1]) b.box('glass',GL,3.1,2.6,.03,x(s*5.05),F1+1.3,Z+q*3.45); b.box('solid',FR,3.2,.12,7.1,x(s*5.05),F1+2.75,Z); } sgn('lkA',3,x(0),F1+2.55,-163.2); }
+    if(ter){ for(const s of [-1,1]){ b.box('solid',CR,3.1,.34,7,x(s*5.05),F1-.18,Z); b.box('inner',0xb08a5e,3.1,.02,6.9,x(s*5.05),F1+.006,Z); for(const q of [-1,1]) b.box('glass',GL,3.1,2.6,.03,x(s*5.05),F1+1.3,Z+q*3.45); b.box('solid',FR,3.2,.12,7.1,x(s*5.05),F1+2.75,Z); } sgn('lkA',3,x(0),F1+2.55,-164.4); }
     else { b.box('solid',CR,13.2,.34,7.2,X,F1-.18,Z); b.box('inner',0xb08a5e,13.1,.02,7.1,X,F1+.006,Z); for(const s of [-1,1]){ if(s>0){ b.box('glass',GL,13.1,1.15,.03,X,F1+.6,Z+3.55); b.box('metal',FR,13.1,.08,.08,X,F1+1.2,Z+3.55); } else { const g=i===0?3:2; for(const q of [-1,1]){ b.box('glass',GL,6.5-g,1.15,.03,x(q*(6.5+g)/2),F1+.6,Z-3.55); b.box('metal',FR,6.5-g,.08,.08,x(q*(6.5+g)/2),F1+1.2,Z-3.55); } } b.cyl('solid',WH,.55,F1-.3,x(s*4.8),(F1-.3)/2,Z,0,0,14); } P.planter(b,X,F1,Z+2.6,3,.8,i,CR); P.bench(b,x(-2.6),F1,Z+2.6,1.8,PI); sgn(i===0?'lkJ':'lkT',3,X,F1+2.6,Z+3.3); for(const s of [-1.3,1.3]) b.std('metal',DK,.08,2.7,.08,x(s),F1,Z+3.3); }
     b.box('glow',0xffe9c4,8,.05,.3,X,Y-1.0,Z); lamp(X,Y-1.2,Z,0xffdca8,4,8);
     for(const s of [-1,1]) P.esc(b,B,[x(s*6.5),F1,Z],[x(s*18),Y,Z],s>0?[[.62,1],[-.62,-1]]:[[-.62,1],[.62,-1]],.92);

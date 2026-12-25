@@ -9,18 +9,17 @@ pave({asph,conc,marks,C}){
   asph.rect(L.road.x0,L.road.z0,L.road.x1,L.road.z1,r); asph.line([[-1500,-120],[-1200,-148],[L.road.x0,-155.5]],11,r); asph.line([[L.road.x1,-155.5],[1400,-160],[1700,-163]],11,r);
   for(const s of [-1,1]){ asph.line([[H+s*225,-153],[H+s*215,-153],[H+s*200,-146],[H+s*190,-140],[H+s*184,-140]],7,r); asph.line([[H+s*165,-157.5],[H+s*160,-157.5],[H+s*128,-150],[H+s*112,-141.5],[H+s*106,-141.5]],7,r); asph.rect(H+s*137-3.6,-172,H+s*137+3.6,-157,r); asph.poly([[H+s*133.4,-162],[H+s*140.6,-162],[H+s*152,-157]],r); }
   asph.rect(H-112,-144.4,H+112,-135.2,r); asph.rect(H-141.5,-251,H+141.5,-163.5,C.asph2);
-  conc.rect(H-112,-135.2,H+112,-132,C.walk); conc.rect(H-112,-147,H+112,-144.4,C.walk);
-  for(let k=0;k<4;k++) conc.rect(H-12.6,rowZ(k)-5.4,H+12.6,rowZ(k)+5.4,C.walk); conc.rect(PL.x0-10,PL.z0-14,PL.x1+10,PL.z1+16,C.conc2);
+  conc.rect(H-112,-135.2,H+112,-132,C.walk); conc.rect(H-106,L.curb.isl[0],H+106,L.curb.isl[1],C.walk);
+  for(let k=2;k<4;k++) conc.rect(H-12.6,rowZ(k)-5.4,H+12.6,rowZ(k)+5.4,C.walk); conc.rect(PL.x0-10,PL.z0-14,PL.x1+10,PL.z1+16,C.conc2);
   // markings
   marks.line([[L.road.x0,-155.3],[L.road.x1,-155.3]],.14,Wt,[3,4.5]); for(const z of [-149.7,-161.3]) marks.line([[L.road.x0,z],[L.road.x1,z]],.14,Wt);
   marks.line([[H-108,-139.3],[H+108,-139.3]],.13,Wt,[2,2]); for(const s of [-1,1]) marks.line([[H+s*224,-149.7],[H+s*214,-149.7]],.14,Wt);
-  for(const p of L.rowsP) marks.line([[p.x-1.5,p.z-2.7],[p.x-1.5,p.z+2.7]],.1,Wt); for(let k=0;k<4;k++) for(const s of [-1,1]) marks.line([[H+s*14,rowZ(k)],[H+s*128,rowZ(k)]],.1,Wt);
-  for(let k=0;k<5;k++) for(const s of [-1,1]) for(let i=0;i<9;i++) marks.rect(H-3.6+i*.9,-166.5-k*20-2.4,H-3.1+i*.9,-166.5-k*20+2.4,Wt);     // foot crossings of the aisles
-  for(let i=0;i<9;i++) for(const d of [H-62,H+62]) marks.rect(d-3.6+i*.9,-144,d-3.1+i*.9,-135.6,Wt);
+  for(const p of L.rowsP) marks.line([[p.x-1.5,p.z-2.7],[p.x-1.5,p.z+2.7]],.1,Wt); for(let k=2;k<4;k++) for(const s of [-1,1]) marks.line([[H+s*14,rowZ(k)],[H+s*128,rowZ(k)]],.1,Wt);
+  for(let k=2;k<5;k++) for(const s of [-1,1]) for(let i=0;i<9;i++) marks.rect(H-3.6+i*.9,-166.5-k*20-2.4,H-3.1+i*.9,-166.5-k*20+2.4,Wt);     // foot crossings of the aisles
 },
 paint(put,C){ const Wt=C.white,Y=C.yel; for(let k=0;k<4;k++) put('TAXI',L.taxiRank.x+k*7,-137,4,1.5,PI/2,Y); put('BUS',L.busStop.x,-137,4.6,2,PI/2,Y); for(const x of [-300,-120]){ put('DEP',x,-153,2.6,9,PI/2,Wt); put('ARR',x,-157.5,2.6,8,PI/2,Wt); }
-  for(let k=0;k<5;k++) for(const s of [-60,60]) put('up',H+s,-166.5-k*20,2,3.4,k%2?-PI/2:PI/2,Wt); put('P',H-137,-161,3,3,0,Wt); put('SLOW',H-40,-141.5,2.4,5,PI/2,Wt); },
-trees(put,rr){  for(let i=0;i<46;i++) put(H-150+i*6.6+rr(-2,2),-256.5+rr(-1.5,1.5),.55,false); for(let k=0;k<4;k++) for(const s of [-1,1]) for(const q of [-3,3]) put(H+s*9.4,rowZ(k)+q,.45,false); for(let i=0;i<40;i++){ const x=-400+i*30; if(Math.abs(x-H)>250) put(x,-168-rr(0,8),.7,false); if(Math.abs(x-H)>240) put(x+9,-142-rr(0,6),.7); } for(let i=0;i<90;i++) put(rr(-700,1100),-rr(294,304),.9); },
+  for(let k=2;k<5;k++) for(const s of [-60,60]) put('up',H+s,-166.5-k*20,2,3.4,k%2?-PI/2:PI/2,Wt); put('P',H-137,-161,3,3,0,Wt); put('SLOW',H-84,-141.5,2.4,5,PI/2,Wt); },
+trees(put,rr){  for(let i=0;i<46;i++) put(H-150+i*6.6+rr(-2,2),-256.5+rr(-1.5,1.5),.55,false); for(let k=2;k<4;k++) for(const s of [-1,1]) for(const q of [-3,3]) put(H+s*9.4,rowZ(k)+q,.45,false); for(let i=0;i<40;i++){ const x=-400+i*30; if(Math.abs(x-H)>250) put(x,-168-rr(0,8),.7,false); if(Math.abs(x-H)>240) put(x+9,-142-rr(0,6),.7); } for(let i=0;i<90;i++) put(rr(-700,1100),-rr(294,304),.9); },
 build({group,stat,lamp,flatMat,lit}){
   const g=W.layerUp||(W.layerUp=new T.Group()); group.add(g); const b=stat,u=new W.Batch(),B=new W.Belts(),B0=new W.Belts(), fl=new P.Floor(F1,true);
   P.ads(); const c=(k,w,h,bg,fg,t,s=.6)=>W.cell(k,w,h,W.txt(bg,fg,t,{s}));
@@ -28,7 +27,7 @@ build({group,stat,lamp,flatMat,lit}){
   const sgn=(b,k,w,x,y,z,ry=0,k2=null)=>{ const ce=W.cells[k],h=w/ce.ar; b.at(M(x,y,z,0,ry,0),()=>{ b.box('solid',0x20282e,w+.14,h+.14,.14,0,0,0); b.sign(ce,w,h,0,0,.076); if(k2) b.sign(W.cells[k2],w,h,0,0,-.076,PI); }); };
 
   /* ---------------- elevated departures kerb */
-  const K=L.kerb,x0=K.x0,x1=K.x1; fl.rect(x0,-146,x1,-135.4,6,0x64686b); fl.rect(x0,-135.4,x1,-132,9,0xc9bfae); u.box('solid',0xd2cfc6,x1-x0,.34,14,H,F1-.19,-139); for(const z of [-146.05]) for(const [a,e] of [[x0,H-3.6],[H+3.6,x1]]){ u.box('solid',CR,e-a,.75,.24,(a+e)/2,F1+.2,z); u.box('metal',FR,e-a,.07,.09,(a+e)/2,F1+1.05,z); for(let x=a;x<=e;x+=4) u.box('metal',FR,.06,.5,.06,x,F1+.8,z); } u.box('metal',OR,x1-x0,.1,.26,H,F1-.12,-146.06);
+  const K=L.kerb,x0=K.x0,x1=K.x1; fl.rect(x0,-146,x1,-135.4,6,0x64686b); fl.rect(x0,-135.4,x1,-132,9,0xc9bfae); u.box('solid',0xd2cfc6,x1-x0,.34,14,H,F1-.19,-139); for(const z of [-160.55]) for(const [a,e] of [[x0,H-3.6],[H+3.6,x1]]){ u.box('solid',CR,e-a,.75,.24,(a+e)/2,F1+.2,z); u.box('metal',FR,e-a,.07,.09,(a+e)/2,F1+1.05,z); for(let x=a;x<=e;x+=4) u.box('metal',FR,.06,.5,.06,x,F1+.8,z); } u.box('metal',OR,x1-x0,.1,.26,H,F1-.12,-160.56);
   for(const s of [-1,1]){ const a=[H+s*110,F1-.01,-140],e=[H+s*190,.01,-140]; u.beam('solid',0x64686b,7.6,.34,[a[0],F1-.17,-140],[e[0],-.15,-140]); for(const q of [-3.9,3.9]){ u.beam('solid',CR,.24,.75,[a[0],F1+.2,-140+q],[e[0],.2,-140+q]); u.beam('metal',FR,.09,.07,[a[0],F1+1.0,-140+q],[e[0],1.0,-140+q]); } u.beam('solid',0xf2f3ef,.13,.02,[a[0],F1+.012,-143.2],[e[0],.03,-143.2]); u.beam('solid',0xf2f3ef,.13,.02,[a[0],F1+.012,-136.8],[e[0],.03,-136.8]);
     for(let i=0;i<4;i++){ const x=H+s*(118+i*13),h=F1-.35-F1*(8+i*13)/80; if(i<1) continue; b.std('solid',0xc9c5ba,.8,h,5.6,x,0,-140); } b.box('solid',CR,.24,F1,3.4,H+s*110.1,F1/2,-144.3); }
   for(let x=x0+6;x<x1;x+=16) for(const z of [-145.4,-133.2]){ b.cyl('solid',0xdedbd2,.42,F1-.36,x,(F1-.36)/2,z,0,0,14); b.cyl('solid',0xf2c21c,.45,.8,x,.4,z,0,0,14); } for(let x=x0+4;x<x1;x+=12){ u.box('glow',0xffe9c4,3,.05,.3,x,F1-.38,-141.5); lamp(x,F1-.6,-141.5,0xffdca8,3,8); lamp(x,F1-.6,-134,0xffdca8,2.4,8); }
@@ -45,23 +44,23 @@ build({group,stat,lamp,flatMat,lit}){
     for(let k=0;k<8;k++){ const x=L.taxiRank.x-3+k*2; b.cyl('metal',0xcfd6d9,.035,1,x,.5,-134.6,0,0,6); if(k<7) b.box('solid',NV,2,.06,.02,x+1,.95,-134.6); } for(const s of [-1,1]) for(let k=0;k<2;k++) b.box('solid',WD,2.4,.1,.5,H+s*(6+k*4),.45,-133), b.box('metal',DK,2,.42,.3,H+s*(6+k*4),.21,-133); }
 
   /* ---------------- car park */
-  for(let k=0;k<4;k++) for(const s of [-1,1]){ for(let i=0;i<4;i++){ const x=H+s*(24+i*32); b.cyl('metal',0x59656c,.09,7,x,3.5,rowZ(k),0,0,6); b.box('solid',0x3a4247,.3,.1,2.6,x,7,rowZ(k)); b.box('glow',0xfff0d2,.26,.04,.6,x,6.94,rowZ(k)-1); b.box('glow',0xfff0d2,.26,.04,.6,x,6.94,rowZ(k)+1); lamp(x,6.8,rowZ(k),0xffd9a0,6,8); if(i%2===0) b.sign('row'+k,.8,.8,x+.12*0,3.2,rowZ(k)+.12); } }
+  for(let k=2;k<4;k++) for(const s of [-1,1]){ for(let i=0;i<2;i++){ const x=H+s*(24+i*32); b.cyl('metal',0x59656c,.09,7,x,3.5,rowZ(k),0,0,6); b.box('solid',0x3a4247,.3,.1,2.6,x,7,rowZ(k)); b.box('glow',0xfff0d2,.26,.04,.6,x,6.94,rowZ(k)-1); b.box('glow',0xfff0d2,.26,.04,.6,x,6.94,rowZ(k)+1); lamp(x,6.8,rowZ(k),0xffd9a0,6,8); if(i%2===0) b.sign('row'+k,.8,.8,x+.12*0,3.2,rowZ(k)+.12); } }
   for(const s of [-1,1]){ const x=H+s*137; b.rbox('solid',CR,1.5,2.5,2.2,x-3.2*-s*1.45,1.25,-168,.08); b.box('metal',0x2f4350,1.52,.9,1.6,x-3.2*-s*1.45,1.6,-168); b.box('solid',OR,1.8,.2,2.5,x+3.2*s*1.45,2.6,-168); b.std('solid',0xf2c21c,.35,1.05,.35,x-s*3.2,0,-168); b.beam('solid',0xf4f4f0,.09,.12,[x-s*3.2,1,-168],[x-s*1.9,5.4,-168]); for(let i=0;i<3;i++) b.beam('solid',0xc92a22,.1,.13,[x-s*(3.0-i*.36),1.7+i*1.25,-168],[x-s*(2.85-i*.36),2.2+i*1.25,-168]); }
   sgn(b,'sPark',5,H-137,4.6,-163.8,PI,'sPark'); for(const q of [-2.8,2.8]) b.std('metal',DK,.14,4.3,.14,H-137+q,0,-163.8); 
   for(let x=H-141;x<=H+141;x+=3) if(Math.abs(Math.abs(x-H)-137)>4.5||1) b.box('metal',0x9aa5aa,.08,.9,.08,x,.45,-250.6); b.box('metal',0xc3ccd0,282,.25,.06,H,.75,-250.6);
   b.std('solid',0x2f7d4f,.8,1.8,.6,H+9.5,0,-212.5); sgn(b,'sPay',1.4,H+9.5,2.1,-212.5,0,'sPay');
 
   /* ---------------- glazed sky bridge */
-  { const zA=-146.2,zB=-277.6,h=2.9,xs=3.5; fl.rect(H-xs,zB,H+xs,zA,3,0xb08a5e); u.box('solid',0xd2cfc6,2*xs+.2,.3,zA-zB,H,F1-.17,(zA+zB)/2); for(const s of [-1,1]) u.box('metal',OR,.08,.14,zA-zB,H+s*(xs+.12),F1-.05,(zA+zB)/2);
+  { const zA=-160.7,zB=-277.6,h=2.9,xs=3.5; fl.rect(H-xs,zB,H+xs,zA,3,0xb08a5e); u.box('solid',0xd2cfc6,2*xs+.2,.3,zA-zB,H,F1-.17,(zA+zB)/2); for(const s of [-1,1]) u.box('metal',OR,.08,.14,zA-zB,H+s*(xs+.12),F1-.05,(zA+zB)/2);
     const gaps={1:[[-170.4,-163.6],[-188.3,-184.7],[-210.9,-207.1],[-277.2,-272.6]],[-1]:[[-170.4,-163.6],[-188.3,-184.7],[-277.2,-272.6]]}; for(const s of [-1,1]){ let z=zA; for(const [a,e] of [...gaps[s],[zB,zB]]){ const z2=Math.max(a,e),l=z-z2; if(l>.2){ u.box('glass',GL,.03,h,l,H+s*xs,F1+h/2,(z+z2)/2); u.box('metal',FR,.1,.12,l,H+s*xs,F1+.06,(z+z2)/2); u.box('metal',0xc3ccd0,.06,.06,l,H+s*(xs-.08),F1+1.05,(z+z2)/2); const n=Math.max(1,Math.round(l/3.2)); for(let i=0;i<=n;i++) u.box('metal',FR,.1,h,.1,H+s*xs,F1+h/2,z-l*i/n); } z=Math.min(a,e); } u.box('metal',FR,.14,.16,zA-zB,H+s*xs,F1+h,(zA+zB)/2); u.box('glow',0xffe9c4,.08,.05,zA-zB-1,H+s*(xs-.25),F1+h-.12,(zA+zB)/2); }
     u.box('glass',GL,2*xs,h-.1,.03,H,F1+h/2,zB);
     // curved glass roof
     const n=8,arcP=i=>{const a=PI*(.12+.76*i/n);return [H-Math.cos(a)*xs/Math.cos(PI*.12),F1+h+(Math.sin(a)-Math.sin(PI*.12))*1.5];}; for(let i=0;i<n;i++){ const p=arcP(i),q=arcP(i+1),l=Math.hypot(q[0]-p[0],q[1]-p[1]); u.add('glass',W.BOX,GL,M((p[0]+q[0])/2,(p[1]+q[1])/2,(zA+zB)/2,0,0,Math.atan2(q[1]-p[1],q[0]-p[0]),l,.03,zA-zB)); } for(let z=zA;z>=zB;z-=6.57) for(let i=0;i<n;i++){ const p=arcP(i),q=arcP(i+1); u.bar('metal',FR,.05,[...p,z],[...q,z],5); }
-    for(const z of [-148,-163.6,-176,-196,-216,-236,-253,-264]) for(const s of [-1,1]){ b.cyl('solid',0xdedbd2,.34,F1-.3,H+s*2.6,(F1-.3)/2,z,0,0,12); if(s>0) b.box('solid',0xd2cfc6,6.6,.4,.8,H,F1-.5,z); }
+    for(const z of [-163.6,-176,-196,-216,-236,-253,-264]) for(const s of [-1,1]){ b.cyl('solid',0xdedbd2,.34,F1-.3,H+s*2.6,(F1-.3)/2,z,0,0,12); if(s>0) b.box('solid',0xd2cfc6,6.6,.4,.8,H,F1-.5,z); }
     // moving walkways, one each way, leaving the middle and the sides free
     const s1=W.beltSlot(); W.walkSlot=s1; 
-    for(let z=-160;z>-262;z-=22) if(Math.abs(z+209)>6&&Math.abs(z+167)>8) { P.plant(u,H-2.9,F1,z,1.3,(z&1)); if(Math.abs(z+182)>6) P.bench(u,H-2.9,F1,z-4,1.8,PI/2); u.sign('ad'+(Math.abs(z/22|0)%4),2.6,1.3,H-xs+.12,F1+1.6,z-9,PI/2); }
-    sgn(u,'sTerm',3.4,H,F1+2.6,-206,PI,'sTrain'); sgn(u,'sTrain',3.4,H,F1+2.6,-160,0,'sTerm'); sgn(u,'sTerm',3.4,H,F1+2.6,-262,PI,'sTrain');
+    for(let z=-182;z>-262;z-=22) if(Math.abs(z+209)>6&&Math.abs(z+167)>8) { P.plant(u,H-2.9,F1,z,1.3,(z&1)); if(Math.abs(z+182)>6) P.bench(u,H-2.9,F1,z-4,1.8,PI/2); u.sign('ad'+(Math.abs(z/22|0)%4),2.6,1.3,H-xs+.12,F1+1.6,z-9,PI/2); }
+    sgn(u,'sTerm',3.4,H,F1+2.6,-206,PI,'sTrain'); sgn(u,'sTrain',3.4,H,F1+2.6,-162.4,0,'sTerm'); sgn(u,'sTerm',3.4,H,F1+2.6,-262,PI,'sTrain');
     const ls=L.lotStair; P.esc(u,B,[ls.foot,0,ls.z],[ls.top+.3,F1,ls.z],[[.62,-1],[-.62,1]],.98); u.beam('metal',FR,3.4,.12,[ls.foot+1.6,2.9,ls.z],[ls.top+.3,F1+2.9,ls.z]); for(const s of [-1,1]){ b.std('metal',DK,.12,2.9,.12,ls.foot+1.3,0,ls.z+s*1.6); u.beam('glass',GL,.03,1.8,[ls.foot+1.3,1.95,ls.z+s*1.65],[ls.top+.3,F1+1.95,ls.z+s*1.65]); } sgn(b,'sTerm',3.2,ls.foot+1.7,2.6,ls.z,PI/2);
     // lift tower
     b.box('glass',GL,2.4,7.4,2.4,H-4.9,3.7,-209); for(const a of [-1,1]) for(const e of [-1,1]) b.std('metal',FR,.14,7.5,.14,H-4.9+a*1.2,0,-209+e*1.2); b.box('metal',OR,2.6,.2,2.6,H-4.9,7.5,-209); b.box('solid',NV,1.9,2.2,1.9,H-4.9,1.4,-209); }
