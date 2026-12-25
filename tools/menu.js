@@ -1,3 +1,4 @@
-// node menu.js [group]  pictures of the menu, wide and tall
-const g=process.argv[2]||'';const W=+process.argv[3]||1000,H=+process.argv[4]||620,n=process.argv[5]||'menu';
-require('./browser')([[n,`(async()=>{const A=AL.app,G=AL.play_;G.title(1,${g?`'${g}'`:'null'});for(let i=0;i<6;i++)A.frame(.05);await new Promise(r=>setTimeout(r,900));A.frame(.02);return document.querySelector('#pover').innerText.slice(0,500)})()`]],{size:{width:W,height:H},pictures:1,touch:W<600});
+// node menu.js name "home|play|mood:sky|game:tug|how:0" [w] [h] : pictures of the main menu, one per page
+const [,,n='menu',pages='home|play|watch',W=412,H=840]=process.argv;const S=[];
+pages.split('|').forEach((v,i)=>S.push([n+i,`(async()=>{const A=AL.app,R=A.ren;if(!window.rr){window.rr=R.render;}R.render=()=>{};AL.menu.show('home');if('${v}'!=='home')AL.menu.show('${v}');for(let i=0;i<45;i++)A.frame(.05);await new Promise(r=>setTimeout(r,1500));R.render=rr;A.frame(.01);const m=document.querySelector('#mm'),bad=[];for(const e of m.querySelectorAll('button')){const r=e.getBoundingClientRect();if(r.width&&(r.height<43||r.right>innerWidth+1||r.left<-1))bad.push(e.textContent.slice(0,20)+' '+(r.width|0)+'x'+(r.height|0));if(e.scrollWidth>e.clientWidth+2)bad.push('wide '+e.textContent.slice(0,20));}const l=m.querySelector('.ls');return [AL.menu.at,l.scrollHeight+'/'+l.clientHeight,bad]})()`]));
+require('./browser')(S,{size:{width:+W,height:+H},pictures:1,touch:+W<600||+H<500});

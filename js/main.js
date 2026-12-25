@@ -232,7 +232,7 @@ const boot=async()=>{
   const inMats=AL.acMats.filter(m=>m.userData.interior);let offs=null;
   const budget=AL.buildBudget&&ap?AL.buildBudget({ap:ap.group,world,movers:movers.group,ck:ck&&ck.group}):null;AL.budget=budget;
   let shS=0,lt=performance.now(),slow=0,frames=0,uiT=0;const cutBG=new T.Color();
-  const frame=dt=>{AL.cutting=view.kind==='flat';AL.camIn=inside();
+  const frame=dt=>{if(AL.menu)AL.menu.tick(dt);AL.cutting=view.kind==='flat';AL.camIn=inside();
     hT+=dt;A.sim(dt);const sd=dt*Math.min(2,sim.speed);{const p=sim.hero.plane;F.x=root.position.x;F.v=p?p.v:0;F.ph=p?(p.mode==='stand'?'gate':p.mode==='push'?'push':p.mode==='taxi'?'taxi':p.out?(p.y>3?'climb':'takeoff'):p.y>.4?'approach':'landing'):'gate';if(p&&p.touch!==undefined&&!p.puffed){p.puffed=1;if(sim.t-p.touch<2)puff('tyre');}}root.updateMatrixWorld(true);if(view.kind==='play')G.update(dt);const inn=camera(dt),isCut=view.kind==='flat',clip=view.g==='cut',d=cam.position.distanceTo(root.position);
     ex.update(sd||.00001,S);const near=inn||clip||d<27;cab.detail.visible=near;cab.group.visible=near||d<320||inn;cab.update(dt,S);cab.lodStep(cam,inn,(clip||isCut)&&cutX<.05);
     if(offs!==!inn){offs=!inn;for(const m of inMats){m.polygonOffset=offs&&!clip;m.polygonOffsetFactor=1.5;m.polygonOffsetUnits=30;}}
@@ -257,7 +257,7 @@ const boot=async()=>{
     if(budget&&!isCut)budget.step(cam,inn,shS);
     ren.render(scene,cam);
   };
-  AL.app={frame,ren,scene,cam,setView,F,setTOD,VIEWS,C,flat,ex,cab,cut,get shot(){return shot.k;}};
+  AL.app={get view(){return view;},frame,ren,scene,cam,setView,F,setTOD,VIEWS,C,flat,ex,cab,cut,get shot(){return shot.k;}};
   $('rd').innerHTML=['Speed','Height','Flaps','Gear','Fan 1','Fan 2'].map(n=>`<div><span>${n}</span><b>0</b></div>`).join('');
   size();setView('a_over');F.go('gate');ui();
   if(AL.buildPlay){G=AL.play_=AL.buildPlay({sim,scene,root,F,S,fade,setView,people,world,cab,ex,A,unlock,ren,cam,noFade:reduce});}
