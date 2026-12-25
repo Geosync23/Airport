@@ -17,7 +17,7 @@ const bush=(x,y,z,s,i,c)=>b.add('inner',P.leaf,c||GR[i%5],M(x,y+.24*s,z,0,i,0,.5
 const LINES=[[62,[[0xf0b81e,0]]],[-62,[[0x12868a,0]]],[24,[[0x7a4fb0,-.32],[0x2c66b8,.32]]],[-24,[[0x7a4fb0,-.32],[0x2c66b8,.32]]]];
 for(const [x,l] of LINES) for(const [c,o] of l){ flat(x+o-.14,x+o+.14,-203.4,-169.5,c,.019); for(let i=0;i<8;i++){ const z=-172-i*4; b.add('inner',new T.CircleGeometry(.4,3),c,M(X(x+o),.021,z,-PI/2,0,PI/2)); } }
 for(const s of [-1,1]){ flat(s*46.6-.14,s*46.6+.14,-184.6,-169.5,NV,.019); for(let i=0;i<3;i++) b.add('inner',new T.CircleGeometry(.4,3),NV,M(X(s*46.6),.021,-173-i*4,-PI/2,0,PI/2)); flat(s>0?24:-46.6,s>0?46.6:-24,-183.74,-183.46,NV,.018); }
-flat(29.2,42.6,-198,-186.6,0xc9764a,.014);flat(29.8,42,-197.4,-187.2,0xe8c39a,.016);flat(-42.6,-29.2,-198,-186.6,0x5b8f6a,.014);flat(-42,-29.8,-197.4,-187.2,0xcfe0c4,.016);
+flat(29.2,42.6,-198,-186.6,0xc9764a,.018);flat(29.8,42,-197.4,-187.2,0xe8c39a,.024);flat(-42.6,-29.2,-198,-186.6,0x5b8f6a,.018);flat(-42,-29.8,-197.4,-187.2,0xcfe0c4,.024);
 /* hanging signs at the south aisle: what leaves from which door */
 for(const [x,ks] of [[62,['aTaxi']],[-62,['aBus']],[24,['aApp','aSh']],[-24,['aApp','aSh']]]) ks.forEach((q,i)=>{ const y=ks.length>1?(i?2.62:3.12):2.9; sgn(b,q,2.4,X(x),y,-176.4,0,true); if(!i) for(const s of [-1,1]) b.bar('imetal',DK,.015,[X(x+s),y+.22,-176.4],[X(x+s),4,-176.4],4); }); for(const s of [-1,1]){ sgn(b,'aTr',3.2,X(s*46.6),2.95,-180,0,true); for(const q of [-1,1]) b.bar('imetal',DK,.015,[X(s*46.6+q),3.15,-180],[X(s*46.6+q),4,-180],4); }
 

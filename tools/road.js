@@ -1,0 +1,4 @@
+// node road.js [from] : traffic on the way in, minute by minute: vehicles and the slow ones between x H-420 and the car park entrance, and who holds them up
+const l=console.log;console.log=()=>{};const T=+process.argv[2]||300;process.argv[2]=94;process.argv[3]=T;const s=require('./ap.js');console.log=l;const H=198,by={};let o='';
+for(let m=0;m<10;m++){let n=0,sl=0;for(let i=0;i<500;i++){s.step();if(i%25)continue;for(const v of s.veh)if(v.on&&v.path&&v.lvl!==0&&v.y<1&&v.x<H-120&&v.x>H-420&&v.z<-218&&v.z>-236){n++;const w=v.me||v;if(w.v<2){sl++;const b=w.by;if(b){const k=[b.type,Math.round((b.x-H)/20)*20,Math.round(b.z),b.path?(b.v<1?'stands':'moves'):'parked'].join();by[k]=(by[k]||0)+1;}}}}o+=(n/20).toFixed(0)+'/'+(sl/20).toFixed(0)+' ';}
+l(o);l(Object.entries(by).sort((a,b)=>b[1]-a[1]).slice(0,7).map(q=>q.join(' x')).join(' | '));

@@ -108,7 +108,7 @@ const xf=`int part=int(aX.x+.5), em=int(aX.y+.5); float a=iQ.y; vCol=color*mix(v
  vLift=lift(iC.w);`;
 const mat=K.mat('veh',head,xf,{uniforms:{uTex:{value:atlas}}});
 const spec=[['iP',4],['iQ',4],['iC',4],['iF',4]];
-const caps={bagtug:40,bagcart:90,loader:32,car0:40,car1:40,car2:40,car3:40,car4:40,taxi:80,van2:70,carfar:420,coach:12,shuttle:26,police:8}, set={}, list=[], fars={};   // fars: the same vehicle without its small parts, for the middle distance and beyond
+const caps={bagtug:40,bagcart:90,loader:32,car0:40,car1:40,car2:40,car3:40,car4:40,taxi:80,van2:70,carfar:620,coach:12,shuttle:26,police:8}, set={}, list=[], fars={};   // fars: the same vehicle without its small parts, for the middle distance and beyond
 for(const n in GEO){ const b=new K.Bag(); GEO[n].fn(b); if(n!=='carfar'&&b.tris()>300){ const q=K.simple(b,.62).build(),f=K.inst(q,caps[n]||20,spec); f.tris=q.index.count/3; f.name=n+' far'; group.add(K.mesh(f,mat,false)); fars[n]=f; list.push(f); }
   const g=b.build(),o=K.inst(g,caps[n]||20,spec); o.tris=g.index.count/3; o.name=n; group.add(K.mesh(o,mat,n!=='carfar')); set[n]=o; list.push(o); }
 /* ------------------------------------------------ per frame */

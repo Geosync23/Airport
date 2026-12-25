@@ -130,7 +130,7 @@ for(const [e,xw,x2] of [[0,143.4,150.6],[1,245.4,252.6]]){ const x=(xw+x2)/2; sg
 /* ================================================================ HEAD HOUSE F1 */
 { const b=b1,y=F1,z0=hh.z0;
   // north front with doors, sides
-  { let x=hh.x0; for(const d of [...L.doors1,hh.x1+2.2]){ mull(b,x,d-2.2,y,3.3,z0,2.6); x=d+2.2; } for(const d of L.doors1){ for(const s of [-1,1]){ b.box('gloss',OR,.2,2.9,.4,d+s*2.2,y+1.45,z0); b.box('glass',GL,1.2,2.6,.03,d+s*1.55,y+1.35,z0-.12); b.box('imetal',FR,.06,2.6,.06,d+s*.95,y+1.35,z0-.12); } b.box('gloss',OR,4.6,.4,.42,d,y+3.05,z0); sgn(b,d===H?'wTrain':'wChk',2.9,d,y+3.05,z0+.24,0); sgn(b,d===H?'wTrain':'wChk',2.9,d,y+3.05,z0-.24,PI); } }
+  { let x=hh.x0; for(const d of [...L.doors1,hh.x1+2.2]){ mull(b,x,d-2.2,y,3.3,z0,2.6); x=d+2.2; } for(const d of L.doors1){ for(const s of [-1,1]){ b.box('gloss',OR,.26,2.96,.4,d+s*2.2,y+1.48,z0); b.box('glass',GL,1.2,2.6,.03,d+s*1.55,y+1.35,z0-.12); b.box('imetal',FR,.06,2.6,.06,d+s*.95,y+1.35,z0-.12); } b.box('gloss',OR,4.6,.4,.42,d,y+3.05,z0); sgn(b,d===H?'wTrain':'wChk',2.9,d,y+3.05,z0+.24,0); sgn(b,d===H?'wTrain':'wChk',2.9,d,y+3.05,z0-.24,PI); } }
   for(const x of [hh.x0,hh.x1]){ b.box('glass',GL,.03,3.3,134,x,y+1.65,-137); for(let z=-204;z<=-70;z+=3.1) b.box('metal',FR,.14,3.3,.09,x,y+1.65,z); b.box('metal',FR,.18,.1,134,x,y+3.3,-137); }
   // wall towards the concourse behind the shops, and between land side and air side
   for(const s of [-1,1]){ b.std('inner',0xefe6d5,45,3.1,.18,H+s*77.5,y,-70.6); b.std('inner',0xefe6d5,58.6,3.1,.18,H+s*70.7,y,-116); b.box('inner',TL,58.6,.25,.2,H+s*70.7,y+3,-116); b.box('glass',GL,.04,2.3,17,H+s*41.4,y+1.2,-107.5); for(let z=-116;z<=-99;z+=3.4) b.std('imetal',FR,.08,2.4,.08,H+s*41.4,y,z); b.box('imetal',FR,.1,.06,17,H+s*41.4,y+2.38,-107.5); 
@@ -182,7 +182,7 @@ for(const x of L.exitX) P.esc(b0,B0,[x,0,-84],[x,F1,-72.5],[[0,-1]],1.1);
 
 /* ================================================================ BAGGAGE CLAIM F0 */
 { const b=b0,y=0,z0=-204;
-  { let x=hh.x0; for(const d of [...L.doors0,hh.x1+2.2]){ mull(b,x,d-2.2,0,3.3,z0,2.6); x=d+2.2; } for(const d of L.doors0){ for(const s of [-1,1]){ b.box('gloss',TL,.2,2.9,.4,d+s*2.2,1.45,z0); b.box('glass',GL,1.2,2.6,.03,d+s*1.55,1.35,z0-.12); } b.box('gloss',TL,4.6,.4,.42,d,3.05,z0); sgn(b,'wOut',3.0,d,3.05,z0+.24,0); sgn(b,'wBag',3.0,d,3.05,z0-.24,PI); } }
+  { let x=hh.x0; for(const d of [...L.doors0,hh.x1+2.2]){ mull(b,x,d-2.2,0,3.3,z0,2.6); x=d+2.2; } for(const d of L.doors0){ for(const s of [-1,1]){ b.box('gloss',TL,.26,2.96,.4,d+s*2.2,1.48,z0); b.box('glass',GL,1.2,2.6,.03,d+s*1.55,1.35,z0-.12); } b.box('gloss',TL,4.6,.4,.42,d,3.05,z0); sgn(b,'wOut',3.0,d,3.05,z0+.24,0); sgn(b,'wBag',3.0,d,3.05,z0-.24,PI); } }
   for(const x of [hh.x0,hh.x1]) b.std('inner',0xefe6d5,.2,3.2,168,x,0,-120);
   // wall to the baggage hall with openings for the escalators and the check-in belts
   { const cut=[[H-57,H-55],[H-52.2,H-49.8],[H+49.8,H+52.2],[H+55,H+57]]; let x=hh.x0; for(const [a,e] of [...cut,[hh.x1,hh.x1]]){ if(a-x>.1&&a-x<90){ b.std('inner',0xf1e9da,a-x,3,.2,(a+x)/2,0,-82); b.box('inner',TL,a-x,.3,.24,(a+x)/2,2.85,-82); } x=e; } for(const s of [-1,1]) for(const q of [-1.2,1.2]) { b.box('glass',GL,.03,2.5,11.2,H+s*51+q,1.35,-76.6); b.box('gloss',TL,.12,.12,11.4,H+s*51+q,.06,-76.6); b.box('gloss',TL,.12,.1,11.4,H+s*51+q,2.65,-76.6); for(let k=0;k<=4;k++) b.std('gloss',TL,.1,2.7,.1,H+s*51+q,0,-82.2+k*2.8); } }

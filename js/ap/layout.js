@@ -158,7 +158,9 @@ L.bagDoors = Array.from({length:14},(_,i)=>H-65+i*10);// openings in the south w
 /* ---- land side ---- */
 L.kerb = {z0:-146,z1:-134,x0:H-110,x1:H+110,ramp:90}; // elevated departures road (y F1) with ramps down at both ends; the arrivals road (y 0) runs underneath
 L.lot  = {x0:H-130,x1:H+130,z0:-250,z1:-168};         // surface car park: rows below
-L.rowsP= []; for(let r=2;r<4;r++) for(const s of [0,1]) for(let k=0;k<76;k++){ const x=H-128+k*3+(k>37?28:0); if(x>H+127||r===2&&s&&Math.abs(Math.abs(x+1.5-H)-61.5)<12) continue; L.rowsP.push({x:x+1.5,z:-176-r*20-s*5.4+2.7,yaw:s?Math.PI:0}); }
+L.rowsP= []; for(let r=2;r<4;r++) for(const s of [0,1]) for(let k=0;k<76;k++){ const x=H-128+k*3+(k>37?28:0); if(x>H+127||r===2&&(s?Math.abs(Math.abs(x+1.5-H)-56)<18:Math.abs(Math.abs(x+1.5-H)-68)<5.2)) continue; L.rowsP.push({x:x+1.5,z:-176-r*20-s*5.4+2.7,yaw:s?Math.PI:0}); }
+/* upper decks of the car park, one at each end (s -1 west, 1 east). A ramp on the inner side, in and out keep right; stairs beside it. Real parking bays like those below, see AL.L.LAND.bay in layout.js */
+L.deckP={y:3.3,x0:72,x1:130,z0:-209.6,z1:-249,ais:[-219.8,-238.6],turn:124.4,foot:74.2,stair:{top:71.6,foot:64.6,z:-213.3},rows:[{z:-213.2,yaw:Math.PI,a:0,x:77.4,n:18},{z:-226.4,yaw:0,a:0,x:77.4,n:15},{z:-232,yaw:Math.PI,a:1,x:77.4,n:15},{z:-245.2,yaw:0,a:1,x:74.4,n:19}]};
 L.lotAisle = r=>-166.5-r*20-(0);                      // z of the driving aisles, r 0..4 (aisle r serves the stalls beside it)
 L.bridge = {x:H,w:7,z0:-276,z1:-132,y:L.F1};          // glazed sky bridge at F1: kerb door -> lot stairs at z=-209 -> station
 L.lotStair = {x:H,z:-209,foot:H+12,top:H+3.2};            // escalator/stair from the car park: foot (foot,0,z) top (top,F1,z)
@@ -175,7 +177,7 @@ L.carPath = {
   out2:[[H+112,0,-140.3],[H+126,0,-147.5],[H+160,0,-154.4],[1180,0,-154.4]],
   dep:[[-900,0,-153],[H-215,0,-153],[H-200,0,-146],[H-190,0,-140],[H-110,4.35,-140],[H+110,4.35,-140],[H+190,0,-140],[H+200,0,-146],[H+215,0,-151.2],[1180,0,-151.2]],
   arr:[[-900,0,-157.5],[H-160,0,-157.5],[H-128,0,-150],[H-112,0,-140.3],[H+112,0,-140.3],[H+128,0,-150],[H+160,0,-157.5],[1180,0,-157.5]],
-  parkIn:[[-900,0,-157.5],[H-150,0,-157.5],[H-137,0,-163],[H-137,0,-170]], parkOut:[[H+137,0,-170],[H+137,0,-163],[H+150,0,-157.5],[1180,0,-157.5]] };
+  parkIn:[[-900,0,-157.5],[H-150,0,-157.5],[H-137,0,-163],[H-137,0,-170]], parkOut:[[H+138.8,0,-170],[H+138.8,0,-163],[H+151,0,-157.5],[1180,0,-157.5]], rideOut:[[H+135.2,0,-170],[H+135.2,0,-161.5],[H+148,0,-154.4],[1180,0,-154.4]] };   /* two lanes out: parked cars, app rides */
 
 /* THE KERBS, both levels (land-side z, x from H unless noted). Upstairs: drop-off road, planted median, outer drop-off road. Ground: taxis and friends, shuttle island, main road, and the pickup centre
    (three roadways between islands, app-ride rows A to E) in front of the car park. zebras: [x, half width, z0, z1, level], everything on wheels gives way there. Simulation: simcurb.js, drawing: w_curb.js */
@@ -231,6 +233,14 @@ const mv=(o,...ks)=>{ const q={...o}; for(const k of ks) q[k]=Array.isArray(q[k]
 land('kerb',mv(L.kerb,'z0','z1')); land('lot',mv(L.lot,'z0','z1')); land('rowsP',L.rowsP.map(p=>mv(p,'z'))); { const f=L.lotAisle; land('lotAisle',r=>f(r)-D); } land('bridge',mv(L.bridge,'z0','z1')); land('lotStair',mv(L.lotStair,'z'));
 { const f=L.kerbSlot; land('kerbSlot',k=>mv(f(k),'z')); } land('rail',{...L.rail,tracks:L.rail.tracks.map(z=>z-D),plat:mv(L.rail.plat,'z0','z1')}); land('road',mv(L.road,'z0','z1')); land('taxiRank',mv(L.taxiRank,'z')); land('busStop',mv(L.busStop,'z')); land('link',mv(L.link,'z'));
 LS.hh={...L.hh,z0:-132};
+/* every bay of the car park, on the ground and on the decks: where it is, the way in and out for a car, the way from and to the foot of the escalator (LS.lotStair) for people. All in land-side coordinates */
+LS.bays=[...LS.rowsP.map(b=>({...b,y:0})),...[-1,1].flatMap(s=>L.deckP.rows.flatMap(r=>Array.from({length:r.n},(_,i)=>({x:H+s*(r.x+i*3),y:L.deckP.y,z:r.z,yaw:r.yaw,s,a:r.a}))))];
+{ const K=L.deckP,y=K.y,W=H-137,E=H+138.8,ls=LS.lotStair; for(const b of LS.bays){ if(!b.s){ const ais=b.yaw===0?b.z+5.6:b.z-5.6; b.ais=ais; b.inn=[[W,0,ais],[b.x-.1,0,ais],[b.x,0,b.z]]; b.back=[b.x,0,ais]; b.out=[[E,0,ais]]; b.walk=[[b.x+1.2,0,ais,3],[ls.foot+1,0,ais,3]]; continue; }
+    const s=b.s,X=q=>H+s*q,z=K.ais[b.a],up=K.ais[0]+s*1.4,dn=K.ais[0]-s*1.4;      // lanes of the ramp and of the aisles, keep right
+    const on=b.a?[[X(K.turn),y,up],[X(K.turn),y,z]]:[];
+    b.inn=[[W,0,-226.9],...(s<0?[[H-39.6,0,-226.9],[H-39.6,0,up]]:[[H+43.5,0,-226.9],[H+43.5,0,up]]),[X(52),0,up],[X(72.4),y,up],...on,[b.x-s*(b.a?-.1:.1),y,b.a?z:up],[b.x,y,b.z]];
+    b.back=[b.x,y,b.a?z:dn]; b.out=[...(b.a?[[X(K.turn),y,z],[X(K.turn),y,dn]]:[]),[X(72.4),y,dn],[X(52),0,dn],[X(43),0,dn],[X(43),0,-224.3],[E,0,-224.3]];
+    b.walk=[[b.x+1.2,y,z,3],[X(K.foot),y,z,3],[X(K.foot),y,K.stair.z,3],[X(K.stair.top),y,K.stair.z,3],[X(K.stair.foot),0,K.stair.z,3],[X(K.stair.foot-1.2),0,K.stair.z+1,3],[X(K.stair.foot-1.2),0,-208.2,3],[ls.foot+1,0,-208.2,3]]; } }
 land('garage',mv(L.garage,'z0','z1')); land('rental',mv(L.rental,'z0','z1','hall'));
 /* the garden hall between check-in and security, and the plaza behind security. G: things people walk round */
 L.gh={z0:-172,z1:-141,z:-156.5,falls:7.2,ring:9.6,

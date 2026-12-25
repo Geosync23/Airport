@@ -74,4 +74,5 @@ Wide view about 2.7 to 2.9 million triangles and 550 draw calls. Do not add much
   Upstairs: inner drop-off road, planted median, outer drop-off road (`slotAt` in `sim.js`, slots 16 and up). Ground: taxis and friends, shuttle island (8 lines), main road, pickup centre with rows A to E in place of the two front rows of the car park.
 - Crossings: `L.zebras`. Vehicles give way when somebody is on one, for at most 9 seconds. The two at the glass bridge follow `sim.walkSig`.
 - Check: `node curb.js 600` (rides, shuttles, queues, vehicles that stand still), `node claim.js 500` (people on the ground floor; those counted near x +-46 are on the escalators).
-
+- Car park: `AL.L.LAND.bays` holds every bay, on the ground and on the two upper decks (`L.deckP`), with the ways in and out for cars and people. `sim.js` uses only that list (`parkCar`, `leaveBay`, `toBay`). Two lanes out: `carPath.parkOut` for parked cars, `rideOut` for app rides. Traffic check: `node road.js 300`.
+- Flicker: never put two floors at the same height. Leave the upper one's area out of the lower one, or keep 6 mm between them (and .016 above the ground-floor slab). `node flicker.js name "A.setView('a_ride')"` freezes the airport, nudges the camera and paints every jumping pixel red: solid red patches are faults, thin edges and people are normal.

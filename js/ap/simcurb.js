@@ -17,7 +17,7 @@ A.simCurb=(X,W,c)=>{
   const ST=sim.stalls=C.rows.flatMap((r,ri_)=>C.stalls.map((x,i)=>({r,ri:ri_,i,x:H+x,n:r.k+(i+1),by:null})));
   function* ride(s,o){ yield ()=>roomAt(AX,-157.5); const v=mkCar(chance(.12)?'van2':carType('car'),AX,-157.5),za=C.rideZ[s.r.ai]; s.by=v; o.v=v; v.app=s.n;
     yield* drive(v,[[H-150,0,-157.5],[H-137,0,-163],[H-137,0,za],[s.x-11,0,za],[s.x-3.4,0,s.r.z],[s.x,0,s.r.z]],{v:12,r:4,hold:holdCar}); v.yaw=-PI/2; v.open=1; o.there=1; const t0=sim.t; yield ()=>o.inn>=o.n||sim.t-t0>130; yield 2.4; v.open=0; s.by=null; o.gone=1;
-    yield* drive(v,[[s.x+8,0,za],[H+137,0,za],...L.carPath.parkOut],{v:11,r:4,hold:holdCar,thru:1}); rmCar(v); }
+    yield* drive(v,[[s.x+8,0,za],[H+135.2,0,za],...L.carPath.rideOut],{v:11,r:4,hold:holdCar,thru:1}); rmCar(v); }
   let last=null;
   /* ordered on the phone while still in the hall, so the car is often there first */
   sim.book=p=>{ let o=last&&sim.t-last.t<9&&last.n<3&&chance(.5)&&(last.x<H)===(p.x<H)?last:null; if(!o){ const f=ST.filter(s=>!s.by&&(s.x<H)===(p.x<H)); if(!f.length)return null; const s=pick(f); s.by=1; o=last={t:sim.t,x:p.x,s,n:0,inn:0,there:0,gone:0,v:null}; run(ride(s,o),-1); } o.n++; p.app=o; p.note('App ride booked, pickup '+o.s.n); return o; };

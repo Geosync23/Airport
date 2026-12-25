@@ -25,3 +25,5 @@
 - The old tug could not reach the lanes: its wall was at z -26, the lanes are at -30 and -33.6.
 - Two vehicles giving way to each other waited for ever: `sim.yieldTo.wait` and a two second limit when both are stuck. Later the limit let them drive through the player; now they go round (`passBy`).
 - `tools/thumb.js` drives with real touches from a clumsy thumb. It found what the autopilot never did: circling in front of the tunnel, long trucks that could not take the bends (their steering lock is now set by their length), carts cutting through waiting tugs.
+- The planted median flickered: its paving lay at exactly the height of the road below. Found the same on a rug, two carpets and the door posts (`tools/flicker.js`).
+- Cars that will drive slowly later must not start slowly: the deck cars held up the main road for hundreds of metres.
