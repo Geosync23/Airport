@@ -2,7 +2,7 @@
 {
 const T=THREE,M=AL.M,W=AL.W,L=AL.L.LAND,H=L.H,F1=L.F1,PI=Math.PI,P=W.props,K=L.lk,J=L.jn,Y=K.y,Z=K.z;
 const FR=0xf1f4f4,DK=0x39464f,OR=0xf2742b,NV=0x1b2a49,CR=0xf4efe4,TL=0x1b8c8a,GL=0xbfe3e6,WD=0xb98553,YE=0xffc93d,WH=0xe9e8e1,BR=0xb0573c;
-const old={...W.land}, DRV=[-560,-412,-372,-300,-240,-112,L.garage.ent,L.garage.exit,61,335,L.rental.ent,L.rental.exit,482,546,578,652,718,864,-668];
+const old={...W.land}, DRV=[-560,-412,-372,-300,-240,-112,L.garage.ent,L.garage.exit,61,335,50,L.gar2.ent,L.gar2.exit,482,546,578,652,718,864,-668];
 /* piers: x and the z of the columns. in front of the car park they straddle its first aisle */
 const PIER=[]; for(let x=-738;x<632;x+=28){ if(K.stops.some(s=>Math.abs(s.x-x)<27))continue; let q=x; const d=DRV.find(d=>Math.abs(d-x)<6.5); if(d!==undefined)q=d+(x>=d?7:-7); PIER.push([q,q>H-140&&q<H+140?[-162.8,-176]:[Z]]); }
 K.piers=PIER;

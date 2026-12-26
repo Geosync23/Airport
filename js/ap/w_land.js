@@ -10,7 +10,7 @@ pave({asph,conc,marks,C}){
   for(const s of [-1,1]){ asph.line([[H+s*225,-153],[H+s*215,-153],[H+s*200,-146],[H+s*190,-140],[H+s*184,-140]],7,r); asph.line([[H+s*165,-157.5],[H+s*160,-157.5],[H+s*128,-150],[H+s*112,-141.5],[H+s*106,-141.5]],7,r); asph.rect(H+s*137-3.6,-172,H+s*137+3.6,-157,r); asph.poly([[H+s*133.4,-162],[H+s*140.6,-162],[H+s*152,-157]],r); }
   asph.rect(H-112,-144.4,H+112,-135.2,r); asph.rect(H-141.5,-251,H+141.5,-163.5,C.asph2);
   conc.rect(H-112,-135.2,H+112,-132,C.walk); conc.rect(H-106,L.curb.isl[0],H+106,L.curb.isl[1],C.walk);
-  for(let k=2;k<4;k++) conc.rect(H-12.6,rowZ(k)-5.4,H+12.6,rowZ(k)+5.4,C.walk); conc.rect(PL.x0-10,PL.z0-14,PL.x1+10,PL.z1+16,C.conc2);
+  for(let k=2;k<4;k++) conc.rect(H-12.6,rowZ(k)-5.4,H+12.6,rowZ(k)+5.4,C.walk); conc.rect(PL.x0-10,PL.z0-14,PL.x1+10,PL.z1+9.4,C.conc2);
   // markings
   marks.line([[L.road.x0,-155.3],[L.road.x1,-155.3]],.14,Wt,[3,4.5]); for(const z of [-149.7,-161.3]) marks.line([[L.road.x0,z],[L.road.x1,z]],.14,Wt);
   marks.line([[H-108,-139.3],[H+108,-139.3]],.13,Wt,[2,2]); for(const s of [-1,1]) marks.line([[H+s*224,-149.7],[H+s*214,-149.7]],.14,Wt);

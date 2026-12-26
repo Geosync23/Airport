@@ -13,6 +13,7 @@
 11. Main menu rebuilt on the pattern of the train station's (25 December).
 12. Baggage claim rebuilt: five themed carousels, four gardens, services, customs wall, a ceiling that appears from below.
 13. Arrivals hall furnished (market, living room, coloured lines), second drop-off road with a planted median, shuttle island, app-ride pickup centre.
+14. Car rental moved off site with shuttles, busway, building and yard; koi ponds rebuilt; one finger turns, two fingers move.
 
 ## Bugs worth remembering
 - People jumped 72 m when leaving through doors: indoor and outdoor frames differ (`qz` in stepWalk).
@@ -27,3 +28,5 @@
 - `tools/thumb.js` drives with real touches from a clumsy thumb. It found what the autopilot never did: circling in front of the tunnel, long trucks that could not take the bends (their steering lock is now set by their length), carts cutting through waiting tugs.
 - The planted median flickered: its paving lay at exactly the height of the road below. Found the same on a rug, two carpets and the door posts (`tools/flicker.js`).
 - Cars that will drive slowly later must not start slowly: the deck cars held up the main road for hundreds of metres.
+- One generic model for all distant cars made vans and tall cars change size when zooming.
+- The paper planes flew backwards since they were made: check the direction of travel against the nose (-z).

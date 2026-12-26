@@ -216,7 +216,7 @@ const update=(dt,sim)=>{
   for(let i=0;i<cap;i++){ if(!P.on[i]){ if(seenOn[i]) seenOn[i]=0; continue; }
     const lk=P.look[i]>>>0, role=P.role[i]; let fresh=false; if(lk!==seenLook[i]||role!==seenRole[i]){ dress(i,lk,role); seenLook[i]=lk; seenRole[i]=role; seenBag[i]=-1; dirty=true; fresh=true; } if(!seenOn[i]){ seenOn[i]=1; fresh=true; phase[i]=seed[i]*6; }
     const act=P.act[i], sp=P.spd[i]; if(act===1) phase[i]+=sd*Math.min(sp,4)*4.1/hgt[i];
-    const lvl=P.lvl[i]; if(lvl===7||i===AL.hideP||(AL.camHide&&AL.camHide(i))||(lvl!==6&&!K.showLvl(lvl,P.y[i]))) continue;
+    const lvl=P.lvl[i]; if(lvl===7||i===AL.hideP||(AL.camHide&&AL.camHide(i))||(lvl!==6&&!K.showLvl(lvl,P.y[i])&&!(lvl===0&&(P.x[i]-AL.L.H)**2+(P.z[i]-AL.L.gh.z)**2<210&&K.cy<40&&AL.layers&&AL.layers.mode!=='ground'))) continue;
     if(cut&&(lvl!==6||P.x[i]>.05)) continue;
     const x=P.px[i]+(P.x[i]-P.px[i])*al, y=P.py[i]+(P.y[i]-P.py[i])*al, z=P.pz[i]+(P.z[i]-P.pz[i])*al;
     let d2; if(lvl===6){ if(!cabOn&&i!==hi) continue; cw.set(x,y+.9,z).applyMatrix4(cabinGroup.matrixWorld); if(!K.vis(cw.x,cw.y,cw.z,1.3)) continue; d2=(cw.x-cx)**2+(cw.y-cY)**2+(cw.z-cz)**2; if(d2>f2||d2<.17&&AL.camIn) continue; } else { d2=(x-cx)**2+(y-cY)**2+(z-cz)**2; if(d2>(lvl===3||lvl===4?f2:fi)&&i!==hi) continue; if(!K.vis(x,y+.9,z,1.3)) continue; }

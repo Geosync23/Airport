@@ -6,7 +6,7 @@ A.simCurb=(X,W,c)=>{
   const {sim,rr,ri,pick,chance,walk,drive,run}=X,{road,roomAt,holdCar,carType,mkCar,rmCar,AX}=c, C=L.curb, gr=(x,z)=>[x,0,z,3];
   const cross=x=>C.low.reduce((a,b)=>Math.abs(H+b-x)<Math.abs(H+a-x)?b:a);
   /* ================================================================ shuttles */
-  const wait=sim.shutWait=[]; const LN=sim.shut=C.shut.map(s=>({...s,v:null,q:0}));
+  const wait=sim.shutWait=[]; const LN=sim.shut=C.shut.filter(s=>s.i!==L.rental.tstop).map(s=>({...s,v:null,q:0}));   // stop 4 belongs to the car rental shuttles, see simrent.js
   const fromIsl=function*(p){ const d=cross(p.x),j=rr(-1.3,1.3),door=d<-50?-62:d<0?-24:24; yield* walk(p,[gr(p.x+rr(-.5,.5),C.islZ+rr(-.6,.8)),gr(H+d+j,C.islZ)]); yield rr(0,1); yield* walk(p,[gr(H+d+j,-134.2),gr(H+door+j*.6,-133.2)]); yield* sim.ways.fromLow(p); };
   LN.forEach((s,k)=>run((function*(){ yield k*7+rr(0,6); let first=1; while(1){ yield ()=>first||roomAt(AX,-153); const x=H+s.x,v=mkCar('shuttle',first?x-26:AX,-153); first=0; v.tint=s.c; v.name=s.n;
       yield* drive(v,[...(v.x<H-200?[[x-18,0,-153]]:[]),[x-11,0,-153],[x-4,0,C.busZ],[x,0,C.busZ]],{v:12,r:5,hold:holdCar}); v.yaw=-PI/2; s.v=v; yield .8; v.open=1;

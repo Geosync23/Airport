@@ -1,4 +1,4 @@
-for(const f of ['layout','jetpath','simcore','simpeople','simcurb','simland','simvillage','simedges','sim'])require(require('path').join(__dirname,'../js/ap/',f+'.js'));
+for(const f of ['layout','jetpath','simcore','simpeople','simcurb','simrent','simland','simvillage','simedges','sim'])require(require('path').join(__dirname,'../js/ap/',f+'.js'));
 const s=AL.buildSim({pax:94});const T=+process.argv[2]||900;let bad=0,sw=0,mx=0;s.skip(150);
 const lvl6=()=>{let n=0;for(let i=0;i<s.P.cap;i++)if(s.person[i]&&s.P.lvl[i]===6)n++;return n;};
 let R=1;const rnd=n=>{R=(R*16807)%2147483647;return R%n;};

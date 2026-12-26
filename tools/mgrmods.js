@@ -1,6 +1,6 @@
 // node mgrmods.js save.json : the manager's campaign in the real simulation without a page. Opens every module live, one after the other, counts who uses it, and looks for people who are left over at the end of the day.
 const P=require('path'),fs=require('fs'),J=f=>require(P.join(__dirname,'../js/ap/',f+'.js'));let R=7;Math.random=()=>{R=(R*16807)%2147483647;return R/2147483647;};
-for(const f of ['layout','jetpath','simcore','simpeople','simcurb','simland','simvillage','simedges','sim','m_mgr_data','m_mgr_core'])J(f);
+for(const f of ['layout','jetpath','simcore','simpeople','simcurb','simrent','simland','simvillage','simedges','sim','m_mgr_data','m_mgr_core'])J(f);
 const D=AL.MD,M=JSON.parse(fs.readFileSync(process.argv[2])),s=AL.buildSim({pax:94}),W=AL.MGR.world(s);let C;const seen={},cb={say(){},departed(e){const k='ABC'[e.g<14?0:e.g<22?1:2];seen['out'+k]=(seen['out'+k]||0)+1;},landed(e){const k='ABC'[e.g<14?0:e.g<22?1:2];seen['in'+k]=(seen['in'+k]||0)+1;}};
 M.chap=5;M.cash=900000;C=AL.MGR.core(M,W,cb);C.W=W;const ride=C.ride;C.ride=r=>{seen['by '+r]=(seen['by '+r]||0)+1;return ride(r);};if(M.shut)C.morning();for(const a of C.callers())C.offer(a.id,a.fee);C.auto();W.start(C);
 const order=['shops','garage','sec2','aw','desks','rail','tram','ae','link','rw2','b','sec3','c'];let k=0,day=M.day;const mx={},t0=Date.now();

@@ -56,7 +56,7 @@ const anim=[]; const moving=(m,parent,fn)=>{ m.onBeforeRender=()=>{ const t=W.U.
     const pl=(x,y,s)=>{ c.save(); c.translate(x,y); c.scale(s,s); c.beginPath(); c.moveTo(80,0); c.quadraticCurveTo(70,-12,30,-12); c.lineTo(-10,-62); c.lineTo(-26,-62); c.lineTo(-8,-12); c.lineTo(-52,-10); c.lineTo(-70,-32); c.lineTo(-82,-32); c.lineTo(-74,0); c.lineTo(-82,32); c.lineTo(-70,32); c.lineTo(-52,10); c.lineTo(-8,12); c.lineTo(-26,62); c.lineTo(-10,62); c.lineTo(30,12); c.quadraticCurveTo(70,12,80,0); c.fill(); c.restore(); };
     pf(110,130,1.1); pl(360,120,1.05); pf(620,140,1.1); c.save(); c.translate(870,110); c.beginPath(); c.moveTo(0,50); c.bezierCurveTo(-90,-10,-50,-70,0,-26); c.bezierCurveTo(50,-70,90,-10,0,50); c.fill(); c.restore(); c.font='800 104px Helvetica,Arial'; c.textAlign='center'; c.textBaseline='middle'; c.fillText('PUFFIN BAY',512,378); }); px.wrapS=px.wrapT=T.RepeatWrapping;
   const cg=new T.CylinderGeometry(4.7,4.8,12.3,72,1,true); cg.translate(0,6.5,0); const cu=water(cg,0,px); cu.position.set(H,0,Gz); G.f0.add(cu); cu.renderOrder=28;
-  const pool=water(disc(8),1,null,{r:8,c:0x3f9db4}); pool.position.set(H,.52,Gz); G.deep.add(pool);
+  const pool=water(disc(8),1,null,{r:8,c:0x3f9db4}); pool.position.set(H,.52,Gz); G.fall=new T.Group(); G.f0.add(G.fall); G.fall.add(pool);
   // the ring the water falls from, hung in the vault
   tube(b,'gloss',CR,4.75,.24,H,12.75,Gz,60); tube(b,'glow',0x9fe7ef,4.75,.07,H,12.5,Gz,60); for(let i=0;i<8;i++){ const a=i/8*TAU; b.bar('imetal',FR,.03,[H+4.75*Math.cos(a),12.8,Gz+4.75*Math.sin(a)],[H+7*Math.cos(a),14.6,Gz+7*Math.sin(a)],4); }
   // edge of the opening, planted, with ivy hanging down into the arrivals hall
@@ -67,26 +67,26 @@ const anim=[]; const moving=(m,parent,fn)=>{ m.onBeforeRender=()=>{ const t=W.U.
   // rim bench: every third place is a seat
   for(let i=0;i<16;i++){ if(i%3!==1) continue; const a=(i+.5)/16*TAU; P.bench(b,H+9.8*Math.sin(a),y,Gz+9.8*Math.cos(a),2.1,a); }
   for(const s of [-1,1]) sgn(b,'hFalls',2.2,H+s*10.8,y+2.6,Gz-12.2,PI,true,2.35);
-  // basin below
-  g.add('inner',new T.CylinderGeometry(8.5,8.7,.62,48,1,true),0xcfc8b8,M(H,.31,Gz)); ring(g,'inner',0xe2dccd,8,8.55,.62,H,Gz,48); g.add('inner',new T.CylinderGeometry(8,8,.62,48,1,true).scale(-1,1,1),0x7fb0b8,M(H,.31,Gz)); g.cyl('inner',0x3d6f7c,8,.1,H,.12,Gz,0,0,40); tube(g,'glow',0x9fe7ef,8.62,.04,H,.12,Gz,60);
-  for(let i=0;i<13;i++){ const a=i*2.4,r=.6+1.9*((i*31%10)/10); rock(g,H+r*Math.cos(a),.55+.18*(i%3),Gz+r*Math.sin(a),.9-.03*i,i); } for(let i=0;i<9;i++){ const a=i*2.4+1; fern(g,H+1.5*Math.cos(a),1,Gz+1.5*Math.sin(a),.8,i); }
-  for(let i=0;i<8;i++){ const a=(i+.5)/8*TAU; P.bench(g,H+10.2*Math.sin(a),0,Gz+10.2*Math.cos(a),2.6,a+PI); }
+  // basin below. drawn on its own, because it is seen through the opening from upstairs, when the rest of the ground floor is left out
+  const gf=new W.Batch();
+  gf.add('inner',new T.CylinderGeometry(8.5,8.7,.62,48,1,true),0xcfc8b8,M(H,.31,Gz)); ring(gf,'inner',0xe2dccd,8,8.55,.62,H,Gz,48); gf.add('inner',new T.CylinderGeometry(8,8,.62,48,1,true).scale(-1,1,1),0x7fb0b8,M(H,.31,Gz)); gf.cyl('inner',0x3d6f7c,8,.1,H,.12,Gz,0,0,40); tube(gf,'glow',0x9fe7ef,8.62,.04,H,.12,Gz,60);
+  for(let i=0;i<13;i++){ const a=i*2.4,r=.6+1.9*((i*31%10)/10); rock(gf,H+r*Math.cos(a),.55+.18*(i%3),Gz+r*Math.sin(a),.9-.03*i,i); } for(let i=0;i<9;i++){ const a=i*2.4+1; fern(gf,H+1.5*Math.cos(a),1,Gz+1.5*Math.sin(a),.8,i); }
+  for(let i=0;i<8;i++){ const a=(i+.5)/8*TAU; P.bench(gf,H+10.2*Math.sin(a),0,Gz+10.2*Math.cos(a),2.6,a+PI); }
+  for(const [r0,r1,c] of [[11.4,12.2,0x3f8f93],[12.6,12.8,OR],[13.2,13.4,NV]]) ring(gf,'inner',c,r0,r1,.012,H,Gz,72);
+  gf.build(null,G.fall,{name:'fall'});
   // paper planes circling the water
   { const q=new W.Batch(),tri=(c,p)=>{ const e=new T.BufferGeometry(); e.setAttribute('position',new T.Float32BufferAttribute([...p,...p.slice(0,3),...p.slice(6,9),...p.slice(3,6)],3)); e.setAttribute('uv',new T.Float32BufferAttribute(new Float32Array(12),2)); e.computeVertexNormals(); q.add('inner',e,c); }; tri(0xffffff,[0,0,-1,.62,.12,.8,.05,0,.8]); tri(0xf4efe4,[0,0,-1,-.05,0,.8,-.62,.12,.8]); tri(0xdcd5c4,[0,0,-1,.05,0,.8,0,-.3,.8]); tri(0xdcd5c4,[0,0,-1,0,-.3,.8,-.05,0,.8]); const N=46,m=new T.InstancedMesh(q.geometry(),W.mats.inst,N); m.frustumCulled=false; const c=new T.Color(),t0=new T.Matrix4(); for(let i=0;i<N;i++) m.setColorAt(i,c.set([0xffffff,0xffffff,0xf2742b,0x7fcfd4,0xffc93d][i%5]));
-    moving(m,G.f1,t=>{ for(let i=0;i<N;i++){ const a=i*2.399+t*(.05+.02*(i%4)),r=8.4+(i*37%23)*.42,h=9+(i*13%17)*.17+.35*Math.sin(t*.5+i); t0.makeRotationFromEuler(E3.set(.08*Math.sin(t*.6+i),-a,.22,'YXZ')).scale(V3.setScalar(.8+.1*(i%4))); t0.setPosition(H+r*Math.cos(a),h,Gz+r*Math.sin(a)); m.setMatrixAt(i,t0); } m.instanceMatrix.needsUpdate=true; }); }
+    moving(m,G.f1,t=>{ for(let i=0;i<N;i++){ const a=i*2.399+t*(.05+.02*(i%4)),r=8.4+(i*37%23)*.42,h=9+(i*13%17)*.17+.35*Math.sin(t*.5+i); t0.makeRotationFromEuler(E3.set(.08*Math.sin(t*.6+i),PI-a,-.24,'YXZ')).scale(V3.setScalar(.8+.1*(i%4))); t0.setPosition(H+r*Math.cos(a),h,Gz+r*Math.sin(a)); m.setMatrixAt(i,t0); } m.instanceMatrix.needsUpdate=true; }); }
 }
 /* ================ koi ponds with their bridges */
-{ const {x:px,rx,rz}=L.gh.pond; const fish=[];
-  for(const s of [-1,1]){ const cx=H+s*px,sh=new T.CircleGeometry(1,44); sh.rotateX(-PI/2); sh.scale(rx,1,rz); const w=water(sh,2,null,{c:0x3b8f97}); w.position.set(cx,y+.16,Gz); G.f1.add(w);
-    b.add('inner',sh.clone(),0x24505a,M(cx,y+.03,Gz)); for(let i=0;i<54;i++){ const a=i/54*TAU; if(Math.abs(Math.sin(a)*rx)<1.7) continue; rock(b,cx+Math.sin(a)*(rx+.1),y+.16,Gz+Math.cos(a)*(rz+.1),.5+.16*(i%3),i,.6); if(i%4===1) fern(b,cx+Math.sin(a)*(rx-.7),y+.1,Gz+Math.cos(a)*(rz-.7),.7,i); if(i%6===3) for(let j=0;j<5;j++) b.add('inner',P.blade,GR[j%3],M(cx+Math.sin(a)*(rx-1)+.16*j-.3,y+.1,Gz+Math.cos(a)*(rz-1)+.1*(j%2),.06*j-.1,0,.05,.7,1.3+.2*(j%3),.7)); }
-    for(let i=0;i<22;i++){ const a=i*2.4,r=.35+.55*((i*29%20)/20),x=cx+Math.cos(a)*r*rx,z=Gz+Math.sin(a)*r*rz; if(Math.abs(x-cx)<2) continue; b.cyl('inner',GR[i%3],.32+.1*(i%3),.03,x,y+.19,z,0,0,10); if(i%3===0) for(let j=0;j<5;j++) b.add('inner',P.leaf,j%2?0xf2a6c0:0xfdf3f6,M(x+.1*Math.cos(j*1.26),y+.29,z+.1*Math.sin(j*1.26),0,j,0,.08,.13,.08)); }
+{ const {x:px,rx,rz}=L.gh.pond; AL.buildKoi({b,G,y,Gz,rock,fern,moving});   // water, fish and plants: w_koi.js
+  for(const s of [-1,1]){ const cx=H+s*px;
+    for(let i=0;i<54;i++){ const a=i/54*TAU; if(Math.abs(Math.sin(a)*rx)<1.7) continue; rock(b,cx+Math.sin(a)*(rx+.12),y+.12,Gz+Math.cos(a)*(rz+.12),.5+.16*(i%3),i,.6); if(i%4===1) fern(b,cx+Math.sin(a)*(rx+.35),y+.3,Gz+Math.cos(a)*(rz+.35),.7,i); }
     // stone lantern and a heron, who is not staff
     { const x=cx+s*5.6,z=Gz-3.5; b.cyl('inner',0xa9a698,.34,.7,x,y+.4,z,0,0,8,.7); b.box('glow',0xffe0a0,.34,.3,.34,x,y+.92,z); b.cyl('inner',0x96948a,.6,.26,x,y+1.2,z,0,0,6,.2); const h=cx-s*5.4,q=Gz+4.6; b.bar('inner',0xd9a233,.02,[h,y+.1,q],[h,y+.95,q],4); b.bar('inner',0xd9a233,.02,[h+.1,y+.1,q],[h+.05,y+.95,q],4); b.add('inner',SP,0x9fb4c0,M(h,y+1.15,q,.5,0,0,.2,.24,.42)); b.bar('inner',0xe8eef0,.05,[h,y+1.25,q-.3],[h,y+1.85,q-.42],6); b.add('inner',SP,0xe8eef0,M(h,y+1.88,q-.48,0,0,0,.09,.09,.14)); b.add('inner',CO,0xe0a63a,M(h,y+1.86,q-.75,-PI/2,0,0,.035,.42,.035)); }
     // arched bridge along z
     const n=14,za=10.6,hy=z=>L.gh.br*Math.max(0,Math.cos(z/za*PI/2))**.8; for(let i=0;i<n;i++){ const a=-za+2*za*i/n,e=-za+2*za*(i+1)/n; b.beam('inner',i%2?0xb98553:0xc4935f,2.7,.12,[cx,y+hy(a)-.055,Gz+a],[cx,y+hy(e)-.055,Gz+e]); for(const q of [-1,1]){ b.beam('inner',0xb5402e,.12,.14,[cx+q*1.36,y+hy(a)+.02,Gz+a],[cx+q*1.36,y+hy(e)+.02,Gz+e]); b.beam('inner',0xb5402e,.09,.1,[cx+q*1.36,y+hy(a)+.98,Gz+a],[cx+q*1.36,y+hy(e)+.98,Gz+e]); if(i%2===0) b.std('inner',0xb5402e,.1,1.0,.1,cx+q*1.36,y+hy(a),Gz+a); } } for(const q of [-1,1]) for(const e of [-1,1]){ b.std('inner',0xb5402e,.16,1.25,.16,cx+q*1.36,y,Gz+e*za); b.add('inner',SP,YE,M(cx+q*1.36,y+1.32,Gz+e*za,0,0,0,.12,.12,.12)); }
-    for(let i=0;i<13;i++) fish.push([cx,s,i]); }
-  const q=new W.Batch(); q.add('inner',SP,0xffffff,M(0,0,0,0,0,0,.1,.06,.3)); q.add('inner',CO,0xffffff,M(0,0,.34,-PI/2,0,0,.11,.2,.03)); const m=new T.InstancedMesh(q.geometry(),W.mats.inst,fish.length),c=new T.Color(),t0=new T.Matrix4(); m.frustumCulled=false; fish.forEach((f,i)=>m.setColorAt(i,c.set([0xff7a2f,0xffffff,0xff9a3a,0xe8442c,0xffd05a][i%5])));
-  moving(m,G.f1,t=>{ fish.forEach(([cx,s,i],j)=>{ const w=(.1+.035*(i%4))*(i%2?1:-1),a=i*2.4+t*w,r=.28+.05*(i%9)+.05*Math.sin(t*.3+i),vx=-Math.sin(a)*w,vz=Math.cos(a)*w; t0.makeRotationY(Math.atan2(-vx,-vz)+.16*Math.sin(t*4+i)).scale(V3.setScalar(1+.18*(i%4))); t0.setPosition(cx+Math.cos(a)*r*rx,y+.175,Gz+Math.sin(a)*r*rz); m.setMatrixAt(j,t0); }); m.instanceMatrix.needsUpdate=true; });
+  }
   // benches and trees between pond and wings
   for(const s of [-1,1]){ for(const [z,w] of [[-161.1,6.6],[-152.7,6.6]]) for(let i=0;i<3;i++) P.bench(b,X(s*38.35),y,z-2.4+i*2.4,2.2,s*PI/2); for(const z of [-163,-156.9,-150]){ const x=X(s*41.6); b.cyl('inner',CR,1.45,.5,x,y+.25,z,0,0,18); b.cyl('inner',SOIL,1.36,.03,x,y+.5,z,0,0,18); if(z!==-156.9) tree(b,x,y+.5,z,6.4+.5*s,Math.round(-z)); else { for(let i=0;i<10;i++) b.add('inner',P.leaf,i%2?FLW[i%5]:GR[i%4],M(x+.85*Math.cos(i*.63),y+.68,z+.85*Math.sin(i*.63),0,i,0,.3,.3,.3)); tree(b,x,y+.5,z,3.4,3); } for(let i=0;i<7;i++) b.add('inner',P.leaf,GR[i%4],M(x+1.0*Math.cos(i*.9),y+.6,z+1.0*Math.sin(i*.9),0,i,0,.32,.22,.32)); }
     // long low beds that mark the promenades
@@ -176,7 +176,7 @@ for(const s of [-1,1]){ const c=s<0?0xe06a2c:0x33261d,x=X(s*60.9),at=(q,z,r,f)=>
     for(let i=0;i<=6;i++) b.std('imetal',FR,.07,1,.07,X(-61.9),y,-94+i*2.1); b.box('inner',WD,.12,.08,12.8,X(-61.9),y+1.02,-87.7); for(const [x,z] of [[-90,-92],[-90,-78]]) P.plant(b,X(x),y,z,3,1); for(let i=0;i<4;i++) P.bench(b,X(-93+i*0),y,-90+i*3.2,2.4,-PI/2); }
 }
 /* ================ arrivals hall: islands of green between the ways through */
-{ for(const [r0,r1,c] of [[11.4,12.2,0x3f8f93],[12.6,12.8,OR],[13.2,13.4,NV]]) ring(g,'inner',c,r0,r1,.012,H,Gz,72); for(const m of L.lowLanes) for(let i=0;i<9;i++){ const z=-143.5-i*3.1; g.add('inner',new T.CircleGeometry(.5,3),0x8fb9ba,M(X(m),.012,z,-PI/2,0,PI/2,.9,.9,1)); }
+{ for(const m of L.lowLanes) for(let i=0;i<9;i++){ const z=-143.5-i*3.1; g.add('inner',new T.CircleGeometry(.5,3),0x8fb9ba,M(X(m),.012,z,-PI/2,0,PI/2,.9,.9,1)); }
   for(const s of [-1,1]){ [[21,8],[35.2,9],[53.5,12],[75,13]].forEach(([x,w],k)=>{ for(const z of [-164,-150]){ if(k===1&&z===-164){ // cafe tables
         for(let i=0;i<4;i++){ const X0=X(s*x)+(i%2-.5)*4,Z0=z+(i>1?1.8:-1.8); P.table(g,X0,0,Z0); for(const e of [-1,1]) P.chair(g,X0+e*.62,0,Z0,e>0?PI/2:-PI/2,[OR,TL,CR,YE][i]); } continue; }
       if(k===2&&z===-150){ for(let i=0;i<3;i++) P.vending(g,X(s*x)-3+i*1.15,0,z,PI,[0xe2543d,0x2f6f8f,0x2d6a4f][i]); P.fountain(g,X(s*x)+1.4,0,z,PI); P.plant(g,X(s*x)+4,0,z,2.6,1); continue; }

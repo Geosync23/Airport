@@ -76,3 +76,12 @@ Wide view about 2.7 to 2.9 million triangles and 550 draw calls. Do not add much
 - Check: `node curb.js 600` (rides, shuttles, queues, vehicles that stand still), `node claim.js 500` (people on the ground floor; those counted near x +-46 are on the escalators).
 - Car park: `AL.L.LAND.bays` holds every bay, on the ground and on the two upper decks (`L.deckP`), with the ways in and out for cars and people. `sim.js` uses only that list (`parkCar`, `leaveBay`, `toBay`). Two lanes out: `carPath.parkOut` for parked cars, `rideOut` for app rides. Traffic check: `node road.js 300`.
 - Flicker: never put two floors at the same height. Leave the upper one's area out of the lower one, or keep 6 mm between them (and .016 above the ground-floor slab). `node flicker.js name "A.setView('a_ride')"` freezes the airport, nudges the camera and paints every jumping pixel red: solid red patches are faults, thin edges and people are normal.
+
+## Car rental centre, koi ponds, camera
+- Car rental: `L.rental` (`layout.js`), simulation `simrent.js`, drawing `w_rent.js`. 750 m down the road at x 886 to 1037. Six shuttles go round between stop 4 of the shuttle island and the centre and come back on a busway behind the car parks (z -258.5, then x 50). People ride in them (level 7 = not drawn, but they keep their place, so they can be followed). `sim.pickup(p,'hire')` for arrivals, `sim.giveBack` for departures. The yard is a list of real cars. Check: `node rent.js 800`.
+- The roof of the centre is in `W.layerOutRoof` (lifted with the terminal roof, back as a ceiling when the camera is inside).
+- The old rental deck beside the car park is garage P1 (`L.gar2`), P2 is `L.garage`.
+- Koi ponds: `w_koi.js`. Basin below the floor (holes in the floor: `pondHoles` in `terminal.js`), bed shader with extra depth, caustics and fish shadows, fish as one instanced mesh with its own swimming shader, surface with ripples. Fish are steered while drawing, not by the simulation. `AL.koi.fish` for tests.
+- The basin under the falls is `G.fall`, drawn also when the rest of the ground floor is left out.
+- Cars far away: `cf0` to `cf4`, `cftaxi`, `cfvan2` in `m_vehicles.js`, same measures as the detailed ones (`BODY`). Keep both in step.
+- Airport camera: one finger turns (`U.turn`), two fingers move (`U.drag`), pinch zooms, mouse: left turns, right or Shift moves. Check with real touches: `node touch.js`.

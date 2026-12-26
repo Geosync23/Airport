@@ -9,7 +9,7 @@ const AREA={aw:[[-112,106,-70,-34,17.5]],ae:[[246,508,-70,-34,17.5]],b:[[-12,180
 const make=(k,mode)=>{
 const {sim,A,G,L,F1,H,say,card,$,cls,scene}=k,I=AL.ISO(k),wpt=AL.wpt; let M,C,W,ui,st=null,dark={},pins={},grp,own=[];
 const id='mgr_'+mode, save=()=>{ if(M&&!M.lost)try{localStorage.setItem(KEY(mode),JSON.stringify(M));}catch(e){} }, onHide=()=>{if(document.hidden)save();};
-const areaOf=m=>{ const g=L.garage,r=L.rental,q=L.lot,t=L.rail.plat,l=L.lk; return AREA[m]||(m==='garage'?[[g.x0,g.x1,g.z0,g.z1,17],[r.x0,r.x1,r.z0,r.z1,17],[q.x0,q.x1,q.z0,q.z1,6]]:m==='rail'?[[t.x0-6,t.x1+6,t.z0-8,t.z1+8,10]]:m==='link'?[[l.stops[2].x-34,l.stops[2].x+34,l.z-9,l.z+9,l.y+8]]:[]); };
+const areaOf=m=>{ const g=L.garage,r=L.gar2,n=L.rental,q=L.lot,t=L.rail.plat,l=L.lk; return AREA[m]||(m==='garage'?[[g.x0,g.x1,g.z0,g.z1,17],[r.x0,r.x1,r.z0,r.z1,17],[n.x0,n.x1,n.z0,n.z1,9],[q.x0,q.x1,q.z0,q.z1,6]]:m==='rail'?[[t.x0-6,t.x1+6,t.z0-8,t.z1+8,10]]:m==='link'?[[l.stops[2].x-34,l.stops[2].x+34,l.z-9,l.z+9,l.y+8]]:[]); };
 const mid=m=>{ const a=areaOf(m)[0]; if(a)return [(a[0]+a[1])/2,(a[2]+a[3])/2,Math.max(a[1]-a[0],(a[3]-a[2])*2)]; if(m==='rw2')return [700,L.rwR.z,700]; if(m==='sec2'||m==='sec3')return [H,-108,110]; if(m==='desks')return [262,-180,110]; return [H,-60,m==='tram'?420:180]; };
 /* ------------------------------------------------ what is closed, on the map */
 const build=()=>{ grp=new T.Group();scene.add(grp); for(const m of D.MOD){ const a=areaOf(m.id); if(!a.length&&m.id!=='rw2')continue; const mat=new T.MeshBasicMaterial({color:0x0a1a2b,transparent:true,opacity:0,vertexColors:true,depthWrite:false,fog:false,side:T.DoubleSide}),g=new T.Group(); for(const q of a){const e=new T.Mesh(shade(...q),mat);e.renderOrder=8;g.add(e);}

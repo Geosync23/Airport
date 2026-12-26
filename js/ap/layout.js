@@ -182,12 +182,17 @@ L.carPath = {
 /* THE KERBS, both levels (land-side z, x from H unless noted). Upstairs: drop-off road, planted median, outer drop-off road. Ground: taxis and friends, shuttle island, main road, and the pickup centre
    (three roadways between islands, app-ride rows A to E) in front of the car park. zebras: [x, half width, z0, z1, level], everything on wheels gives way there. Simulation: simcurb.js, drawing: w_curb.js */
 L.curb={ med:[-149.6,-146], out:[-160.4,-149.6], outZ:-151.1, outLane:-154.8, outX:[-66,-52.8,-39.6,-26.4,-13.2,13.2,26.4,39.6,52.8,66].filter(x=>Math.abs(x)>9), up:[-52.8,0,52.8], x0:-92,x1:92,
-  isl:[-149.2,-144.4], islZ:-146.9, busZ:-150.7, low:[-62,-27,27], shut:[[-94,'Harbour hotels',0xc0486a],[-80,'Long stay P3',0x2c66b8],[-48,'Long stay P4',0x3a78b8],[-37,'Business park',0x5a4a86],[39,'Old Harbour',0xd07a35],[52,'University',0x2f7d4f],[66,'Ferry port',0x12868a],[80,'Airport staff',0x59656c]].map(([x,n,c],i)=>({x,n,c,i})),
+  isl:[-149.2,-144.4], islZ:-146.9, busZ:-150.7, low:[-62,-27,27], shut:[[-94,'Harbour hotels',0xc0486a],[-80,'Long stay P3',0x2c66b8],[-48,'Long stay P4',0x3a78b8],[-37,'Car rental',0xe06a2c],[39,'Old Harbour',0xd07a35],[52,'University',0x2f7d4f],[66,'Ferry port',0x12868a],[80,'Airport staff',0x59656c]].map(([x,n,c],i)=>({x,n,c,i})),
   rideZ:[-170.2,-181.8,-193.2], rideIsl:[[-178.2,-173.8],[-189.6,-185.4],[-203.4,-196.8]], rows:[{k:'A',z:-172.5,ai:0,isl:-175.2},{k:'B',z:-179.5,ai:1,isl:-176.9},{k:'C',z:-184.1,ai:1,isl:-186.6},{k:'D',z:-190.9,ai:2,isl:-188.4},{k:'E',z:-195.5,ai:2,isl:-198}], stalls:[-1,1].flatMap(s=>Array.from({length:10},(_,i)=>s*(36+i*8.7))).sort((a,b)=>a-b), rideX:[-27,27], col:[0x8b3b78,0x2f8f93,0xd07a35,0x3a4aa0,0x5b8f4c], deck:[72,130] };
 L.zebras=[...L.curb.up.flatMap(x=>[[x,3,-145.4,-135.4,4],[x,3,-160.4,-149.6,4]]),...L.curb.low.map(x=>[x,2.4,-144.4,-135.2,3]),...[-27,27].map(x=>[x,2.4,-162,-149.2,3]),...[-27,27].flatMap(x=>L.curb.rideZ.map(z=>[x,2.4,z-3.6,z+3.6,3]))].map(([x,w,z0,z1,lvl])=>({x:H+x,w,z0,z1,lvl,on:0}));
-/* garage P2 west of the car park and the car rental centre east of it. ent, exit: x of the drives. both are joined to the sky bridge by footbridges at z L.link.z on F1 */
+/* garage P2 west of the car park and garage P1 east of it. ent, exit: x of the drives. both are joined to the sky bridge by footbridges at z L.link.z on F1 */
 L.garage={x0:-62,x1:42,z0:-250,z1:-177,ent:-44,exit:26}; L.link={z:-186.5};
-L.rental={x0:354,x1:458,z0:-250,z1:-177,ent:372,exit:444,hall:-199,desk:i=>367+i*26};
+L.gar2={x0:354,x1:458,z0:-250,z1:-177,ent:372,exit:444};
+/* CAR RENTAL CENTRE, 750 m down the road. Shuttles go round: terminal stop, main road, front of the building (heading west), then the busway behind everything back to x way.jx and the main road.
+   hall: x0,x1,z0 (north), z1 (south). desks: x of the four counters. rows: ready cars, two aisles. ret: lanes where cars come back. out: x of the exit lane. Simulation simrent.js, drawing w_rent.js */
+L.rental={x0:886,x1:1037,z0:-262,z1:-165, hall:{x0:900,x1:972,z0:-215.5,z1:-186}, door:[926,950], north:938, side:-198, desks:[911,922.5,953.5,965], cz:-208.5, kiosk:[[934.5,-201.6],[938,-201.6],[941.5,-201.6]],
+  curb:-184.5, lane:-180.3, in:986, west:894, stop:940, ret:[1003,1009.5,1016], retZ:-195, out:1027, booth:-188, aisle:[-227.4,-244.4], rows:[{z:-221.6,yaw:Math.PI,a:0},{z:-233.2,yaw:0,a:0},{z:-238.6,yaw:Math.PI,a:1},{z:-250.2,yaw:0,a:1}], bx:[906,992], gap:4.2, way:{z:-258.5,jx:50}, tstop:3};
+{ const R=L.rental; R.bays=[]; for(const r of R.rows) for(let x=R.bx[0];x<=R.bx[1];x+=3) if(Math.abs(x-R.north)>R.gap) R.bays.push({x,z:r.z,yaw:r.yaw,a:r.a}); }
 /* HARBOUR LINK: the elevated train outside. a closed loop, keep right: eastbound track z -162, westbound z -172, island platforms between them, turning loops at both ends.
    four stops: J Harbour Junction (metro, Coast Line, coaches), P3 long stay, T terminal (built over the sky bridge), E hotel and P4. floor y 11.2; a mezzanine at F1 under every platform, escalators at x +-6.5 .. +-18 */
 L.lk=(()=>{ const y=11.2,z=-167,o=5,stops=[{id:'J',n:'Harbour Junction',x:-700},{id:'P',n:'Long stay P3',x:-176},{id:'T',n:'Terminal',x:H},{id:'E',n:'Hotel and P4',x:612}], W=-762,E=674,r=14,p=[]; const add=(x,z)=>p.push([x,z]), sm=q=>q*q*(3-2*q);
@@ -241,7 +246,7 @@ LS.bays=[...LS.rowsP.map(b=>({...b,y:0})),...[-1,1].flatMap(s=>L.deckP.rows.flat
     b.inn=[[W,0,-226.9],...(s<0?[[H-39.6,0,-226.9],[H-39.6,0,up]]:[[H+43.5,0,-226.9],[H+43.5,0,up]]),[X(52),0,up],[X(72.4),y,up],...on,[b.x-s*(b.a?-.1:.1),y,b.a?z:up],[b.x,y,b.z]];
     b.back=[b.x,y,b.a?z:dn]; b.out=[...(b.a?[[X(K.turn),y,z],[X(K.turn),y,dn]]:[]),[X(72.4),y,dn],[X(52),0,dn],[X(43),0,dn],[X(43),0,-224.3],[E,0,-224.3]];
     b.walk=[[b.x+1.2,y,z,3],[X(K.foot),y,z,3],[X(K.foot),y,K.stair.z,3],[X(K.stair.top),y,K.stair.z,3],[X(K.stair.foot),0,K.stair.z,3],[X(K.stair.foot-1.2),0,K.stair.z+1,3],[X(K.stair.foot-1.2),0,-208.2,3],[ls.foot+1,0,-208.2,3]]; } }
-land('garage',mv(L.garage,'z0','z1')); land('rental',mv(L.rental,'z0','z1','hall'));
+land('garage',mv(L.garage,'z0','z1')); land('gar2',mv(L.gar2,'z0','z1')); { const R=L.rental; LS.rental=R; Object.defineProperty(LS,'rental',{value:R,enumerable:true}); L.rental={...R,z0:R.z0-D,z1:R.z1-D,hall:{...R.hall,z0:R.hall.z0-D,z1:R.hall.z1-D}}; }
 /* the garden hall between check-in and security, and the plaza behind security. G: things people walk round */
 L.gh={z0:-172,z1:-141,z:-156.5,falls:7.2,ring:9.6,
   cols:[-46,-27,-13.5,13.5,27,46],                    // promenades from check-in to security (x from H). +-27 cross the ponds on little bridges
